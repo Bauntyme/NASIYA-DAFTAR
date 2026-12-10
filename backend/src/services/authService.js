@@ -1,0 +1,217 @@
+import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { pool } from '../config/db.js';
+import { env } from '../config/env.js';
+import { AppError } from '../utils/appError.js';
+import {
+  generateLinkCode,
+  hashCode,
+  isValidEmail,
+  isValidPhone,
+  normalizeEmail,
+  normalizePhone,
+} from '../utils/format.js';
+import { sendVerificationEmail } from './emailService.js';
+import { buildTelegramLink } from './telegramService.js';
+
+function signToken(user) {
+  return jwt.sign(
+    { userId: user.id, role: user.role },
+    env.jwtSecret,
+    { expiresIn: env.jwtExpiresIn }
+  );
+}
+
+export function toSafeUser(row) {
+  const linkCode = row.telegramLinkCode ?? row.telegram_link_code ?? null;
+  const chatId = row.telegramChatId ?? row.telegram_chat_id ?? null;
+
+  return {
+    id: String(row.id),
+    name: row.name,
+    email: row.email || null,
+    phone: row.phone,
+    shopName: row.shopName ?? row.shop_name,
+    role: row.role,
+    isActive: row.isActive ?? row.is_active,
+    emailVerified: Boolean(row.emailVerified ?? row.email_verified),
+    telegramConnected: Boolean(chatId),
+    telegramLinkCode: linkCode,
+    telegramLinkUrl: buildTelegramLink(linkCode),
+    createdAt: row.createdAt ?? row.created_at,
+  };
+}
+
+export async function requestRegisterCode({ name, shopName, email, phone, password }) {
+  const cleanEmail = normalizeEmail(email);
+  const normalizedPhone = normalizePhone(phone);
+
+  if (!name || name.trim().length < 2) {
+    throw new AppError('Ism kamida 2 ta harfdan iborat bo‘lishi kerak', 400);
+  }
+  if (!shopName || shopName.trim().length < 2) {
+    throw new AppError('Do‘kon nomi kamida 2 ta harfdan iborat bo‘lishi kerak', 400);
+  }
+  if (!isValidEmail(cleanEmail)) {
+    throw new AppError('Email manzil noto‘g‘ri formatda', 400);
+  }
+  if (!isValidPhone(normalizedPhone)) {
+    throw new AppError('Telefon raqam noto‘g‘ri formatda (masalan: +998901234567)', 400);
+  }
+  if (!password || String(password).length < 6) {
+    throw new AppError('Parol kamida 6 ta belgidan iborat bo‘lishi kerak', 400);
+  }
+
+  const existing = await pool.query(
+    'SELECT email, phone FROM users WHERE LOWER(email) = $1 OR phone = $2',
+    [cleanEmail, normalizedPhone]
+  );
+
+  if (existing.rows.length > 0) {
+    const match = existing.rows[0];
+    if (match.email?.toLowerCase() === cleanEmail) {
+      throw new AppError('Bu email allaqachon ro‘yxatdan o‘tgan', 409);
+    }
+    throw new AppError('Bu telefon raqam allaqachon ro‘yxatdan o‘tgan', 409);
+  }
+
+  const code = String(crypto.randomInt(100000, 1000000));
+  const codeHash = hashCode(code);
+  const passwordHash = await bcrypt.hash(String(password), 10);
+
+  await pool.query(
+    `INSERT INTO email_verifications (email, code_hash, name, shop_name, phone, password_hash, attempts, expires_at)
+     VALUES ($1, $2, $3, $4, $5, $6, 0, NOW() + INTERVAL '10 minutes')
+     ON CONFLICT (email) DO UPDATE SET
+       code_hash = EXCLUDED.code_hash,
+       name = EXCLUDED.name,
+       shop_name = EXCLUDED.shop_name,
+       phone = EXCLUDED.phone,
+       password_hash = EXCLUDED.password_hash,
+       attempts = 0,
+       expires_at = EXCLUDED.expires_at,
+       created_at = NOW()`,
+    [cleanEmail, codeHash, name.trim(), shopName.trim(), normalizedPhone, passwordHash]
+  );
+
+  const delivery = await sendVerificationEmail({
+    toEmail: cleanEmail,
+    name: name.trim(),
+    code,
+  });
+
+  return {
+    email: cleanEmail,
+    emailSent: delivery.sent,
+    ...(delivery.devCode ? { devCode: delivery.devCode } : {}),
+    message: delivery.sent
+      ? 'Tasdiqlash kodi va havolasi emailingizga yuborildi'
+      : 'Haqiqiy email borishi uchun backend/.env ga Gmail App Password yoki RESEND_API_KEY yozing (hozircha test kod chiqarildi)',
+  };
+}
+
+export async function verifyAndRegister({ email, code }) {
+  const cleanEmail = normalizeEmail(email);
+  const cleanCode = String(code || '').trim();
+
+  if (!isValidEmail(cleanEmail) || !/^\d{6}$/.test(cleanCode)) {
+    throw new AppError('Email va 6 xonali tasdiqlash kodini kiriting', 400);
+  }
+
+  const { rows } = await pool.query('SELECT * FROM email_verifications WHERE email = $1', [
+    cleanEmail,
+  ]);
+  const pending = rows[0];
+
+  if (!pending) {
+    throw new AppError('Tasdiqlash so‘rovi topilmadi. Qaytadan kod so‘rang', 400);
+  }
+
+  if (new Date(pending.expires_at) < new Date()) {
+    throw new AppError('Kodning amal qilish muddati tugagan. Yangi kod so‘rang', 400);
+  }
+
+  if (pending.attempts >= 5) {
+    throw new AppError('Noto‘g‘ri urinishlar soni oshib ketdi. Yangi kod so‘rang', 429);
+  }
+
+  if (hashCode(cleanCode) !== pending.code_hash) {
+    await pool.query(
+      'UPDATE email_verifications SET attempts = attempts + 1 WHERE email = $1',
+      [cleanEmail]
+    );
+    throw new AppError('Tasdiqlash kodi noto‘g‘ri', 400);
+  }
+
+  const duplicate = await pool.query(
+    'SELECT id FROM users WHERE LOWER(email) = $1 OR phone = $2',
+    [cleanEmail, pending.phone]
+  );
+  if (duplicate.rows.length > 0) {
+    throw new AppError('Bu email yoki telefon raqam allaqachon ro‘yxatdan o‘tgan', 409);
+  }
+
+  const linkCode = generateLinkCode('u');
+  const created = await pool.query(
+    `INSERT INTO users (name, email, phone, shop_name, password_hash, role, email_verified, telegram_link_code)
+     VALUES ($1, $2, $3, $4, $5, 'user', TRUE, $6)
+     RETURNING *`,
+    [pending.name, cleanEmail, pending.phone, pending.shop_name, pending.password_hash, linkCode]
+  );
+
+  await pool.query('DELETE FROM email_verifications WHERE email = $1', [cleanEmail]);
+
+  const user = created.rows[0];
+  const token = signToken(user);
+  return { token, user: toSafeUser(user) };
+}
+
+export async function loginUser({ identifier, phone, password }) {
+  const rawLogin = String(identifier || phone || '').trim();
+  if (!rawLogin || !password) {
+    throw new AppError('Email yoki telefon raqam hamda parolni kiriting', 400);
+  }
+
+  let queryResult;
+  if (rawLogin.includes('@')) {
+    const cleanEmail = normalizeEmail(rawLogin);
+    if (!isValidEmail(cleanEmail)) {
+      throw new AppError('Email formati noto‘g‘ri', 400);
+    }
+    queryResult = await pool.query('SELECT * FROM users WHERE LOWER(email) = $1', [cleanEmail]);
+  } else {
+    const normalizedPhone = normalizePhone(rawLogin);
+    if (!isValidPhone(normalizedPhone)) {
+      throw new AppError('Telefon raqam formati noto‘g‘ri', 400);
+    }
+    queryResult = await pool.query('SELECT * FROM users WHERE phone = $1', [normalizedPhone]);
+  }
+
+  const user = queryResult.rows[0];
+  if (!user) {
+    throw new AppError('Login yoki parol noto‘g‘ri', 401);
+  }
+
+  if (!user.is_active) {
+    throw new AppError('Akkaunt bloklangan. Administratorga murojaat qiling', 403);
+  }
+
+  const isMatch = await bcrypt.compare(String(password), user.password_hash);
+  if (!isMatch) {
+    throw new AppError('Login yoki parol noto‘g‘ri', 401);
+  }
+
+  if (!user.telegram_link_code) {
+    const newCode = generateLinkCode('u');
+    const updated = await pool.query(
+      'UPDATE users SET telegram_link_code = $1, updated_at = NOW() WHERE id = $2 RETURNING *',
+      [newCode, user.id]
+    );
+    const token = signToken(updated.rows[0]);
+    return { token, user: toSafeUser(updated.rows[0]) };
+  }
+
+  const token = signToken(user);
+  return { token, user: toSafeUser(user) };
+}

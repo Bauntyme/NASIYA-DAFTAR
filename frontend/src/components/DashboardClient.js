@@ -1,0 +1,775 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { apiRequest } from '../lib/api';
+import {
+  formatDate,
+  formatMoney,
+  formatMoneyInput,
+  parseMoneyInput,
+  toInputDate,
+} from '../lib/format';
+import AlertBanner from './AlertBanner';
+
+const FILTER_OPTIONS = [
+  { key: 'all', label: 'Hammasi' },
+  { key: 'unpaid', label: 'Qarzi borlar' },
+  { key: 'overdue', label: 'Muddati o‘tgan' },
+  { key: 'paid', label: 'To‘langan' },
+];
+
+const FIELD_CLASS =
+  'mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
+
+export default function DashboardClient({ user, token, initialData, initialError = '' }) {
+  const router = useRouter();
+
+  const [items, setItems] = useState(initialData?.items || []);
+  const [summary, setSummary] = useState(
+    initialData?.summary || {
+      totalCustomers: 0,
+      totalRemaining: 0,
+      activeDebtors: 0,
+      overdueCustomers: 0,
+    }
+  );
+  const [pagination, setPagination] = useState(
+    initialData?.pagination || { page: 1, limit: 8, total: 0, totalPages: 1 }
+  );
+
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(initialError);
+  const [success, setSuccess] = useState('');
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingCustomer, setEditingCustomer] = useState(null);
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [note, setNote] = useState('');
+  const [initialDebtAmount, setInitialDebtAmount] = useState('');
+  const [initialDebtTitle, setInitialDebtTitle] = useState('');
+  const [initialDebtDueDate, setInitialDebtDueDate] = useState(toInputDate());
+  const [saving, setSaving] = useState(false);
+
+  const [quickDebtCustomer, setQuickDebtCustomer] = useState(null);
+  const [quickAmount, setQuickAmount] = useState('');
+  const [quickTitle, setQuickTitle] = useState('');
+  const [quickDueDate, setQuickDueDate] = useState(toInputDate());
+
+  async function fetchCustomers({
+    nextSearch = search,
+    nextStatus = statusFilter,
+    nextPage = 1,
+  } = {}) {
+    setLoading(true);
+    setError('');
+    try {
+      const params = new URLSearchParams({
+        search: nextSearch,
+        status: nextStatus,
+        page: String(nextPage),
+        limit: '8',
+      });
+      const data = await apiRequest(`/customers?${params.toString()}`, { token });
+      setItems(data.items);
+      setSummary(data.summary);
+      setPagination(data.pagination);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleSearchSubmit(event) {
+    event.preventDefault();
+    fetchCustomers({ nextSearch: search, nextStatus: statusFilter, nextPage: 1 });
+  }
+
+  function handleFilterChange(nextStatus) {
+    setStatusFilter(nextStatus);
+    fetchCustomers({ nextSearch: search, nextStatus, nextPage: 1 });
+  }
+
+  function openCreateForm() {
+    setQuickDebtCustomer(null);
+    setEditingCustomer(null);
+    setFullName('');
+    setPhone('');
+    setNote('');
+    setInitialDebtAmount('');
+    setInitialDebtTitle('');
+    setInitialDebtDueDate(toInputDate());
+    setFormOpen(true);
+  }
+
+  function openEditForm(customer) {
+    setQuickDebtCustomer(null);
+    setEditingCustomer(customer);
+    setFullName(customer.fullName);
+    setPhone(customer.phone);
+    setNote(customer.note || '');
+    setFormOpen(true);
+  }
+
+  function openQuickDebtForm(customer) {
+    setFormOpen(false);
+    setQuickDebtCustomer(customer);
+    setQuickAmount('');
+    setQuickTitle('');
+    setQuickDueDate(toInputDate());
+  }
+
+  async function handleSaveCustomer(event) {
+    event.preventDefault();
+    setError('');
+    setSuccess('');
+
+    if (fullName.trim().length < 2) {
+      setError('Mijoz ismi kamida 2 ta harf bo‘lishi kerak');
+      return;
+    }
+
+    const firstDebtAmount = parseMoneyInput(initialDebtAmount);
+    if (!editingCustomer && firstDebtAmount > 0 && initialDebtTitle.trim().length < 2) {
+      setError('Qarz summasini yozganingizda nima olganini ham kiriting');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      if (editingCustomer) {
+        await apiRequest(`/customers/${editingCustomer.id}`, {
+          method: 'PUT',
+          token,
+          body: { fullName: fullName.trim(), phone, note },
+        });
+        setSuccess('Mijoz ma’lumotlari saqlandi');
+      } else {
+        const res = await apiRequest('/customers', {
+          method: 'POST',
+          token,
+          body: { fullName: fullName.trim(), phone, note },
+        });
+
+        if (firstDebtAmount > 0) {
+          await apiRequest('/debts', {
+            method: 'POST',
+            token,
+            body: {
+              customerId: res.customer.id,
+              title: initialDebtTitle.trim(),
+              amount: firstDebtAmount,
+              paidAmount: 0,
+              dueDate: initialDebtDueDate,
+            },
+          });
+          setSuccess(`Mijoz va ${formatMoney(firstDebtAmount)} qarz qo‘shildi`);
+        } else {
+          setSuccess('Yangi mijoz qo‘shildi');
+        }
+      }
+
+      setFormOpen(false);
+      await fetchCustomers({ nextPage: editingCustomer ? pagination.page : 1 });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleQuickDebtSubmit(event) {
+    event.preventDefault();
+    if (!quickDebtCustomer) return;
+
+    setError('');
+    setSuccess('');
+
+    const numericAmount = parseMoneyInput(quickAmount);
+    if (numericAmount <= 0) {
+      setError('Qarz summasini 0 dan katta kiriting');
+      return;
+    }
+    if (quickTitle.trim().length < 2) {
+      setError('Nima olganini kiriting (kamida 2 ta harf)');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await apiRequest('/debts', {
+        method: 'POST',
+        token,
+        body: {
+          customerId: quickDebtCustomer.id,
+          title: quickTitle.trim(),
+          amount: numericAmount,
+          paidAmount: 0,
+          dueDate: quickDueDate,
+        },
+      });
+      setSuccess(`${quickDebtCustomer.fullName}ga ${formatMoney(numericAmount)} qarz yozildi`);
+      setQuickDebtCustomer(null);
+      await fetchCustomers({ nextPage: pagination.page });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDeleteCustomer(customer) {
+    if (!window.confirm(`${customer.fullName} va uning barcha qarzlari o‘chirilsinmi?`)) {
+      return;
+    }
+
+    setError('');
+    setSuccess('');
+    try {
+      await apiRequest(`/customers/${customer.id}`, {
+        method: 'DELETE',
+        token,
+      });
+      setSuccess('Mijoz o‘chirildi');
+      await fetchCustomers({ nextPage: pagination.page });
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <section className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{user.shopName}</h1>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+            Mijozlar va nasiya yozuvlari{user.email ? ` (${user.email})` : ''}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={openCreateForm}
+            className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primaryDark"
+          >
+            + Yangi mijoz
+          </button>
+        </div>
+      </section>
+
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Jami qolgan qarz</p>
+          <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
+            {formatMoney(summary.totalRemaining)}
+          </p>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Qarzdor mijozlar</p>
+          <p className="mt-1 text-lg font-bold text-primary dark:text-blue-400 sm:text-xl">
+            {summary.activeDebtors} ta
+          </p>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Muddati o‘tgan</p>
+          <p className="mt-1 text-lg font-bold text-red-600 dark:text-red-400 sm:text-xl">
+            {summary.overdueCustomers} ta
+          </p>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Jami mijozlar</p>
+          <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
+            {summary.totalCustomers} ta
+          </p>
+        </div>
+      </section>
+
+      <section className="rounded-lg border border-slate-200 bg-surfaceLight px-4 py-3 dark:border-slate-800 dark:bg-surfaceDark">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div className="text-sm">
+            <span className="font-medium text-slate-800 dark:text-slate-200">Telegram bot: </span>
+            <span
+              className={
+                user.telegramConnected
+                  ? 'font-semibold text-emerald-600 dark:text-emerald-400'
+                  : 'font-semibold text-amber-600 dark:text-amber-400'
+              }
+            >
+              {user.telegramConnected ? 'Ulangan (/qarzdorlar ishlaydi)' : 'Ulanmagan'}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {user.telegramLinkUrl && !user.telegramConnected && (
+              <a
+                href={user.telegramLinkUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-md border border-primary px-3 py-1.5 text-xs font-semibold text-primary hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-800"
+              >
+                Telegramga ulash
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => router.refresh()}
+              className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              Yangilash
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <AlertBanner type="error" message={error} onClose={() => setError('')} />
+      <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
+
+      {formOpen && (
+        <section className="rounded-lg border border-blue-300 bg-surfaceLight p-5 dark:border-blue-800 dark:bg-surfaceDark">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              {editingCustomer ? 'Mijozni tahrirlash' : 'Yangi mijoz qo‘shish'}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setFormOpen(false)}
+              className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400"
+            >
+              Yopish
+            </button>
+          </div>
+
+          <form onSubmit={handleSaveCustomer} className="mt-4 space-y-4">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label htmlFor="customerName" className="block text-sm font-medium">
+                  Mijoz ismi
+                </label>
+                <input
+                  id="customerName"
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Ali Alimovich"
+                  className={FIELD_CLASS}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="customerPhone" className="block text-sm font-medium">
+                  Telefon raqami
+                </label>
+                <input
+                  id="customerPhone"
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+998901234567"
+                  className={FIELD_CLASS}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="customerNote" className="block text-sm font-medium">
+                  Izoh (ixtiyoriy)
+                </label>
+                <input
+                  id="customerNote"
+                  type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="12-uy, qo‘shni"
+                  className={FIELD_CLASS}
+                />
+              </div>
+            </div>
+
+            {!editingCustomer && (
+              <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
+                <p className="mb-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Birinchi qarzini ham hozir yozmoqchi bo‘lsangiz to‘ldiring (ixtiyoriy):
+                </p>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <label htmlFor="initAmount" className="block text-sm font-medium">
+                      Qarz summasi (so‘m)
+                    </label>
+                    <input
+                      id="initAmount"
+                      type="text"
+                      inputMode="numeric"
+                      value={initialDebtAmount}
+                      onChange={(e) => setInitialDebtAmount(formatMoneyInput(e.target.value))}
+                      placeholder="150 000"
+                      className={FIELD_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="initTitle" className="block text-sm font-medium">
+                      Nima oldi?
+                    </label>
+                    <input
+                      id="initTitle"
+                      type="text"
+                      value={initialDebtTitle}
+                      onChange={(e) => setInitialDebtTitle(e.target.value)}
+                      placeholder="Un, yog‘, shakar"
+                      className={FIELD_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="initDue" className="block text-sm font-medium">
+                      Qaytarish sanasi
+                    </label>
+                    <input
+                      id="initDue"
+                      type="date"
+                      value={initialDebtDueDate}
+                      onChange={(e) => setInitialDebtDueDate(e.target.value)}
+                      className={FIELD_CLASS}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setFormOpen(false)}
+                className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                Bekor qilish
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="rounded-md bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60"
+              >
+                {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      {quickDebtCustomer && (
+        <section className="rounded-lg border border-blue-300 bg-surfaceLight p-5 dark:border-blue-800 dark:bg-surfaceDark">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              {quickDebtCustomer.fullName}ga yangi qarz yozish
+            </h2>
+            <button
+              type="button"
+              onClick={() => setQuickDebtCustomer(null)}
+              className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400"
+            >
+              Yopish
+            </button>
+          </div>
+
+          <form onSubmit={handleQuickDebtSubmit} className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div>
+              <label htmlFor="quickAmount" className="block text-sm font-medium">
+                Qarz summasi (so‘m)
+              </label>
+              <input
+                id="quickAmount"
+                type="text"
+                inputMode="numeric"
+                required
+                value={quickAmount}
+                onChange={(e) => setQuickAmount(formatMoneyInput(e.target.value))}
+                placeholder="150 000"
+                className={FIELD_CLASS}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="quickTitle" className="block text-sm font-medium">
+                Nima oldi?
+              </label>
+              <input
+                id="quickTitle"
+                type="text"
+                required
+                value={quickTitle}
+                onChange={(e) => setQuickTitle(e.target.value)}
+                placeholder="Non, choy, yog‘"
+                className={FIELD_CLASS}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="quickDue" className="block text-sm font-medium">
+                Qaytarish sanasi
+              </label>
+              <input
+                id="quickDue"
+                type="date"
+                required
+                value={quickDueDate}
+                onChange={(e) => setQuickDueDate(e.target.value)}
+                className={FIELD_CLASS}
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 sm:col-span-3">
+              <button
+                type="button"
+                onClick={() => setQuickDebtCustomer(null)}
+                className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                Bekor qilish
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="rounded-md bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60"
+              >
+                {saving ? 'Saqlanmoqda...' : 'Qarzni yozish'}
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      <section className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark sm:p-5">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <form onSubmit={handleSearchSubmit} className="flex w-full gap-2 md:max-w-sm">
+            <label htmlFor="searchCustomers" className="sr-only">
+              Mijoz qidirish
+            </label>
+            <input
+              id="searchCustomers"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Ism yoki telefon bo‘yicha qidirish..."
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            />
+            <button
+              type="submit"
+              className="rounded-md border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              Qidirish
+            </button>
+          </form>
+
+          <div className="flex flex-wrap gap-1.5">
+            {FILTER_OPTIONS.map((option) => {
+              const active = statusFilter === option.key;
+              return (
+                <button
+                  key={option.key}
+                  type="button"
+                  onClick={() => handleFilterChange(option.key)}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
+                    active
+                      ? 'bg-primary text-white'
+                      : 'border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="py-12 text-center text-sm text-slate-500">Yuklanmoqda...</div>
+        ) : items.length === 0 ? (
+          <div className="py-12 text-center">
+            <p className="text-sm font-medium text-slate-900 dark:text-white">Mijozlar topilmadi</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Qidiruv shartini o‘zgartiring yoki yangi mijoz qo‘shing.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="mt-4 hidden overflow-x-auto md:block">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                    <th className="py-2.5 pr-4 font-medium">Mijoz</th>
+                    <th className="py-2.5 pr-4 font-medium">Telefon</th>
+                    <th className="py-2.5 pr-4 font-medium">Qolgan qarz</th>
+                    <th className="py-2.5 pr-4 font-medium">Muddat</th>
+                    <th className="py-2.5 text-right font-medium">Amallar</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {items.map((customer) => (
+                    <tr key={customer.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                      <td className="py-3 pr-4">
+                        <Link
+                          href={`/customers/${customer.id}`}
+                          className="font-semibold text-slate-900 hover:text-primary hover:underline dark:text-white dark:hover:text-blue-400"
+                        >
+                          {customer.fullName}
+                        </Link>
+                        {customer.note && (
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{customer.note}</p>
+                        )}
+                      </td>
+                      <td className="py-3 pr-4 text-slate-600 dark:text-slate-300">
+                        {customer.phone}
+                      </td>
+                      <td className="py-3 pr-4 font-semibold">
+                        <span
+                          className={
+                            customer.stats.overdueCount > 0
+                              ? 'text-red-600 dark:text-red-400'
+                              : customer.stats.remainingAmount > 0
+                              ? 'text-slate-900 dark:text-white'
+                              : 'text-emerald-600 dark:text-emerald-400'
+                          }
+                        >
+                          {formatMoney(customer.stats.remainingAmount)}
+                        </span>
+                      </td>
+                      <td className="py-3 pr-4 text-slate-500 dark:text-slate-400">
+                        {formatDate(customer.stats.nearestDueDate)}
+                      </td>
+                      <td className="py-3 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openQuickDebtForm(customer)}
+                            className="rounded bg-primary px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-primaryDark"
+                          >
+                            + Qarz
+                          </button>
+                          <Link
+                            href={`/customers/${customer.id}`}
+                            className="rounded border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                          >
+                            Ochish ({customer.stats.unpaidCount})
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => openEditForm(customer)}
+                            className="rounded border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                          >
+                            Tahrir
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteCustomer(customer)}
+                            className="rounded border border-red-300 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
+                          >
+                            O‘chirish
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-4 space-y-3 md:hidden">
+              {items.map((customer) => (
+                <article
+                  key={customer.id}
+                  className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <Link
+                        href={`/customers/${customer.id}`}
+                        className="text-base font-semibold text-slate-900 hover:text-primary dark:text-white"
+                      >
+                        {customer.fullName}
+                      </Link>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{customer.phone}</p>
+                    </div>
+                    <span
+                      className={`text-sm font-bold ${
+                        customer.stats.overdueCount > 0
+                          ? 'text-red-600 dark:text-red-400'
+                          : customer.stats.remainingAmount > 0
+                          ? 'text-slate-900 dark:text-white'
+                          : 'text-emerald-600 dark:text-emerald-400'
+                      }`}
+                    >
+                      {formatMoney(customer.stats.remainingAmount)}
+                    </span>
+                  </div>
+
+                  {customer.note && (
+                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                      {customer.note}
+                    </p>
+                  )}
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openQuickDebtForm(customer)}
+                      className="rounded bg-primary px-3 py-1.5 text-xs font-semibold text-white"
+                    >
+                      + Qarz yozish
+                    </button>
+                    <Link
+                      href={`/customers/${customer.id}`}
+                      className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    >
+                      Ochish ({customer.stats.unpaidCount})
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => openEditForm(customer)}
+                      className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    >
+                      Tahrir
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCustomer(customer)}
+                      className="rounded border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-600 dark:border-red-800 dark:bg-slate-800 dark:text-red-400"
+                    >
+                      O‘chirish
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-4 text-sm dark:border-slate-800">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Jami: {pagination.total} ta mijoz ({pagination.page} / {pagination.totalPages})
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={pagination.page <= 1 || loading}
+                  onClick={() => fetchCustomers({ nextPage: pagination.page - 1 })}
+                  className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
+                >
+                  Oldingi
+                </button>
+                <button
+                  type="button"
+                  disabled={pagination.page >= pagination.totalPages || loading}
+                  onClick={() => fetchCustomers({ nextPage: pagination.page + 1 })}
+                  className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
+                >
+                  Keyingi
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}

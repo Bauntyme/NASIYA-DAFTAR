@@ -1,0 +1,209 @@
+import { pool } from '../config/db.js';
+import { env } from '../config/env.js';
+import { sendTelegramMessage } from '../services/telegramService.js';
+import { calcRemaining, formatMoney } from '../utils/format.js';
+
+let isRunning = false;
+let lastUpdateId = 0;
+
+async function handleStart(chatId, code) {
+  if (!code) {
+    await sendTelegramMessage(
+      chatId,
+      [
+        'Assalomu alaykum! Nasiya Daftar botiga xush kelibsiz.',
+        '',
+        'Akkauntingizni ulash uchun saytdagi shaxsiy havola orqali /start bosing.',
+        'Buyruqlar:',
+        '/qarzdorlar — do‘konchilar uchun faol qarzlar ro‘yxati',
+        '/qarzim — mijozlar uchun qolgan qarzlar',
+      ].join('\n')
+    );
+    return;
+  }
+
+  if (code.startsWith('u_')) {
+    const { rows } = await pool.query(
+      `UPDATE users
+       SET telegram_chat_id = $1, updated_at = NOW()
+       WHERE telegram_link_code = $2
+       RETURNING name, shop_name`,
+      [String(chatId), code]
+    );
+
+    const user = rows[0];
+    if (!user) {
+      await sendTelegramMessage(chatId, 'Ulanish kodi topilmadi yoki eskirgan.');
+      return;
+    }
+
+    await sendTelegramMessage(
+      chatId,
+      `Salom, ${user.name}! "${user.shop_name}" do‘koni Telegramga ulandi.\nFaol qarzlarni ko‘rish uchun /qarzdorlar buyrug‘ini yuboring.`
+    );
+    return;
+  }
+
+  if (code.startsWith('c_')) {
+    const { rows } = await pool.query(
+      `UPDATE customers
+       SET telegram_chat_id = $1, updated_at = NOW()
+       WHERE telegram_link_code = $2
+       RETURNING full_name`,
+      [String(chatId), code]
+    );
+
+    const customer = rows[0];
+    if (!customer) {
+      await sendTelegramMessage(chatId, 'Mijoz ulanish kodi topilmadi.');
+      return;
+    }
+
+    await sendTelegramMessage(
+      chatId,
+      `Assalomu alaykum, ${customer.full_name}! Telegramingiz nasiya eslatmalari uchun muvaffaqiyatli ulandi.\nQarzlaringizni tekshirish uchun /qarzim deb yozing.`
+    );
+    return;
+  }
+
+  await sendTelegramMessage(chatId, 'Noto‘g‘ri ulanish kodi.');
+}
+
+async function handleShopDebts(chatId) {
+  const { rows: userRows } = await pool.query(
+    'SELECT id, shop_name FROM users WHERE telegram_chat_id = $1',
+    [String(chatId)]
+  );
+  const user = userRows[0];
+
+  if (!user) {
+    await sendTelegramMessage(
+      chatId,
+      'Sizning do‘konchi akkauntingiz ulanmagan. Avval saytdagi kabinetdan Telegramni ulang.'
+    );
+    return;
+  }
+
+  const { rows: debts } = await pool.query(
+    `SELECT d.title, d.amount, d.paid_amount, d.due_date, c.full_name
+     FROM debts d
+     JOIN customers c ON c.id = d.customer_id
+     WHERE d.owner_id = $1 AND d.status <> 'paid'
+     ORDER BY d.due_date ASC
+     LIMIT 10`,
+    [user.id]
+  );
+
+  if (debts.length === 0) {
+    await sendTelegramMessage(chatId, `"${user.shop_name}" do‘konida hozircha faol qarz yo‘q.`);
+    return;
+  }
+
+  let total = 0;
+  const lines = debts.map((debt, index) => {
+    const left = calcRemaining(Number(debt.amount), Number(debt.paid_amount));
+    total += left;
+    const due = new Date(debt.due_date).toLocaleDateString('uz-UZ');
+    return `${index + 1}. ${debt.full_name} (${debt.title}) — ${formatMoney(left)} so‘m (muddat: ${due})`;
+  });
+
+  await sendTelegramMessage(
+    chatId,
+    [`"${user.shop_name}" faol qarzlari:`, '', ...lines, '', `Jami (ko‘rsatilgan): ${formatMoney(total)} so‘m`].join('\n')
+  );
+}
+
+async function handleMyDebts(chatId) {
+  const { rows: debts } = await pool.query(
+    `SELECT d.title, d.amount, d.paid_amount, d.due_date, u.shop_name
+     FROM debts d
+     JOIN customers c ON c.id = d.customer_id
+     JOIN users u ON u.id = d.owner_id
+     WHERE c.telegram_chat_id = $1 AND d.status <> 'paid'
+     ORDER BY d.due_date ASC`,
+    [String(chatId)]
+  );
+
+  if (debts.length === 0) {
+    await sendTelegramMessage(
+      chatId,
+      'Sizda hozircha to‘lanmagan qarz yo‘q yoki akkauntingiz ulanmagan.'
+    );
+    return;
+  }
+
+  let total = 0;
+  const lines = debts.map((debt, index) => {
+    const left = calcRemaining(Number(debt.amount), Number(debt.paid_amount));
+    total += left;
+    const due = new Date(debt.due_date).toLocaleDateString('uz-UZ');
+    return `${index + 1}. ${debt.shop_name}: ${debt.title} — ${formatMoney(left)} so‘m (muddat: ${due})`;
+  });
+
+  await sendTelegramMessage(
+    chatId,
+    ['Sizning faol qarzlaringiz:', '', ...lines, '', `Jami qoldiq: ${formatMoney(total)} so‘m`].join('\n')
+  );
+}
+
+async function processMessage(message) {
+  if (!message?.text || !message?.chat?.id) return;
+
+  const chatId = message.chat.id;
+  const text = message.text.trim();
+
+  if (text.startsWith('/start')) {
+    const [, code = ''] = text.split(/\s+/);
+    await handleStart(chatId, code);
+    return;
+  }
+
+  if (text === '/qarzdorlar') {
+    await handleShopDebts(chatId);
+    return;
+  }
+
+  if (text === '/qarzim') {
+    await handleMyDebts(chatId);
+    return;
+  }
+
+  await sendTelegramMessage(
+    chatId,
+    'Buyruqlar: /start, /qarzdorlar (do‘konchilar uchun), /qarzim (mijozlar uchun).'
+  );
+}
+
+async function pollUpdates() {
+  while (isRunning) {
+    try {
+      const url = `https://api.telegram.org/bot${env.telegramBotToken}/getUpdates?offset=${lastUpdateId + 1}&timeout=25`;
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (data.ok && Array.isArray(data.result)) {
+        for (const update of data.result) {
+          lastUpdateId = update.update_id;
+          if (update.message) {
+            await processMessage(update.message);
+          }
+        }
+      }
+    } catch (err) {
+      console.error('Telegram polling error:', err.message);
+      await new Promise((resolve) => setTimeout(resolve, 4000));
+    }
+  }
+}
+
+export function startTelegramBot() {
+  if (!env.telegramBotToken) {
+    console.log('Telegram bot token topilmadi (bot polling o‘chirilgan)');
+    return;
+  }
+  if (isRunning) return;
+
+  isRunning = true;
+  console.log('Telegram bot polling ishga tushdi');
+  pollUpdates();
+}

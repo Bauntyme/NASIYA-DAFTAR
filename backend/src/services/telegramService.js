@@ -1,0 +1,62 @@
+import { env } from '../config/env.js';
+import { calcRemaining, formatMoney } from '../utils/format.js';
+
+export function buildTelegramLink(linkCode) {
+  if (!linkCode || !env.telegramBotUsername) {
+    return null;
+  }
+  const username = env.telegramBotUsername.replace(/^@/, '');
+  return `https://t.me/${username}?start=${linkCode}`;
+}
+
+export async function sendTelegramMessage(chatId, text) {
+  if (!env.telegramBotToken) {
+    return { sent: false, reason: 'TELEGRAM_BOT_TOKEN sozlanmagan' };
+  }
+  if (!chatId) {
+    return { sent: false, reason: 'Telegram chat ID bog‘lanmagan' };
+  }
+
+  const url = `https://api.telegram.org/bot${env.telegramBotToken}/sendMessage`;
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text,
+    }),
+  });
+
+  const data = await response.json();
+  if (!response.ok || !data.ok) {
+    return {
+      sent: false,
+      reason: data.description || 'Telegram API xatosi',
+    };
+  }
+
+  return { sent: true };
+}
+
+export function formatReminderMessage({ shopName, customerName, activeDebts }) {
+  const totalRemaining = activeDebts.reduce(
+    (sum, item) => sum + calcRemaining(item.amount, item.paidAmount),
+    0
+  );
+
+  const lines = activeDebts.slice(0, 5).map((item, index) => {
+    const left = formatMoney(calcRemaining(item.amount, item.paidAmount));
+    const dateText = new Date(item.dueDate).toLocaleDateString('uz-UZ');
+    return `${index + 1}. ${item.title} — ${left} so‘m (muddat: ${dateText})`;
+  });
+
+  return [
+    `Assalomu alaykum, ${customerName}!`,
+    `"${shopName}" do‘konidan nasiya eslatmasi:`,
+    '',
+    ...lines,
+    '',
+    `Jami qolgan qarz: ${formatMoney(totalRemaining)} so‘m.`,
+  ].join('\n');
+}

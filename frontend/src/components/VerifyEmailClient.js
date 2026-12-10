@@ -1,0 +1,83 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { apiRequest } from '../lib/api';
+import AlertBanner from './AlertBanner';
+
+export default function VerifyEmailClient({ email = '', code = '' }) {
+  const router = useRouter();
+  const [status, setStatus] = useState('verifying');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+
+    async function runVerification() {
+      if (!email || !code) {
+        if (active) {
+          setStatus('error');
+          setError('Tasdiqlash havolasi to‘liq emas');
+        }
+        return;
+      }
+
+      try {
+        const data = await apiRequest('/auth/verify-register', {
+          method: 'POST',
+          body: { email, code },
+        });
+
+        await fetch('/api/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: data.token }),
+        });
+
+        if (active) {
+          setStatus('done');
+          router.push('/dashboard');
+          router.refresh();
+        }
+      } catch (err) {
+        if (active) {
+          setStatus('error');
+          setError(err.message || 'Havola eskirgan yoki noto‘g‘ri');
+        }
+      }
+    }
+
+    runVerification();
+    return () => {
+      active = false;
+    };
+  }, [email, code, router]);
+
+  return (
+    <section className="mx-auto w-full max-w-md rounded-lg border border-slate-200 bg-surfaceLight p-6 text-center dark:border-slate-800 dark:bg-surfaceDark sm:p-7">
+      <h1 className="text-xl font-bold text-slate-900 dark:text-white">Emailni tasdiqlash</h1>
+      {status === 'verifying' && (
+        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+          Kodingiz tekshirilmoqda, biroz kuting...
+        </p>
+      )}
+      {status === 'done' && (
+        <p className="mt-3 text-sm text-emerald-600 dark:text-emerald-400">
+          Email tasdiqlandi! Kabinetga yo‘naltirilmoqda...
+        </p>
+      )}
+      {status === 'error' && (
+        <div className="mt-4 space-y-4">
+          <AlertBanner type="error" message={error} />
+          <Link
+            href="/register"
+            className="inline-block rounded-md bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primaryDark"
+          >
+            Ro‘yxatdan o‘tishga qaytish
+          </Link>
+        </div>
+      )}
+    </section>
+  );
+}
