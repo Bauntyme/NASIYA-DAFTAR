@@ -90,6 +90,12 @@ users (1) ────────< (N) customers (1) ────────< 
 
 ## 5. Loyihani ishga tushirish
 
+Qo‘shimcha qo‘llanmalar:
+- [3 haftalik kunma-kun reja](./docs/KUNMA_KUN_REJA.md)
+- [Figma 5 ta ekran qo‘llanmasi](./docs/FIGMA_QOLANMA.md)
+- [Demo-kun prezentatsiya matni](./docs/DEMO_DAY_PREZENTATSIYA.md)
+- [Render + Vercel deploy qo‘llanmasi](./docs/DEPLOY_QOLANMA.md)
+
 ### 1) Backend sozlash
 ```bash
 cd backend
@@ -101,6 +107,10 @@ cp .env.example .env
 Test ma'lumotlarini bazaga yozish (seed):
 ```bash
 npm run seed
+```
+Avtotestlarni tekshirish:
+```bash
+npm test
 ```
 Serverni ishga tushirish:
 ```bash
@@ -119,3 +129,8 @@ Sayt `http://localhost:3000` manzilida ochiladi.
 ### Seed orqali yaratiladigan test akkauntlar
 - **Admin:** `admin@nasiya.uz` yoki `+998901000000` / `admin123`
 - **Do'konchi (User):** `baraka@nasiya.uz` yoki `+998901000001` / `dokon123`
+
+---
+
+## 6. Skrinshotlar
+*(Deploydan keyin telefon va kompyuter ekranidan skrinshotlarni shu yerga qo'shing.)*
