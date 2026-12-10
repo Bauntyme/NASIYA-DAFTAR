@@ -4,7 +4,7 @@ Kichik mahalla va oziq-ovqat do'konlari uchun mijozlar qarzi (nasiya) hisobini t
 
 - **Jonli havola (Frontend):** `[Deploy qilingandan keyin qo'shiladi]`
 - **Backend API:** `[Deploy qilingandan keyin qo'shiladi]`
-- **Figma maket:** `[Figma havolangizni shu yerga qo'shing]`
+- **Figma maket:** https://www.figma.com/design/RO5ZvVcvRt8aYGvszdsxos
 - **Telegram bot:** https://t.me/nasiya_daftar_demo_bot (`@nasiya_daftar_demo_bot`)
 
 ---

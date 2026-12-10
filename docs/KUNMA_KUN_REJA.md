@@ -14,7 +14,7 @@ TZdagi barcha bosqichlar bo‘yicha bajarilgan (`[x]`) va siz yakunlashingiz ker
 ### 3–4-kun (Figma va GitHub)
 - [x] GitHub repozitoriy ochildi (`https://github.com/Bauntyme/NASIYA-DAFTAR`) va `.gitignore` sozlandi
 - [x] Figma uchun aniq 5 ta ekran chizmasi tayyorlandi ([FIGMA_QOLANMA.md](./FIGMA_QOLANMA.md))
-- [ ] **Figma’da 5 ta ekran (Desktop + Mobile)** ni chizib, havolasini [README.md](../README.md) ga qo‘ying
+- [x] **Figma’da 5 ta ekran (Desktop + Mobile)** chizildi va havolasi [README.md](../README.md) ga qo‘yildi (`https://www.figma.com/design/RO5ZvVcvRt8aYGvszdsxos`)
 
 ### 5–7-kun (Chekpoint 1: DB, API va asosiy sahifalar)
 - [x] PostgreSQL (Render) bazasi ulandi va 4 ta bog‘liq jadval yaratildi (`users`, `email_verifications`, `customers`, `debts`)
@@ -64,7 +64,7 @@ TZdagi barcha bosqichlar bo‘yicha bajarilgan (`[x]`) va siz yakunlashingiz ker
 ## Yakuniy topshirish chek-listi (TZ 11-bo‘lim)
 - [ ] Ishlayotgan ommaviy havola (frontend + backend + DB)
 - [x] GitHub repozitoriy (kommitlar, 2 ta PR, README)
-- [ ] Figma maketlar havolasi README’da
+- [x] Figma maketlar havolasi README’da (`https://www.figma.com/design/RO5ZvVcvRt8aYGvszdsxos`)
 - [x] Telegram bot ishlaydi va havolasi README’da
 - [x] Test user (`baraka@nasiya.uz` / `dokon123`) va admin (`admin@nasiya.uz` / `admin123`) akkauntlari ma’lumotlari bilan tayyor
 - [x] Kod va Git tarixida parol/token yo‘q
