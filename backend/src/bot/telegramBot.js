@@ -153,7 +153,9 @@ async function processMessage(message) {
   const text = message.text.trim();
 
   if (text.startsWith('/start')) {
-    const [, code = ''] = text.split(/\s+/);
+    // Masalan: "/start u_12ab34cd" -> bo‘sh joydan bo‘lib ikkinchi so‘zni (kodni) olamiz
+    const parts = text.split(' ').filter(Boolean);
+    const code = parts[1] || '';
     await handleStart(chatId, code);
     return;
   }
@@ -174,6 +176,7 @@ async function processMessage(message) {
   );
 }
 
+// Long polling: har 25 soniyada Telegram serveridan yangi xabarlarni so‘rab oladi
 async function pollUpdates() {
   while (isRunning) {
     try {

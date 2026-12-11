@@ -107,3 +107,39 @@ Backend Express (`backend/src/app.js`)
 
 ### Frontend (`frontend/.env.local`) — atigi 1 ta qator
 1. `NEXT_PUBLIC_API_URL` — Frontend so‘rov yuboradigan backend API manzili (`http://localhost:5000/api` yoki Render havolasi).
+
+---
+
+## 6. Admin tomoni va Telegram botni qanday tushuntirasiz?
+
+### A) Admin qismi (Backend + Frontend)
+**Qanday himoyalangan?**
+1. **Backend:** `backend/src/routes/adminRoutes.js` da `router.use(requireAuth, requireRole('admin'))` turadi — tokeni yo‘q foydalanuvchi `401`, oddiy `'user'` roldagi foydalanuvchi esa `403` oladi (`authMiddleware.js`).
+2. **Frontend:** `frontend/src/app/admin/page.js` (Server komponent) cookie’dan `nd_token` olib `/admin/overview` ga so‘rov yuboradi. `401` kelsa `/login` ga, `403` kelsa `/dashboard` ga qaytaradi. `Navbar.js` ham `Admin panel` havolasini faqat `user.role === 'admin'` bo‘lgandagina ko‘rsatadi.
+
+**Qanday ma’lumot chiqaradi va nima qila oladi?**
+- `backend/src/services/adminService.js`:
+  - `getAdminOverview`: 4 ta oddiy SQL so‘rov bilan foydalanuvchilar ro‘yxati, jami/faol do‘konlar soni, har bir do‘konning mijozlari soni va `calcRemaining` orqali umumiy qolgan qarzni hisoblab `AdminClient.js` ga beradi (qidiruv va pagination bilan).
+  - `toggleUserStatus`: `is_active` ustunini `NOT is_active` qilib do‘konchini bloklaydi yoki faollashtiradi (`validateTargetUserId` orqali admin o‘zini bloklab qo‘ymasligi tekshiriladi).
+  - `deleteUserByAdmin`: foydalanuvchini o‘chiradi (`ON DELETE CASCADE` sabab uning mijozlari va qarzlari ham bazadan tozalanadi).
+- `frontend/src/components/AdminClient.js`: 4 ta `StatCard` kartasi, qidiruv formasi, foydalanuvchilar jadvali (`Bloklash` / `Faollashtirish` va `O‘chirish` tugmalari) va sahifalash (`Oldingi` / `Keyingi`) ni chizadi.
+
+---
+
+### B) Telegram bot (Backend + Frontend)
+**1. Frontend + Backend qanday bog‘lanadi?**
+- Do‘konchi ro‘yxatdan o‘tganda bazada `users.telegram_link_code = 'u_...'`, mijoz yaratilganda esa `customers.telegram_link_code = 'c_...'` generatsiya qilinadi (`generateLinkCode`).
+- `backend/src/services/telegramService.js` dagi `buildTelegramLink` shu koddan `https://t.me/<bot>?start=u_...` yoki `c_...` havola yasab frontendga yuboradi.
+- `DashboardClient.js` (do‘konchi uchun) va `CustomerDetailClient.js` (mijoz uchun) shu havolani tugma/link qilib chiqaradi.
+
+**2. Telegram’da `/start` bosilganda nima bo‘ladi?**
+- `backend/src/bot/telegramBot.js` (`startTelegramBot` -> `pollUpdates`) Telegram API `getUpdates` ga har 25 soniyada so‘rov yuborib yangi xabarlarni o‘qiydi (**long polling**, alohida webhook yoki qo‘shimcha kutubxona kerak emas).
+- `/start u_...` kelsa — `users` jadvalida o‘sha kodli do‘konchiga `telegram_chat_id` yoziladi.
+- `/start c_...` kelsa — `customers` jadvalida o‘sha kodli mijozga `telegram_chat_id` yoziladi.
+- `/qarzdorlar` — ulangan do‘konchiga faol qarzlar ro‘yxatini yuboradi (`handleShopDebts`).
+- `/qarzim` — ulangan mijozga o‘zining qolgan qarzlarini yuboradi (`handleMyDebts`).
+
+**3. Saytdan eslatma qanday ketadi?**
+- Mijoz sahifasida (`CustomerDetailClient.js`) **`Telegramdan eslatish`** tugmasi bosilganda `POST /api/customers/:id/remind` ga so‘rov ketadi.
+- `customerService.js` dagi `sendCustomerReminder` faol qarzlarni olib `formatReminderMessage` bilan matn yasaydi: mijoz botga ulangan bo‘lsa mijozga, ulanmagan bo‘lsa nusxasini do‘konchining o‘ziga `sendTelegramMessage` (`fetch` POST) orqali yuboradi.
+- Shuningdek, `CustomerDetailClient.js` da yangi qarz qo‘shayotganda belgi qo‘yilsa (`notifyTelegram`), `debtService.js` darhol mijozga yangi nasiya haqida xabar yuboradi.

@@ -5,6 +5,21 @@ import { apiRequest } from '../lib/api';
 import { formatDate, formatMoney } from '../lib/format';
 import AlertBanner from './AlertBanner';
 
+function StatCard({ label, value, highlight = false }) {
+  return (
+    <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
+      <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+      <p
+        className={`mt-1 text-xl font-bold ${
+          highlight ? 'text-primary dark:text-green-400' : 'text-slate-900 dark:text-white'
+        }`}
+      >
+        {value}
+      </p>
+    </div>
+  );
+}
+
 export default function AdminClient({ token, initialData, initialError = '' }) {
   const [stats, setStats] = useState(
     initialData?.stats || {
@@ -93,24 +108,10 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
       </section>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Jami do‘konlar</p>
-          <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{stats.totalUsers}</p>
-        </div>
-        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Faol akkauntlar</p>
-          <p className="mt-1 text-xl font-bold text-primary dark:text-green-400">{stats.activeUsers}</p>
-        </div>
-        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Jami mijozlar</p>
-          <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{stats.totalCustomers}</p>
-        </div>
-        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Umumiy qolgan qarz</p>
-          <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
-            {formatMoney(stats.platformRemainingDebt)}
-          </p>
-        </div>
+        <StatCard label="Jami do‘konlar" value={stats.totalUsers} />
+        <StatCard label="Faol akkauntlar" value={stats.activeUsers} highlight />
+        <StatCard label="Jami mijozlar" value={stats.totalCustomers} />
+        <StatCard label="Umumiy qolgan qarz" value={formatMoney(stats.platformRemainingDebt)} />
       </section>
 
       <AlertBanner type="error" message={error} onClose={() => setError('')} />

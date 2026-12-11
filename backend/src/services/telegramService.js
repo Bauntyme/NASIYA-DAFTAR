@@ -5,7 +5,9 @@ export function buildTelegramLink(linkCode) {
   if (!linkCode || !env.telegramBotUsername) {
     return null;
   }
-  const username = env.telegramBotUsername.replace(/^@/, '');
+  const username = env.telegramBotUsername.startsWith('@')
+    ? env.telegramBotUsername.slice(1)
+    : env.telegramBotUsername;
   return `https://t.me/${username}?start=${linkCode}`;
 }
 
@@ -40,10 +42,10 @@ export async function sendTelegramMessage(chatId, text) {
 }
 
 export function formatReminderMessage({ shopName, customerName, activeDebts }) {
-  const totalRemaining = activeDebts.reduce(
-    (sum, item) => sum + calcRemaining(item.amount, item.paidAmount),
-    0
-  );
+  let totalRemaining = 0;
+  for (const item of activeDebts) {
+    totalRemaining += calcRemaining(item.amount, item.paidAmount);
+  }
 
   const lines = activeDebts.slice(0, 5).map((item, index) => {
     const left = formatMoney(calcRemaining(item.amount, item.paidAmount));

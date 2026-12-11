@@ -15,7 +15,7 @@ export async function getAdminOverview({ search = '', page = 1, limit = 10 }) {
   if (trimmed) {
     params.push(`%${trimmed}%`);
     userSql +=
-      ' WHERE name ILIKE $1 OR shop_name ILIKE $1 OR phone ILIKE $1 OR COALESCE(email, \'\') ILIKE $1';
+      ' WHERE name ILIKE $1 OR shop_name ILIKE $1 OR phone ILIKE $1 OR email ILIKE $1';
   }
   userSql += ' ORDER BY created_at DESC';
 
@@ -90,14 +90,24 @@ export async function getAdminOverview({ search = '', page = 1, limit = 10 }) {
   };
 }
 
-export async function toggleUserStatus(adminId, rawTargetId) {
+// Admin boshqa foydalanuvchini tanlaganda ID to‘g‘riligini va o‘zini-o‘zi tanlamaganini tekshiradi
+function validateTargetUserId(adminId, rawTargetId, selfErrorText) {
   const targetUserId = parsePositiveId(rawTargetId);
   if (!targetUserId) {
     throw new AppError('Noto‘g‘ri foydalanuvchi ID formati', 400);
   }
   if (Number(adminId) === targetUserId) {
-    throw new AppError('O‘zingizning akkauntingizni bloklay olmaysiz', 400);
+    throw new AppError(selfErrorText, 400);
   }
+  return targetUserId;
+}
+
+export async function toggleUserStatus(adminId, rawTargetId) {
+  const targetUserId = validateTargetUserId(
+    adminId,
+    rawTargetId,
+    'O‘zingizning akkauntingizni bloklay olmaysiz'
+  );
 
   const { rows } = await pool.query(
     `UPDATE users
@@ -118,13 +128,11 @@ export async function toggleUserStatus(adminId, rawTargetId) {
 }
 
 export async function deleteUserByAdmin(adminId, rawTargetId) {
-  const targetUserId = parsePositiveId(rawTargetId);
-  if (!targetUserId) {
-    throw new AppError('Noto‘g‘ri foydalanuvchi ID formati', 400);
-  }
-  if (Number(adminId) === targetUserId) {
-    throw new AppError('O‘zingizning akkauntingizni o‘chira olmaysiz', 400);
-  }
+  const targetUserId = validateTargetUserId(
+    adminId,
+    rawTargetId,
+    'O‘zingizning akkauntingizni o‘chira olmaysiz'
+  );
 
   const { rows } = await pool.query('DELETE FROM users WHERE id = $1 RETURNING id', [
     targetUserId,
