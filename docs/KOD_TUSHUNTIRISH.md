@@ -87,3 +87,23 @@ Backend Express (`backend/src/app.js`)
   - `@BotFather` -> `/revoke` orqali yangi bot token oling;
   - Google Account -> App Passwords orqali eski app parolni o‘chirib yangisini yarating;
   - Render PostgreSQL dashboarddan kerak bo‘lsa parolni yangilang va `.env` hamda Render/Vercel Environment Variables ichida almashtiring.
+
+---
+
+## 5. `.env` fayllarida nima turibdi? (Mentor so‘rasa oddiy javob)
+
+`.env` — maxfiy parol, token va server manzillarini koddan alohida saqlaydigan fayl. GitHub’ga yuklanmaydi (`.gitignore` to‘sib qo‘yadi).
+
+### Backend (`backend/.env`) — atigi 7 ta qator
+1. `DATABASE_URL` — PostgreSQL bazasiga ulanish manzili (login, parol, baza nomi).
+2. `JWT_SECRET` — Foydalanuvchi login bo‘lganda beriladigan JWT tokenni imzolaydigan maxfiy kalit so‘z.
+3. `CLIENT_URL` — Frontend sayt manzili (lokalda `http://localhost:3000`, deployda Vercel havolasi). Backend CORS ruxsati va email tasdiqlash havolasi uchun ishlatiladi.
+4. `SMTP_USER` — Tasdiqlash kodini yuboradigan Gmail manzil.
+5. `SMTP_PASS` — Gmail App Password (oddiy Gmail paroli emas, Google’dan olingan 16 belgili maxsus kod).
+6. `TELEGRAM_BOT_TOKEN` — `@BotFather` bergan maxfiy bot tokeni (Telegramga xabar yuborish va buyruq o‘qish uchun).
+7. `TELEGRAM_BOT_USERNAME` — Botning username’i (saytdan botga o‘tish havolasi yasash uchun).
+
+*(Qolgan standart sozlamalar — masalan, port `5000`, token muddati `7d`, Gmail server `smtp.gmail.com:587` — `backend/src/config/env.js` ichida tayyor turadi, shuning uchun `.env` ga yozish shart emas.)*
+
+### Frontend (`frontend/.env.local`) — atigi 1 ta qator
+1. `NEXT_PUBLIC_API_URL` — Frontend so‘rov yuboradigan backend API manzili (`http://localhost:5000/api` yoki Render havolasi).

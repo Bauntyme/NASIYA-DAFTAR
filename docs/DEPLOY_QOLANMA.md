@@ -17,14 +17,9 @@ Saytni ommaviy havola bilan ochish uchun **Backend**ni Render’ga, **Frontend**
    - `NODE_ENV` = `production`
    - `DATABASE_URL` = Render PostgreSQL **Internal Database URL** (yoki External URL)
    - `JWT_SECRET` = uzun tasodifiy matn
-   - `JWT_EXPIRES_IN` = `7d`
-   - `CLIENT_URL` = Vercel’dan oladigan URL (masalan `https://nasiya-daftar.vercel.app`)
-   - `FRONTEND_URL` = xuddi o‘sha Vercel URL
-   - `SMTP_HOST` = `smtp.gmail.com`
-   - `SMTP_PORT` = `587`
+   - `CLIENT_URL` = Vercel’dan oladigan URL (masalan `https://nasiya-daftar.vercel.app`) — ham CORS, ham email tasdiqlash havolasi shu yerdan olinadi
    - `SMTP_USER` = Gmail manzilingiz
    - `SMTP_PASS` = yangi Gmail App Password
-   - `SMTP_FROM` = `Nasiya Daftar <sizning_gmail>`
    - `TELEGRAM_BOT_TOKEN` = yangi bot token
    - `TELEGRAM_BOT_USERNAME` = `nasiya_daftar_demo_bot`
 5. Deploy bo‘lgach, `https://nasiya-daftar-api.onrender.com/api/health` ni ochib `{"status":"ok"}` qaytishini tekshiring.
@@ -35,10 +30,9 @@ Saytni ommaviy havola bilan ochish uchun **Backend**ni Render’ga, **Frontend**
 1. [vercel.com](https://vercel.com) ga GitHub (`Bauntyme`) orqali kiring.
 2. **Add New -> Project** -> `NASIYA-DAFTAR` ni tanlang.
 3. **Root Directory** ni `Edit` qilib **`frontend`** deb tanlang (muhim!).
-4. **Environment Variables** ga ikkala o‘zgaruvchini qo‘shing:
+4. **Environment Variables** ga qo‘shing:
    - `NEXT_PUBLIC_API_URL` = `https://SIZNING-BACKEND-URL.onrender.com/api`
-   - `API_URL` = `https://SIZNING-BACKEND-URL.onrender.com/api`
-5. **Deploy** bosing. Tayyor URL chiqqach, uni Render’dagi `CLIENT_URL` va `FRONTEND_URL` ga ham yozib Render’ni bitta qayta deploy qiling (CORS ishlashi uchun).
+5. **Deploy** bosing. Tayyor URL chiqqach, uni Render’dagi `CLIENT_URL` ga ham yozib Render’ni bitta qayta deploy qiling (CORS ishlashi uchun).
 
 ---
 
