@@ -1,6 +1,6 @@
 import { pool } from '../config/db.js';
 import { AppError } from '../utils/appError.js';
-import { parsePositiveId } from '../utils/format.js';
+import { calcRemaining, parsePositiveId } from '../utils/format.js';
 
 export async function getAdminOverview({ search = '', page = 1, limit = 10 }) {
   const safePage = Math.max(1, Number(page) || 1);
@@ -19,43 +19,36 @@ export async function getAdminOverview({ search = '', page = 1, limit = 10 }) {
   }
   userSql += ' ORDER BY created_at DESC';
 
-  const [usersRes, userStatsRes, customerCountsRes, debtStatsRes] = await Promise.all([
+  const [usersRes, userStatsRes, customerCountsRes, debtRowsRes] = await Promise.all([
     pool.query(userSql, params),
     pool.query(`
       SELECT
-        COUNT(*)::int AS total_users,
-        COUNT(*) FILTER (WHERE is_active)::int AS active_users
+        COUNT(*) AS total_users,
+        SUM(CASE WHEN is_active THEN 1 ELSE 0 END) AS active_users
       FROM users
     `),
     pool.query(`
-      SELECT owner_id, COUNT(*)::int AS count
+      SELECT owner_id, COUNT(*) AS count
       FROM customers
       GROUP BY owner_id
     `),
-    pool.query(`
-      SELECT
-        owner_id,
-        COUNT(*)::int AS debt_count,
-        COALESCE(SUM(GREATEST(0, amount - paid_amount)), 0)::bigint AS remaining_debt
-      FROM debts
-      GROUP BY owner_id
-    `),
+    pool.query('SELECT owner_id, amount, paid_amount FROM debts'),
   ]);
 
-  const customerCountByOwner = new Map();
+  const customerCountByOwner = {};
   let totalCustomers = 0;
   for (const row of customerCountsRes.rows) {
-    customerCountByOwner.set(row.owner_id, row.count);
-    totalCustomers += row.count;
+    const count = Number(row.count);
+    customerCountByOwner[row.owner_id] = count;
+    totalCustomers += count;
   }
 
-  const debtRemainingByOwner = new Map();
-  let totalDebts = 0;
+  const debtRemainingByOwner = {};
+  const totalDebts = debtRowsRes.rows.length;
   let platformRemainingDebt = 0;
-  for (const row of debtStatsRes.rows) {
-    const remaining = Number(row.remaining_debt);
-    debtRemainingByOwner.set(row.owner_id, remaining);
-    totalDebts += row.debt_count;
+  for (const row of debtRowsRes.rows) {
+    const remaining = calcRemaining(row.amount, row.paid_amount);
+    debtRemainingByOwner[row.owner_id] = (debtRemainingByOwner[row.owner_id] || 0) + remaining;
     platformRemainingDebt += remaining;
   }
 
@@ -68,8 +61,8 @@ export async function getAdminOverview({ search = '', page = 1, limit = 10 }) {
 
   return {
     stats: {
-      totalUsers: userStatsRes.rows[0]?.total_users || 0,
-      activeUsers: userStatsRes.rows[0]?.active_users || 0,
+      totalUsers: Number(userStatsRes.rows[0]?.total_users || 0),
+      activeUsers: Number(userStatsRes.rows[0]?.active_users || 0),
       totalCustomers,
       totalDebts,
       platformRemainingDebt,
@@ -84,8 +77,8 @@ export async function getAdminOverview({ search = '', page = 1, limit = 10 }) {
       isActive: u.is_active,
       emailVerified: Boolean(u.email_verified),
       telegramConnected: Boolean(u.telegram_chat_id),
-      customersCount: customerCountByOwner.get(u.id) || 0,
-      remainingDebt: debtRemainingByOwner.get(u.id) || 0,
+      customersCount: customerCountByOwner[u.id] || 0,
+      remainingDebt: debtRemainingByOwner[u.id] || 0,
       createdAt: u.created_at,
     })),
     pagination: {

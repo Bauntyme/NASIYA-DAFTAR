@@ -32,6 +32,15 @@ export function parsePositiveId(value) {
   return Number.isInteger(num) && num > 0 ? num : null;
 }
 
+// Matn ichidagi bo‘sh joy va vergullarni olib tashlab butun so‘m qiymatiga aylantiradi
+export function parseSomAmount(rawValue, fallback = 0) {
+  if (rawValue === undefined || rawValue === null || rawValue === '') {
+    return fallback;
+  }
+  const cleaned = String(rawValue).replace(/[\s,]/g, '');
+  return Math.round(Number(cleaned));
+}
+
 export function computeDebtStatus(amount, paidAmount) {
   if (paidAmount >= amount) return 'paid';
   if (paidAmount > 0) return 'partial';

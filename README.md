@@ -91,6 +91,7 @@ users (1) ────────< (N) customers (1) ────────< 
 ## 5. Loyihani ishga tushirish
 
 Qo‘shimcha qo‘llanmalar:
+- [Kod tuzilishi va himoya qo‘llanmasi](./docs/KOD_TUSHUNTIRISH.md)
 - [3 haftalik kunma-kun reja](./docs/KUNMA_KUN_REJA.md)
 - [Figma 5 ta ekran qo‘llanmasi](./docs/FIGMA_QOLANMA.md)
 - [Demo-kun prezentatsiya matni](./docs/DEMO_DAY_PREZENTATSIYA.md)

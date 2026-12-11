@@ -1,0 +1,89 @@
+# Nasiya Daftar — Kod tuzilishi va himoya qo‘llanmasi
+
+Bu qo‘llanma loyihaning har bir qismini tez tushunish va Demo-kunda mentor **"shu joyini tushuntirib ber"** yoki **"jonli o‘zgartirib ko‘rsat"** desa, qiynalmasdan bajarish uchun yozilgan.
+
+---
+
+## 1. Umumiy rasm: ma’lumot qanday aylanadi?
+
+```text
+Foydalanuvchi (Brauzer)
+   │
+   ├── Next.js Server sahifalar (dashboard/page.js, admin/page.js, customers/[id]/page.js)
+   │      └── cookie’dan `nd_token` olib, `serverFetch` orqali backend’dan dastlabki ma’lumotni yuklaydi
+   │
+   └── React Client komponentlar (AuthForm.js, DashboardClient.js, CustomerDetailClient.js, AdminClient.js)
+          └── tugma bosilganda `apiRequest` (src/lib/api.js) orqali Express API’ga so‘rov yuboradi
+                 │
+                 ▼
+Backend Express (`backend/src/app.js`)
+   └── routes/*.js  (yo‘lni aniqlaydi + requireAuth / requireRole tekshiradi)
+          └── controllers/*.js  (req.body / req.params / req.query ni service’ga uzatadi)
+                 └── services/*.js  (barcha biznes mantiq, tekshiruvlar va SQL so‘rovlar)
+                        └── PostgreSQL (`users`, `email_verifications`, `customers`, `debts`)
+```
+
+---
+
+## 2. Qaysi fayl nima vazifa bajaradi?
+
+### Backend (`backend/src/`)
+- `server.js` — loyihaning kirish nuqtasi: bazaga ulanadi (`connectDB`), Express serverni yoqadi (`app.listen`) va Telegram botni (`startTelegramBot`) ishga tushiradi.
+- `app.js` — `cors`, `express.json()`, barcha `/api/*` yo‘nalishlari va oxirida `notFoundHandler` + `errorHandler` ni ulaydi.
+- `config/env.js` — `.env` fayldagi o‘zgaruvchilarni (`DATABASE_URL`, `JWT_SECRET`, `TELEGRAM_BOT_TOKEN`, SMTP va h.k.) bitta `env` obyektiga yig‘adi.
+- `config/db.js` — PostgreSQL `Pool` ni yaratadi va `initSchema()` ichida 4 ta jadvalni (`users`, `email_verifications`, `customers`, `debts`) yaratadi.
+- `middlewares/authMiddleware.js`:
+  - `requireAuth`: `Authorization: Bearer <token>` sarlavhasini tekshiradi, JWT’ni `jwt.verify` qiladi va bazadan `req.user` ni topadi.
+  - `requireRole('admin')`: foydalanuvchi roli `admin` bo‘lmasa `403` xato qaytaradi.
+- `middlewares/errorMiddleware.js` — barcha xatolarni bitta joyda ushlab foydalanuvchiga tushunarli JSON (`{ message }`) qaytaradi (masalan, PostgreSQL `23505` dublikat xatosini `409` ga aylantiradi).
+- `utils/format.js` — telefonni `+998...` shakliga keltirish (`normalizePhone`), email/ID tekshirish (`isValidEmail`, `parsePositiveId`), summa matnini raqamga o‘girish (`parseSomAmount`), qarz holatini hisoblash (`computeDebtStatus`, `calcRemaining`).
+- `services/authService.js` — emailga 6 xonali kod yuborish (`requestRegisterCode`), kodni tekshirib `users` ga yozish (`verifyAndRegister`) va kirish (`loginUser`).
+- `services/customerService.js` — mijozlar ro‘yxati + qidiruv + filtr + pagination (`listCustomers`), mijozni yaratish/tahrirlash/o‘chirish va Telegram eslatma yuborish (`sendCustomerReminder`).
+- `services/debtService.js` — qarz qo‘shish (`createDebt`), tahrirlash (`updateDebt`), to‘lov kiritish (`recordDebtPayment`) va o‘chirish (`deleteDebt`).
+- `services/adminService.js` — admin statistikasi (`getAdminOverview`), do‘konchini bloklash/faollashtirish (`toggleUserStatus`) va o‘chirish (`deleteUserByAdmin`).
+- `services/emailService.js` — `RESEND_API_KEY` yoki Nodemailer SMTP orqali emailga 6 xonali kod va havola yuboradi.
+- `bot/telegramBot.js` va `services/telegramService.js` — Telegram’dan kelgan `/start`, `/qarzdorlar`, `/qarzim` buyruqlarini o‘qiydi (`pollUpdates`) va `sendTelegramMessage` orqali xabar yuboradi.
+
+### Frontend (`frontend/src/`)
+- `tailwind.config.js` — loyiha ranglari (`primary: '#16A34A'`, `primaryDark: '#15803D'`) va `darkMode: 'class'` sozlamasi.
+- `app/api/session/route.js` — login bo‘lganda JWT tokenni brauzerga `httpOnly` cookie (`nd_token`) sifatida saqlaydi (`POST`), chiqishda esa o‘chiradi (`DELETE`).
+- `lib/serverApi.js` — server sahifalarida (`dashboard/page.js`, `admin/page.js`) cookie’dan token olib backendga `no-store` bilan so‘rov yuboradi.
+- `lib/api.js` — brauzerdagi `apiRequest()` yordamchisi (`fetch` + xato xabarini olish).
+- `lib/format.js` — so‘mni `"150 000 so‘m"` qilib ko‘rsatish (`formatMoney`), yozilayotgan raqamlarni har 3 xonada bo‘sh joy bilan ajratish (`formatMoneyInput` — oddiy `for` tsikl bilan) va sanani formatlash (`formatDate`).
+- `components/`:
+  - `Navbar.js` — yuqori menyu, mobil menyu va `Chiqish` tugmasi.
+  - `ThemeToggle.js` — kun/tun ikonka tugmasi (`<html>` ga `dark` klassini qo‘shadi/oladi va `localStorage` da saqlaydi).
+  - `AuthForm.js` — kirish va 2 bosqichli ro‘yxatdan o‘tish (ma’lumotlar + email kod tasdiqlash) formasi.
+  - `DashboardClient.js` — do‘konchi kabineti (statistika, mijoz qo‘shish/tahrirlash, tezkor qarz yozish, qidiruv, filtr, pagination).
+  - `CustomerDetailClient.js` — bitta mijozning sahifasi (qarzlar ro‘yxati, qisman/to‘liq to‘lov, tahrir, o‘chirish, Telegramdan eslatish).
+  - `AdminClient.js` — admin jadvali (do‘konchilar ro‘yxati, bloklash/ochish, o‘chirish).
+
+---
+
+## 3. Mentor "jonli o‘zgartirib ko‘rsat" desa qayerdan o‘zgartirasiz?
+
+1. **Sahifadagi mijozlar sonini 8 tadan 10 taga o‘zgartirish:**
+   - `frontend/src/app/dashboard/page.js`: `limit=8` ni `limit=10` ga
+   - `frontend/src/components/DashboardClient.js`: `limit: '8'` ni `limit: '10'` ga (`fetchCustomers` ichida)
+   - `backend/src/services/customerService.js`: `limit = 8` ni `limit = 10` ga
+2. **Parol uzunligi yoki izoh minimal uzunligini o‘zgartirish:**
+   - Backendda: `backend/src/services/authService.js` (`length < 6`) yoki `debtService.js` (`title.trim().length < 2`)
+   - Frontendda: `frontend/src/components/AuthForm.js` yoki `CustomerDetailClient.js`
+3. **Asosiy yashil rangni boshqa rangga almashtirish:**
+   - `frontend/tailwind.config.js` ichidagi `primary` va `primaryDark` qiymatlarini o‘zgartirasiz.
+4. **Telegram eslatma matnini o‘zgartirish:**
+   - `backend/src/services/telegramService.js` ichidagi `formatReminderMessage` funksiyasi.
+5. **Qarz holati badge rangini yoki matnini o‘zgartirish:**
+   - `frontend/src/components/StatusBadge.js`.
+6. **Yangi filtr tugmasini qo‘shish:**
+   - `frontend/src/components/DashboardClient.js` boshidagi `FILTER_OPTIONS` massivi + `backend/src/services/customerService.js` ichidagi `enriched.filter(...)`.
+
+---
+
+## 4. Xavfsizlik qoidasi (TZ bo‘yicha juda muhim!)
+
+- **Hech qachon** `backend/.env` yoki `frontend/.env.local` fayllarini GitHub’ga qo‘shmang (`.gitignore` ularni yashiradi; GitHub’da faqat `.env.example` turadi).
+- Agar ishlab chiqish jarayonida Telegram bot tokeni, Gmail App Password yoki PostgreSQL paroli chat yoki skrinshotlarda ko‘rinib qolgan bo‘lsa, **Demo-kundan oldin** ularni yangilang:
+  - `@BotFather` -> `/revoke` orqali yangi bot token oling;
+  - Google Account -> App Passwords orqali eski app parolni o‘chirib yangisini yarating;
+  - Render PostgreSQL dashboarddan kerak bo‘lsa parolni yangilang va `.env` hamda Render/Vercel Environment Variables ichida almashtiring.

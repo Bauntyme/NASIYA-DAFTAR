@@ -8,6 +8,7 @@ import {
   isValidPhone,
   normalizePhone,
   parsePositiveId,
+  parseSomAmount,
 } from '../src/utils/format.js';
 
 test('normalizePhone and isValidPhone handle Uzbek numbers', () => {
@@ -23,6 +24,9 @@ test('isValidEmail and parsePositiveId validate inputs', () => {
   assert.equal(parsePositiveId('12'), 12);
   assert.equal(parsePositiveId('0'), null);
   assert.equal(parsePositiveId('abc'), null);
+  assert.equal(parseSomAmount('150 000'), 150000);
+  assert.equal(parseSomAmount('25,500'), 25500);
+  assert.equal(parseSomAmount(''), 0);
 });
 
 test('computeDebtStatus and calcRemaining compute debt state accurately', () => {

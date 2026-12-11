@@ -5,6 +5,7 @@ import {
   computeDebtStatus,
   formatMoney,
   parsePositiveId,
+  parseSomAmount,
 } from '../utils/format.js';
 import { sendTelegramMessage } from './telegramService.js';
 
@@ -38,8 +39,8 @@ export async function createDebt(
     throw new AppError('Nasiya izohi kamida 2 ta belgi bo‘lishi kerak', 400);
   }
 
-  const parsedAmount = Math.round(Number(String(amount || '').replace(/[\s,]/g, '')));
-  const parsedPaid = Math.round(Number(String(paidAmount || 0).replace(/[\s,]/g, '')));
+  const parsedAmount = parseSomAmount(amount);
+  const parsedPaid = parseSomAmount(paidAmount, 0);
 
   if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
     throw new AppError('Qarz summasi 0 dan katta bo‘lishi kerak', 400);
@@ -110,14 +111,8 @@ export async function updateDebt(ownerId, rawDebtId, { title, amount, paidAmount
     nextTitle = String(title).trim();
   }
 
-  const nextAmount =
-    amount !== undefined
-      ? Math.round(Number(String(amount).replace(/[\s,]/g, '')))
-      : Number(current.amount);
-  const nextPaid =
-    paidAmount !== undefined
-      ? Math.round(Number(String(paidAmount).replace(/[\s,]/g, '')))
-      : Number(current.paid_amount);
+  const nextAmount = amount !== undefined ? parseSomAmount(amount) : Number(current.amount);
+  const nextPaid = paidAmount !== undefined ? parseSomAmount(paidAmount) : Number(current.paid_amount);
 
   if (!Number.isFinite(nextAmount) || nextAmount <= 0) {
     throw new AppError('Summa 0 dan katta bo‘lishi kerak', 400);
@@ -165,7 +160,7 @@ export async function recordDebtPayment(ownerId, rawDebtId, { paymentAmount }) {
   const amount = Number(current.amount);
   const paid = Number(current.paid_amount);
   const remaining = calcRemaining(amount, paid);
-  const add = Math.round(Number(String(paymentAmount || '').replace(/[\s,]/g, '')));
+  const add = parseSomAmount(paymentAmount);
 
   if (!Number.isFinite(add) || add <= 0) {
     throw new AppError('To‘lov summasi 0 dan katta bo‘lishi kerak', 400);

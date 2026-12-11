@@ -101,14 +101,17 @@ export async function requestRegisterCode({ name, shopName, email, phone, passwo
     code,
   });
 
-  return {
+  const result = {
     email: cleanEmail,
     emailSent: delivery.sent,
-    ...(delivery.devCode ? { devCode: delivery.devCode } : {}),
     message: delivery.sent
       ? 'Tasdiqlash kodi va havolasi emailingizga yuborildi'
       : 'Haqiqiy email borishi uchun backend/.env ga Gmail App Password yoki RESEND_API_KEY yozing (hozircha test kod chiqarildi)',
   };
+  if (delivery.devCode) {
+    result.devCode = delivery.devCode;
+  }
+  return result;
 }
 
 export async function verifyAndRegister({ email, code }) {

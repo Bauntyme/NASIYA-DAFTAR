@@ -9,6 +9,36 @@ import AlertBanner from './AlertBanner';
 const INPUT_CLASS =
   'mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-primary dark:border-slate-700 dark:bg-slate-900 dark:text-white';
 
+function PasswordField({ id, autoComplete, value, onChange, placeholder, showPassword, onToggle }) {
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium">
+        Parol
+      </label>
+      <div className="relative mt-1">
+        <input
+          id={id}
+          name="password"
+          type={showPassword ? 'text' : 'password'}
+          autoComplete={autoComplete}
+          required
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 pr-20 text-sm text-slate-900 focus:border-primary dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+        />
+        <button
+          type="button"
+          onClick={onToggle}
+          className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
+        >
+          {showPassword ? 'Yashirish' : 'Ko‘rish'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function AuthForm({ mode = 'login' }) {
   const isRegister = mode === 'register';
   const router = useRouter();
@@ -146,22 +176,23 @@ export default function AuthForm({ mode = 'login' }) {
     }
   }
 
+  let title = 'Tizimga kirish';
+  let subtitle = 'Email yoki telefon raqamingiz bilan kiring.';
+
+  if (isRegister) {
+    if (step === 'verify') {
+      title = 'Emailni tasdiqlash';
+      subtitle = `${email.trim()} ga yuborilgan 6 xonali kodni yozing.`;
+    } else {
+      title = 'Ro‘yxatdan o‘tish';
+      subtitle = 'Do‘koningiz uchun yangi daftar oching.';
+    }
+  }
+
   return (
     <section className="mx-auto w-full max-w-md rounded-lg border border-slate-200 bg-surfaceLight p-6 dark:border-slate-800 dark:bg-surfaceDark sm:p-7">
-      <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-        {!isRegister
-          ? 'Tizimga kirish'
-          : step === 'verify'
-          ? 'Emailni tasdiqlash'
-          : 'Ro‘yxatdan o‘tish'}
-      </h1>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        {!isRegister
-          ? 'Email yoki telefon raqamingiz bilan kiring.'
-          : step === 'verify'
-          ? `${email.trim()} ga yuborilgan 6 xonali kodni yozing.`
-          : 'Do‘koningiz uchun yangi daftar oching.'}
-      </p>
+      <h1 className="text-xl font-bold text-slate-900 dark:text-white">{title}</h1>
+      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
 
       <div className="mt-4 space-y-2">
         <AlertBanner type="error" message={error} onClose={() => setError('')} />
@@ -187,31 +218,15 @@ export default function AuthForm({ mode = 'login' }) {
             />
           </div>
 
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium">
-              Parol
-            </label>
-            <div className="relative mt-1">
-              <input
-                id="password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Parolingiz"
-                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 pr-20 text-sm text-slate-900 focus:border-primary dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
-              >
-                {showPassword ? 'Yashirish' : 'Ko‘rish'}
-              </button>
-            </div>
-          </div>
+          <PasswordField
+            id="loginPassword"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Parolingiz"
+            showPassword={showPassword}
+            onToggle={() => setShowPassword((prev) => !prev)}
+          />
 
           <button
             type="submit"
@@ -292,31 +307,15 @@ export default function AuthForm({ mode = 'login' }) {
             />
           </div>
 
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium">
-              Parol
-            </label>
-            <div className="relative mt-1">
-              <input
-                id="password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="new-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Kamida 6 ta belgi"
-                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 pr-20 text-sm text-slate-900 focus:border-primary dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
-              >
-                {showPassword ? 'Yashirish' : 'Ko‘rish'}
-              </button>
-            </div>
-          </div>
+          <PasswordField
+            id="registerPassword"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Kamida 6 ta belgi"
+            showPassword={showPassword}
+            onToggle={() => setShowPassword((prev) => !prev)}
+          />
 
           <button
             type="submit"

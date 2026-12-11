@@ -88,31 +88,34 @@ export async function listCustomers(ownerId, { search = '', status = 'all', page
     ]),
   ]);
 
-  const debtsByCustomer = new Map();
+  // Har bir mijozning qarzlarini oddiy obyektda guruhlaymiz: { mijozId: [...] }
+  const debtsByCustomer = {};
   for (const debt of debtsRes.rows) {
-    if (!debtsByCustomer.has(debt.customer_id)) {
-      debtsByCustomer.set(debt.customer_id, []);
+    if (!debtsByCustomer[debt.customer_id]) {
+      debtsByCustomer[debt.customer_id] = [];
     }
-    debtsByCustomer.get(debt.customer_id).push(debt);
+    debtsByCustomer[debt.customer_id].push(debt);
   }
 
   const now = new Date();
   const enriched = customersRes.rows.map((customer) => {
-    const customerDebts = debtsByCustomer.get(customer.id) || [];
+    const customerDebts = debtsByCustomer[customer.id] || [];
     const stats = summarizeDebts(customerDebts, now);
     return formatCustomerDto(customer, stats);
   });
 
-  const summary = enriched.reduce(
-    (acc, item) => {
-      acc.totalCustomers += 1;
-      acc.totalRemaining += item.stats.remainingAmount;
-      if (item.stats.remainingAmount > 0) acc.activeDebtors += 1;
-      if (item.stats.overdueCount > 0) acc.overdueCustomers += 1;
-      return acc;
-    },
-    { totalCustomers: 0, totalRemaining: 0, activeDebtors: 0, overdueCustomers: 0 }
-  );
+  const summary = {
+    totalCustomers: 0,
+    totalRemaining: 0,
+    activeDebtors: 0,
+    overdueCustomers: 0,
+  };
+  for (const item of enriched) {
+    summary.totalCustomers += 1;
+    summary.totalRemaining += item.stats.remainingAmount;
+    if (item.stats.remainingAmount > 0) summary.activeDebtors += 1;
+    if (item.stats.overdueCount > 0) summary.overdueCustomers += 1;
+  }
 
   const filtered = enriched.filter((item) => {
     if (status === 'unpaid') return item.stats.remainingAmount > 0;
@@ -323,10 +326,12 @@ export async function sendCustomerReminder(ownerId, rawCustomerId, { mode = 'aut
     throw new AppError('Bu mijozda faol qarz mavjud emas', 400);
   }
 
-  const targetChatId =
-    mode === 'self'
-      ? info.owner_chat_id
-      : info.customer_chat_id || (mode === 'auto' ? info.owner_chat_id : null);
+  let targetChatId = info.customer_chat_id;
+  if (mode === 'self') {
+    targetChatId = info.owner_chat_id;
+  } else if (!targetChatId && mode === 'auto') {
+    targetChatId = info.owner_chat_id;
+  }
 
   if (!targetChatId) {
     throw new AppError(

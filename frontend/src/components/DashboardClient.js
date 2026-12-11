@@ -23,6 +23,16 @@ const FILTER_OPTIONS = [
 const FIELD_CLASS =
   'mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
 
+function getDebtColorClass(stats) {
+  if (stats.overdueCount > 0) {
+    return 'text-red-600 dark:text-red-400';
+  }
+  if (stats.remainingAmount > 0) {
+    return 'text-slate-900 dark:text-white';
+  }
+  return 'text-emerald-600 dark:text-emerald-400';
+}
+
 export default function DashboardClient({ user, token, initialData, initialError = '' }) {
   const router = useRouter();
 
@@ -624,15 +634,7 @@ export default function DashboardClient({ user, token, initialData, initialError
                         {customer.phone}
                       </td>
                       <td className="py-3 pr-4 font-semibold">
-                        <span
-                          className={
-                            customer.stats.overdueCount > 0
-                              ? 'text-red-600 dark:text-red-400'
-                              : customer.stats.remainingAmount > 0
-                              ? 'text-slate-900 dark:text-white'
-                              : 'text-emerald-600 dark:text-emerald-400'
-                          }
-                        >
+                        <span className={getDebtColorClass(customer.stats)}>
                           {formatMoney(customer.stats.remainingAmount)}
                         </span>
                       </td>
@@ -692,15 +694,7 @@ export default function DashboardClient({ user, token, initialData, initialError
                       </Link>
                       <p className="text-xs text-slate-500 dark:text-slate-400">{customer.phone}</p>
                     </div>
-                    <span
-                      className={`text-sm font-bold ${
-                        customer.stats.overdueCount > 0
-                          ? 'text-red-600 dark:text-red-400'
-                          : customer.stats.remainingAmount > 0
-                          ? 'text-slate-900 dark:text-white'
-                          : 'text-emerald-600 dark:text-emerald-400'
-                      }`}
-                    >
+                    <span className={`text-sm font-bold ${getDebtColorClass(customer.stats)}`}>
                       {formatMoney(customer.stats.remainingAmount)}
                     </span>
                   </div>
