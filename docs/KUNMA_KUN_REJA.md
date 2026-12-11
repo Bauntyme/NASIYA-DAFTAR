@@ -20,7 +20,7 @@ TZdagi barcha bosqichlar bo‘yicha bajarilgan (`[x]`) va siz yakunlashingiz ker
 - [x] PostgreSQL (Render) bazasi ulandi va 4 ta bog‘liq jadval yaratildi (`users`, `email_verifications`, `customers`, `debts`)
 - [x] Test ma’lumotlar (`npm run seed`) yozildi
 - [x] Express REST API (`route / controller / service` + markaziy `errorMiddleware`) qurildi
-- [x] Next.js App Router sahifalari, Tailwind custom tema (`primary: #2563EB`) va `Tun / Kun` rejimi tayyorlandi
+- [x] Next.js App Router sahifalari, Tailwind custom tema (`primary: #16A34A`) va `Tun / Kun` rejimi tayyorlandi
 
 ---
 

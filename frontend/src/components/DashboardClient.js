@@ -272,7 +272,7 @@ export default function DashboardClient({ user, token, initialData, initialError
         </div>
         <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
           <p className="text-xs text-slate-500 dark:text-slate-400">Qarzdor mijozlar</p>
-          <p className="mt-1 text-lg font-bold text-primary dark:text-blue-400 sm:text-xl">
+          <p className="mt-1 text-lg font-bold text-primary dark:text-green-400 sm:text-xl">
             {summary.activeDebtors} ta
           </p>
         </div>
@@ -310,7 +310,7 @@ export default function DashboardClient({ user, token, initialData, initialError
                 href={user.telegramLinkUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-md border border-primary px-3 py-1.5 text-xs font-semibold text-primary hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-800"
+                className="rounded-md border border-primary px-3 py-1.5 text-xs font-semibold text-primary hover:bg-green-50 dark:text-green-400 dark:hover:bg-slate-800"
               >
                 Telegramga ulash
               </a>
@@ -330,7 +330,7 @@ export default function DashboardClient({ user, token, initialData, initialError
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
 
       {formOpen && (
-        <section className="rounded-lg border border-blue-300 bg-surfaceLight p-5 dark:border-blue-800 dark:bg-surfaceDark">
+        <section className="rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {editingCustomer ? 'Mijozni tahrirlash' : 'Yangi mijoz qo‘shish'}
@@ -461,7 +461,7 @@ export default function DashboardClient({ user, token, initialData, initialError
       )}
 
       {quickDebtCustomer && (
-        <section className="rounded-lg border border-blue-300 bg-surfaceLight p-5 dark:border-blue-800 dark:bg-surfaceDark">
+        <section className="rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {quickDebtCustomer.fullName}ga yangi qarz yozish
@@ -612,7 +612,7 @@ export default function DashboardClient({ user, token, initialData, initialError
                       <td className="py-3 pr-4">
                         <Link
                           href={`/customers/${customer.id}`}
-                          className="font-semibold text-slate-900 hover:text-primary hover:underline dark:text-white dark:hover:text-blue-400"
+                          className="font-semibold text-slate-900 hover:text-primary hover:underline dark:text-white dark:hover:text-green-400"
                         >
                           {customer.fullName}
                         </Link>

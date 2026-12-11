@@ -68,7 +68,7 @@ export default function Navbar({ user = null }) {
               {user.role === 'admin' && (
                 <Link
                   href="/admin"
-                  className="rounded-md px-3 py-1.5 text-sm font-medium text-primary hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-800"
+                  className="rounded-md px-3 py-1.5 text-sm font-medium text-primary hover:bg-green-50 dark:text-green-400 dark:hover:bg-slate-800"
                 >
                   Admin panel
                 </Link>
@@ -123,7 +123,7 @@ export default function Navbar({ user = null }) {
                 <Link
                   href="/admin"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-md px-3 py-2 text-sm font-medium text-primary dark:text-blue-400"
+                  className="rounded-md px-3 py-2 text-sm font-medium text-primary dark:text-green-400"
                 >
                   Admin panel
                 </Link>

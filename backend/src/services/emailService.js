@@ -37,15 +37,15 @@ function buildEmailContent({ name, code, verifyLink }) {
 
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #0F172A;">
-      <h2 style="color: #2563EB;">Nasiya Daftar — Email tasdiqlash</h2>
+      <h2 style="color: #16A34A;">Nasiya Daftar — Email tasdiqlash</h2>
       <p>Assalomu alaykum, <strong>${name}</strong>!</p>
       <p>Akkauntingizni yaratish uchun quyidagi 6 xonali kodni kiriting:</p>
-      <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px; padding: 14px 20px; background: #EFF6FF; color: #1D4ED8; border-radius: 8px; text-align: center; margin: 16px 0;">
+      <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px; padding: 14px 20px; background: #F0FDF4; color: #15803D; border-radius: 8px; text-align: center; margin: 16px 0;">
         ${code}
       </div>
       <p>Yoki bitta tugma bilan tasdiqlang:</p>
       <p style="margin: 20px 0;">
-        <a href="${verifyLink}" style="background: #2563EB; color: #ffffff; padding: 12px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+        <a href="${verifyLink}" style="background: #16A34A; color: #ffffff; padding: 12px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">
           Emailni tasdiqlash
         </a>
       </p>

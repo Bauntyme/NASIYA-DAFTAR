@@ -377,7 +377,7 @@ export default function AuthForm({ mode = 'login' }) {
               type="button"
               disabled={loading}
               onClick={requestVerificationCode}
-              className="font-semibold text-primary hover:underline dark:text-blue-400"
+              className="font-semibold text-primary hover:underline dark:text-green-400"
             >
               Qayta yuborish
             </button>
@@ -389,14 +389,14 @@ export default function AuthForm({ mode = 'login' }) {
         {isRegister ? (
           <>
             Akkauntingiz bormi?{' '}
-            <Link href="/login" className="font-semibold text-primary hover:underline dark:text-blue-400">
+            <Link href="/login" className="font-semibold text-primary hover:underline dark:text-green-400">
               Kirish
             </Link>
           </>
         ) : (
           <>
             Yangi foydalanuvchimisiz?{' '}
-            <Link href="/register" className="font-semibold text-primary hover:underline dark:text-blue-400">
+            <Link href="/register" className="font-semibold text-primary hover:underline dark:text-green-400">
               Ro‘yxatdan o‘tish
             </Link>
           </>

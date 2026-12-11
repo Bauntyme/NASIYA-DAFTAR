@@ -4,9 +4,9 @@ TZ talabi bo‘yicha Figmada kamida **5 ta asosiy ekran** (Desktop `1440px` + Mo
 
 ## 1. Umumiy stil (Design System)
 - **Shrift:** `Inter` (Regular 400, Medium 500, Bold 700)
-- **Asosiy rang (Primary):** `#2563EB`
-- **Tugma hover rangi:** `#1D4ED8`
-- **Asosiy fon (Kun):** `#F8FAFC` | **Kartochka foni:** `#FFFFFF` | **Chegara:** `#E2E8F0`
+- **Asosiy rang (Primary):** `#16A34A` (yashil)
+- **Tugma hover rangi:** `#15803D`
+- **Asosiy fon (Kun):** `#FFFFFF` | **Kartochka foni:** `#FFFFFF` | **Chegara:** `#E2E8F0`
 - **Asosiy matn:** `#0F172A` | **Ikkinchi darajali matn:** `#64748B`
 - **Holat ranglari:** Qizil (`#DC2626` — muddati o‘tgan), Yashil (`#059669` — to‘langan), Sariq (`#D97706` — qisman)
 

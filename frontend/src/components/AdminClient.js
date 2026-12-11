@@ -99,7 +99,7 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
         </div>
         <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
           <p className="text-xs text-slate-500 dark:text-slate-400">Faol akkauntlar</p>
-          <p className="mt-1 text-xl font-bold text-primary dark:text-blue-400">{stats.activeUsers}</p>
+          <p className="mt-1 text-xl font-bold text-primary dark:text-green-400">{stats.activeUsers}</p>
         </div>
         <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
           <p className="text-xs text-slate-500 dark:text-slate-400">Jami mijozlar</p>

@@ -202,7 +202,7 @@ export default function CustomerDetailClient({
     return (
       <div className="space-y-4">
         <AlertBanner type="error" message={error || 'Mijoz topilmadi'} />
-        <Link href="/dashboard" className="text-sm font-semibold text-primary hover:underline dark:text-blue-400">
+        <Link href="/dashboard" className="text-sm font-semibold text-primary hover:underline dark:text-green-400">
           ← Mijozlar ro‘yxatiga qaytish
         </Link>
       </div>
@@ -213,7 +213,7 @@ export default function CustomerDetailClient({
     <div className="space-y-5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <Link href="/dashboard" className="text-xs font-semibold text-primary hover:underline dark:text-blue-400">
+          <Link href="/dashboard" className="text-xs font-semibold text-primary hover:underline dark:text-green-400">
             ← Barcha mijozlar
           </Link>
           <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{customer.fullName}</h1>
@@ -227,7 +227,7 @@ export default function CustomerDetailClient({
             type="button"
             onClick={handleSendReminder}
             disabled={reminding || customer.stats.remainingAmount === 0}
-            className="rounded-md border border-primary bg-surfaceLight px-4 py-2 text-sm font-semibold text-primary hover:bg-blue-50 disabled:opacity-50 dark:bg-surfaceDark dark:text-blue-400 dark:hover:bg-slate-800"
+            className="rounded-md border border-primary bg-surfaceLight px-4 py-2 text-sm font-semibold text-primary hover:bg-green-50 disabled:opacity-50 dark:bg-surfaceDark dark:text-green-400 dark:hover:bg-slate-800"
           >
             {reminding ? 'Yuborilmoqda...' : 'Telegramdan eslatish'}
           </button>
@@ -260,7 +260,7 @@ export default function CustomerDetailClient({
             <button
               type="button"
               onClick={reloadCustomer}
-              className="text-xs font-medium text-primary hover:underline dark:text-blue-400"
+              className="text-xs font-medium text-primary hover:underline dark:text-green-400"
             >
               Yangilash
             </button>
@@ -281,7 +281,7 @@ export default function CustomerDetailClient({
                   href={customer.telegramLinkUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-semibold text-primary underline dark:text-blue-400"
+                  className="font-semibold text-primary underline dark:text-green-400"
                 >
                   Mijozga ulanish havolasi
                 </a>
@@ -297,7 +297,7 @@ export default function CustomerDetailClient({
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
 
       {formOpen && (
-        <section className="rounded-lg border border-blue-300 bg-surfaceLight p-5 dark:border-blue-800 dark:bg-surfaceDark">
+        <section className="rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             {editingDebt ? 'Qarzni tahrirlash' : 'Yangi qarz yozish'}
           </h2>
@@ -396,7 +396,7 @@ export default function CustomerDetailClient({
       )}
 
       {payingDebt && (
-        <section className="rounded-lg border border-blue-300 bg-surfaceLight p-5 dark:border-blue-800 dark:bg-surfaceDark">
+        <section className="rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             To‘lov: {payingDebt.title}
           </h2>
@@ -421,7 +421,7 @@ export default function CustomerDetailClient({
               <button
                 type="button"
                 onClick={() => setPaymentText(formatMoneyInput(payingDebt.remainingAmount))}
-                className="rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-primary dark:border-slate-700 dark:text-blue-400"
+                className="rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-primary dark:border-slate-700 dark:text-green-400"
               >
                 To‘liq yopish
               </button>
