@@ -9,7 +9,7 @@ export default function AlertBanner({ type = 'error', message, onClose }) {
   return (
     <div
       role="alert"
-      className={`fade-up flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${styles}`}
+      className={`pop-in flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${styles}`}
     >
       <p>{message}</p>
       {onClose && (

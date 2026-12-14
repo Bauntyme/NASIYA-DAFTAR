@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-white text-slate-900 antialiased transition-colors duration-150 dark:bg-slate-950 dark:text-slate-100;
+    @apply bg-white text-slate-900 antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100;
   }
 
   button,
@@ -14,7 +14,7 @@
   }
 
   button:not(:disabled):active {
-    transform: scale(0.98);
+    transform: scale(0.97);
   }
 
   a:focus-visible,
@@ -26,11 +26,11 @@
   }
 }
 
-/* Sahifa va formalar ochilganda tez va silliq chiqish animatsiyasi */
+/* Sahifa va kartalar ochilganda pastdan silliq chiqish */
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -38,6 +38,77 @@
   }
 }
 
+/* Formalar, ogohlantirishlar va menyu ochilganda yengil kattalashib chiqish */
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Quyosh/Oy ikonkasi almashganda aylanib chiqish */
+@keyframes iconSpin {
+  from {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
 .fade-up {
-  animation: fadeUp 0.2s ease-out both;
+  animation: fadeUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pop-in {
+  animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.icon-spin {
+  animation: iconSpin 0.24s ease-out both;
+}
+
+/* Kartalar ketma-ket (kaskad) chiqishi uchun kechikishlar */
+.stagger-1 {
+  animation-delay: 40ms;
+}
+
+.stagger-2 {
+  animation-delay: 80ms;
+}
+
+.stagger-3 {
+  animation-delay: 120ms;
+}
+
+.stagger-4 {
+  animation-delay: 160ms;
+}
+
+/* Karta ustiga sichqoncha borganda yengil ko'tarilish */
+.card-hover {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -12px rgba(22, 163, 74, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .pop-in,
+  .icon-spin {
+    animation: none;
+  }
+
+  .card-hover:hover {
+    transform: none;
+  }
 }

@@ -362,25 +362,25 @@ export default function DashboardClient({ user, token, initialData, initialError
       </section>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
+        <div className="fade-up stagger-1 card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
           <p className="text-xs text-slate-500 dark:text-slate-400">Jami qolgan qarz</p>
           <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
             {formatMoney(summary.totalRemaining)}
           </p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
+        <div className="fade-up stagger-2 card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
           <p className="text-xs text-slate-500 dark:text-slate-400">Qarzdor mijozlar</p>
           <p className="mt-1 text-lg font-bold text-primary dark:text-green-400 sm:text-xl">
             {summary.activeDebtors} ta
           </p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
+        <div className="fade-up stagger-3 card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
           <p className="text-xs text-slate-500 dark:text-slate-400">Muddati o‘tgan</p>
           <p className="mt-1 text-lg font-bold text-red-600 dark:text-red-400 sm:text-xl">
             {summary.overdueCustomers} ta
           </p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
+        <div className="fade-up stagger-4 card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
           <p className="text-xs text-slate-500 dark:text-slate-400">Jami mijozlar</p>
           <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
             {summary.totalCustomers} ta
@@ -388,17 +388,20 @@ export default function DashboardClient({ user, token, initialData, initialError
         </div>
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-surfaceLight px-4 py-3 dark:border-slate-800 dark:bg-surfaceDark">
+      <section className="fade-up card-hover rounded-lg border border-slate-200 bg-surfaceLight px-4 py-3 dark:border-slate-800 dark:bg-surfaceDark">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-          <div className="text-sm">
-            <span className="font-medium text-slate-800 dark:text-slate-200">Telegram bot: </span>
+          <div className="flex items-center gap-2 text-sm">
+            <span className="font-medium text-slate-800 dark:text-slate-200">Telegram bot:</span>
             <span
               className={
                 user.telegramConnected
-                  ? 'font-semibold text-emerald-600 dark:text-emerald-400'
+                  ? 'inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400'
                   : 'font-semibold text-amber-600 dark:text-amber-400'
               }
             >
+              {user.telegramConnected && (
+                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+              )}
               {user.telegramConnected ? 'Ulangan (/qarzdorlar ishlaydi)' : 'Ulanmagan'}
             </span>
           </div>
@@ -428,7 +431,7 @@ export default function DashboardClient({ user, token, initialData, initialError
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
 
       {formOpen && (
-        <section className="fade-up rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
+        <section className="pop-in rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {editingCustomer ? 'Mijozni tahrirlash' : 'Yangi mijoz qo‘shish'}
@@ -559,7 +562,7 @@ export default function DashboardClient({ user, token, initialData, initialError
       )}
 
       {quickDebtCustomer && (
-        <section className="fade-up rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
+        <section className="pop-in rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {quickDebtCustomer.fullName}ga yangi qarz yozish
@@ -706,7 +709,10 @@ export default function DashboardClient({ user, token, initialData, initialError
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                   {items.map((customer) => (
-                    <tr key={customer.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                    <tr
+                      key={customer.id}
+                      className="transition-colors duration-150 hover:bg-green-50/50 dark:hover:bg-slate-800/50"
+                    >
                       <td className="py-3 pr-4">
                         <Link
                           href={`/customers/${customer.id}`}
@@ -767,10 +773,11 @@ export default function DashboardClient({ user, token, initialData, initialError
             </div>
 
             <div className="mt-4 space-y-3 md:hidden">
-              {items.map((customer) => (
+              {items.map((customer, index) => (
                 <article
                   key={customer.id}
-                  className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900"
+                  style={{ animationDelay: `${Math.min(index, 6) * 35}ms` }}
+                  className="fade-up card-hover rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>

@@ -5,9 +5,11 @@ import { apiRequest } from '../lib/api';
 import { formatDate, formatMoney } from '../lib/format';
 import AlertBanner from './AlertBanner';
 
-function StatCard({ label, value, highlight = false }) {
+function StatCard({ label, value, highlight = false, delayClass = '' }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
+    <div
+      className={`fade-up ${delayClass} card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark`}
+    >
       <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
       <p
         className={`mt-1 text-xl font-bold ${
@@ -124,10 +126,14 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
       </section>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Jami do‘konlar" value={stats.totalUsers} />
-        <StatCard label="Faol akkauntlar" value={stats.activeUsers} highlight />
-        <StatCard label="Jami mijozlar" value={stats.totalCustomers} />
-        <StatCard label="Umumiy qolgan qarz" value={formatMoney(stats.platformRemainingDebt)} />
+        <StatCard label="Jami do‘konlar" value={stats.totalUsers} delayClass="stagger-1" />
+        <StatCard label="Faol akkauntlar" value={stats.activeUsers} highlight delayClass="stagger-2" />
+        <StatCard label="Jami mijozlar" value={stats.totalCustomers} delayClass="stagger-3" />
+        <StatCard
+          label="Umumiy qolgan qarz"
+          value={formatMoney(stats.platformRemainingDebt)}
+          delayClass="stagger-4"
+        />
       </section>
 
       <AlertBanner type="error" message={error} onClose={() => setError('')} />
@@ -180,7 +186,10 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                 {users.map((item) => (
-                  <tr key={item.id}>
+                  <tr
+                    key={item.id}
+                    className="transition-colors duration-150 hover:bg-green-50/50 dark:hover:bg-slate-800/50"
+                  >
                     <td className="py-3 pr-4">
                       <p className="font-semibold text-slate-900 dark:text-white">{item.shopName}</p>
                       <p className="text-xs text-slate-500 dark:text-slate-400">{item.name}</p>

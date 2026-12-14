@@ -286,19 +286,19 @@ export default function CustomerDetailClient({
       </div>
 
       <section className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
+        <div className="fade-up stagger-1 card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
           <p className="text-xs text-slate-500 dark:text-slate-400">Qolgan umumiy qarz</p>
           <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
             {formatMoney(customer.stats.remainingAmount)}
           </p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
+        <div className="fade-up stagger-2 card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
           <p className="text-xs text-slate-500 dark:text-slate-400">Jami to‘langan</p>
           <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">
             {formatMoney(customer.stats.paidAmount)}
           </p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
+        <div className="fade-up stagger-3 card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs text-slate-500 dark:text-slate-400">Mijoz Telegrami</p>
             <button
@@ -312,10 +312,13 @@ export default function CustomerDetailClient({
           <p
             className={`mt-1 text-sm font-semibold ${
               customer.telegramConnected
-                ? 'text-emerald-600 dark:text-emerald-400'
+                ? 'inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400'
                 : 'text-amber-600 dark:text-amber-400'
             }`}
           >
+            {customer.telegramConnected && (
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+            )}
             {customer.telegramConnected ? 'Ulangan' : 'Hali ulanmagan'}
           </p>
           {!customer.telegramConnected && (
@@ -341,7 +344,7 @@ export default function CustomerDetailClient({
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
 
       {formOpen && (
-        <section className="fade-up rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
+        <section className="pop-in rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             {editingDebt ? 'Qarzni tahrirlash' : 'Yangi qarz yozish'}
           </h2>
@@ -440,7 +443,7 @@ export default function CustomerDetailClient({
       )}
 
       {payingDebt && (
-        <section className="fade-up rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
+        <section className="pop-in rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             To‘lov: {payingDebt.title}
           </h2>
@@ -504,10 +507,11 @@ export default function CustomerDetailClient({
           </div>
         ) : (
           <div className="mt-4 space-y-2.5">
-            {debts.map((debt) => (
+            {debts.map((debt, index) => (
               <article
                 key={debt.id}
-                className="flex flex-col justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center"
+                style={{ animationDelay: `${Math.min(index, 6) * 35}ms` }}
+                className="fade-up card-hover flex flex-col justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">

@@ -104,7 +104,7 @@ export default function Navbar({ user = null }) {
 
       {menuOpen && (
         <nav
-          className="fade-up flex flex-col gap-2 border-t border-slate-200 bg-surfaceLight px-4 py-3 dark:border-slate-800 dark:bg-surfaceDark sm:hidden"
+          className="pop-in flex flex-col gap-2 border-t border-slate-200 bg-surfaceLight px-4 py-3 dark:border-slate-800 dark:bg-surfaceDark sm:hidden"
           aria-label="Mobil navigatsiya"
         >
           {user ? (
