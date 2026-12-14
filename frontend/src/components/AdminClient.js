@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { apiRequest } from '../lib/api';
 import { formatDate, formatMoney } from '../lib/format';
+import { getRoleLabel } from '../lib/routes';
 import AlertBanner from './AlertBanner';
+import ConfirmDialog from './ConfirmDialog';
 
 function StatCard({ label, value, highlight = false, delayClass = '' }) {
   return (
@@ -43,6 +45,7 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(initialError);
   const [success, setSuccess] = useState('');
+  const [confirmUser, setConfirmUser] = useState(null);
 
   async function loadOverview({ nextSearch = search, nextPage = 1 } = {}) {
     setLoading(true);
@@ -87,10 +90,10 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
     }
   }
 
-  async function handleDeleteUser(userItem) {
-    if (!window.confirm(`${userItem.shopName} va uning barcha ma’lumotlari o‘chirilsinmi?`)) {
-      return;
-    }
+  async function confirmDeleteUser() {
+    if (!confirmUser) return;
+    const userItem = confirmUser;
+    setConfirmUser(null);
 
     setError('');
     setSuccess('');
@@ -99,7 +102,7 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
         method: 'DELETE',
         token,
       });
-      setSuccess(`${userItem.shopName} o‘chirildi`);
+      setSuccess(`${userItem.shopName || userItem.name} o‘chirildi`);
       if (users.length === 1 && pagination.page > 1) {
         await loadOverview({ nextPage: pagination.page - 1 });
       } else {
@@ -195,7 +198,9 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
                     className="transition-colors duration-150 hover:bg-green-50/50 dark:hover:bg-slate-800/50"
                   >
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900 dark:text-white">{item.shopName}</p>
+                      <p className="font-semibold text-slate-900 dark:text-white">
+                        {item.shopName || 'Shaxsiy kabinet'}
+                      </p>
                       <p className="text-xs text-slate-500 dark:text-slate-400">{item.name}</p>
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
@@ -207,10 +212,12 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
                         className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           item.role === 'admin'
                             ? 'border border-green-200 bg-green-50 text-primaryDark dark:border-green-900 dark:bg-green-950 dark:text-green-400'
+                            : item.role === 'customer'
+                            ? 'border border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-300'
                             : 'border border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                         }`}
                       >
-                        {item.role}
+                        {getRoleLabel(item.role)}
                       </span>
                     </td>
                     <td className="px-4 py-3">{item.customersCount}</td>
@@ -234,7 +241,7 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleDeleteUser(item)}
+                            onClick={() => setConfirmUser(item)}
                             className="rounded-lg border border-red-300 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
                           >
                             O‘chirish
@@ -275,6 +282,18 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
           </div>
         </div>
       </section>
+
+      <ConfirmDialog
+        open={Boolean(confirmUser)}
+        title="Foydalanuvchini o‘chirish"
+        message={
+          confirmUser
+            ? `${confirmUser.shopName || confirmUser.name} va unga bog‘liq barcha ma’lumotlar o‘chirilsinmi?`
+            : ''
+        }
+        onConfirm={confirmDeleteUser}
+        onCancel={() => setConfirmUser(null)}
+      />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import CustomerDetailClient from '../../../components/CustomerDetailClient';
 import Navbar from '../../../components/Navbar';
+import { getHomeRouteForRole } from '../../../lib/routes';
 import { getSessionToken, serverFetch, tryGetCurrentUser } from '../../../lib/serverApi';
 
 export const metadata = {
@@ -18,6 +19,14 @@ export default async function CustomerDetailPage({ params }) {
 
   if (res.status === 401) {
     redirect('/login');
+  }
+
+  if (res.status === 403) {
+    const currentUser = await tryGetCurrentUser(token);
+    if (!currentUser) {
+      redirect('/login');
+    }
+    redirect(getHomeRouteForRole(currentUser.role));
   }
 
   const user = res.ok ? res.data.user : await tryGetCurrentUser(token);

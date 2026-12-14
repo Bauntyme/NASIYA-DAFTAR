@@ -12,6 +12,7 @@ import {
   toInputDate,
 } from '../lib/format';
 import AlertBanner from './AlertBanner';
+import ConfirmDialog from './ConfirmDialog';
 
 const FILTER_OPTIONS = [
   { key: 'all', label: 'Hammasi' },
@@ -69,6 +70,15 @@ export default function DashboardClient({ user, token, initialData, initialError
   const [quickAmount, setQuickAmount] = useState('');
   const [quickTitle, setQuickTitle] = useState('');
   const [quickDueDate, setQuickDueDate] = useState(toInputDate());
+  const [confirmCustomer, setConfirmCustomer] = useState(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  async function handleCopyTelegramLink() {
+    if (!user.telegramLinkUrl) return;
+    await navigator.clipboard.writeText(user.telegramLinkUrl).catch(() => {});
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  }
 
   async function fetchCustomers({
     nextSearch = search,
@@ -300,10 +310,10 @@ export default function DashboardClient({ user, token, initialData, initialError
     }
   }
 
-  async function handleDeleteCustomer(customer) {
-    if (!window.confirm(`${customer.fullName} va uning barcha qarzlari o‘chirilsinmi?`)) {
-      return;
-    }
+  async function confirmDeleteCustomer() {
+    if (!confirmCustomer) return;
+    const customer = confirmCustomer;
+    setConfirmCustomer(null);
 
     setError('');
     setSuccess('');
@@ -354,7 +364,7 @@ export default function DashboardClient({ user, token, initialData, initialError
           <button
             type="button"
             onClick={openCreateForm}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark"
+            className="btn-shine rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-md shadow-green-600/20 hover:bg-primaryDark"
           >
             + Yangi mijoz
           </button>
@@ -413,19 +423,28 @@ export default function DashboardClient({ user, token, initialData, initialError
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {user.telegramLinkUrl && !user.telegramConnected && (
-              <a
-                href={user.telegramLinkUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-md border border-primary px-3 py-1.5 text-xs font-semibold text-primary hover:bg-green-50 dark:text-green-400 dark:hover:bg-slate-800"
-              >
-                Telegramga ulash
-              </a>
+              <>
+                <a
+                  href={user.telegramLinkUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-lg border border-primary bg-white px-3 py-1.5 text-xs font-semibold text-primary hover:bg-green-50 dark:bg-surfaceDark dark:text-green-400 dark:hover:bg-slate-800"
+                >
+                  Telegramga ulash
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyTelegramLink}
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  {copiedLink ? 'Nusxalandi ✓' : 'Havolani nusxalash'}
+                </button>
+              </>
             )}
             <button
               type="button"
               onClick={() => router.refresh()}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Yangilash
             </button>
@@ -765,7 +784,7 @@ export default function DashboardClient({ user, token, initialData, initialError
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleDeleteCustomer(customer)}
+                            onClick={() => setConfirmCustomer(customer)}
                             className="rounded-lg border border-red-300 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
                           >
                             O‘chirish
@@ -829,7 +848,7 @@ export default function DashboardClient({ user, token, initialData, initialError
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDeleteCustomer(customer)}
+                      onClick={() => setConfirmCustomer(customer)}
                       className="rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-600 dark:border-red-800 dark:bg-slate-800 dark:text-red-400"
                     >
                       O‘chirish
@@ -865,6 +884,18 @@ export default function DashboardClient({ user, token, initialData, initialError
           </>
         )}
       </section>
+
+      <ConfirmDialog
+        open={Boolean(confirmCustomer)}
+        title="Mijozni o‘chirish"
+        message={
+          confirmCustomer
+            ? `${confirmCustomer.fullName} va uning barcha qarzlari o‘chirilsinmi?`
+            : ''
+        }
+        onConfirm={confirmDeleteCustomer}
+        onCancel={() => setConfirmCustomer(null)}
+      />
     </div>
   );
 }

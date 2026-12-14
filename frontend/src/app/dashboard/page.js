@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
 import DashboardClient from '../../components/DashboardClient';
 import Navbar from '../../components/Navbar';
-import { getSessionToken, serverFetch } from '../../lib/serverApi';
+import { getHomeRouteForRole } from '../../lib/routes';
+import { getSessionToken, serverFetch, tryGetCurrentUser } from '../../lib/serverApi';
 
 export const metadata = {
   title: 'Kabinet | Nasiya Daftar',
@@ -16,6 +17,14 @@ export default async function DashboardPage() {
   const res = await serverFetch('/customers?page=1&limit=8', token);
   if (res.status === 401) {
     redirect('/login');
+  }
+
+  if (res.status === 403) {
+    const currentUser = await tryGetCurrentUser(token);
+    if (!currentUser) {
+      redirect('/login');
+    }
+    redirect(getHomeRouteForRole(currentUser.role));
   }
 
   const user = res.ok ? res.data.user : null;

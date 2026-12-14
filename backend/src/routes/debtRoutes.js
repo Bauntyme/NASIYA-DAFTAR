@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import * as debtController from '../controllers/debtController.js';
-import { requireAuth } from '../middlewares/authMiddleware.js';
+import { requireAuth, requireRole } from '../middlewares/authMiddleware.js';
 
 const router = Router();
 
-router.use(requireAuth);
+router.use(requireAuth, requireRole('user', 'admin'));
 
 router.post('/', debtController.create);
 router.put('/:id', debtController.update);

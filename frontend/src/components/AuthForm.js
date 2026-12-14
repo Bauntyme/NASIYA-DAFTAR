@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { apiRequest } from '../lib/api';
 import { isValidEmail, onlyDigits } from '../lib/format';
+import { getHomeRouteForRole } from '../lib/routes';
 import AlertBanner from './AlertBanner';
 
 const INPUT_CLASS =
@@ -40,10 +41,11 @@ function PasswordField({ id, autoComplete, value, onChange, placeholder, showPas
   );
 }
 
-export default function AuthForm({ mode = 'login' }) {
+export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
   const isRegister = mode === 'register';
   const router = useRouter();
 
+  const [role, setRole] = useState(initialRole === 'customer' ? 'customer' : 'user');
   const [step, setStep] = useState('details');
   const [name, setName] = useState('');
   const [shopName, setShopName] = useState('');
@@ -70,8 +72,7 @@ export default function AuthForm({ mode = 'login' }) {
       throw new Error('Sessiya saqlashda xatolik yuz berdi');
     }
 
-    const nextRoute = data.user?.role === 'admin' ? '/admin' : '/dashboard';
-    router.push(nextRoute);
+    router.push(getHomeRouteForRole(data.user?.role));
     router.refresh();
   }
 
@@ -106,8 +107,12 @@ export default function AuthForm({ mode = 'login' }) {
     setError('');
     setInfo('');
 
-    if (name.trim().length < 2 || shopName.trim().length < 2) {
-      setError('Ismingiz va do‘kon nomini to‘liq kiriting');
+    if (name.trim().length < 2) {
+      setError('Ismingizni to‘liq kiriting');
+      return;
+    }
+    if (role === 'user' && shopName.trim().length < 2) {
+      setError('Do‘kon nomini kamida 2 ta harf qilib kiriting');
       return;
     }
     if (!isValidEmail(email)) {
@@ -132,8 +137,9 @@ export default function AuthForm({ mode = 'login' }) {
       const res = await apiRequest('/auth/request-code', {
         method: 'POST',
         body: {
+          role,
           name: name.trim(),
-          shopName: shopName.trim(),
+          shopName: role === 'user' ? shopName.trim() : '',
           email: email.trim(),
           phone,
           password,
@@ -168,7 +174,7 @@ export default function AuthForm({ mode = 'login' }) {
     try {
       const data = await apiRequest('/auth/verify-register', {
         method: 'POST',
-        body: { email: email.trim(), code: code.trim() },
+        body: { email: email.trim(), code: cleanCode },
       });
       await saveSessionAndRedirect(data);
     } catch (err) {
@@ -179,20 +185,23 @@ export default function AuthForm({ mode = 'login' }) {
   }
 
   let title = 'Tizimga kirish';
-  let subtitle = 'Email yoki telefon raqamingiz bilan kiring.';
+  let subtitle = 'Sotuvchi yoki mijoz sifatida email / telefon bilan kiring.';
 
   if (isRegister) {
     if (step === 'verify') {
       title = 'Emailni tasdiqlash';
       subtitle = `${email.trim()} ga yuborilgan 6 xonali kodni yozing.`;
+    } else if (role === 'customer') {
+      title = 'Mijoz bo‘lib ro‘yxatdan o‘tish';
+      subtitle = 'Do‘konlardagi qarzlaringiz va to‘lovlaringizni kuzatib boring.';
     } else {
-      title = 'Ro‘yxatdan o‘tish';
-      subtitle = 'Do‘koningiz uchun yangi daftar oching.';
+      title = 'Sotuvchi bo‘lib ro‘yxatdan o‘tish';
+      subtitle = 'Do‘koningiz uchun yangi qarz daftari oching.';
     }
   }
 
   return (
-    <section className="fade-up mx-auto w-full max-w-md rounded-xl border border-slate-200 bg-surfaceLight p-6 shadow-sm dark:border-slate-800 dark:bg-surfaceDark sm:p-8">
+    <section className="fade-up mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-surfaceLight p-6 shadow-lg shadow-slate-200/50 dark:border-slate-800 dark:bg-surfaceDark dark:shadow-none sm:p-8">
       {isRegister && (
         <div className="mb-4 flex items-center gap-2 text-xs font-semibold">
           <span
@@ -220,6 +229,39 @@ export default function AuthForm({ mode = 'login' }) {
       <h1 className="text-xl font-bold text-slate-900 dark:text-white">{title}</h1>
       <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
 
+      {isRegister && step === 'details' && (
+        <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900">
+          <button
+            type="button"
+            onClick={() => {
+              setRole('user');
+              setError('');
+            }}
+            className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+              role === 'user'
+                ? 'bg-white text-primaryDark shadow-sm dark:bg-slate-800 dark:text-green-400'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+            }`}
+          >
+            Sotuvchi (Do‘kon)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRole('customer');
+              setError('');
+            }}
+            className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+              role === 'customer'
+                ? 'bg-white text-primaryDark shadow-sm dark:bg-slate-800 dark:text-green-400'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+            }`}
+          >
+            Mijoz (Xaridor)
+          </button>
+        </div>
+      )}
+
       <div className="mt-4 space-y-2">
         <AlertBanner type="error" message={error} onClose={() => setError('')} />
         <AlertBanner type="success" message={info} onClose={() => setInfo('')} />
@@ -228,7 +270,7 @@ export default function AuthForm({ mode = 'login' }) {
       {!isRegister ? (
         <form onSubmit={handleLoginSubmit} className="mt-5 space-y-4">
           <div>
-            <label htmlFor="identifier" className="block text-sm font-medium">
+            <label htmlFor="identifier" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               Email yoki telefon
             </label>
             <input
@@ -239,7 +281,7 @@ export default function AuthForm({ mode = 'login' }) {
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="baraka@nasiya.uz yoki +998901000001"
+              placeholder="ali@gmail.com yoki +998901234567"
               className={INPUT_CLASS}
             />
           </div>
@@ -257,7 +299,7 @@ export default function AuthForm({ mode = 'login' }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark disabled:opacity-60"
+            className="btn-shine w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-green-600/20 hover:bg-primaryDark disabled:opacity-60"
           >
             {loading ? 'Kirilmoqda...' : 'Kirish'}
           </button>
@@ -265,7 +307,7 @@ export default function AuthForm({ mode = 'login' }) {
       ) : step === 'details' ? (
         <form onSubmit={handleRequestSubmit} className="mt-5 space-y-3.5">
           <div>
-            <label htmlFor="name" className="block text-sm font-medium">
+            <label htmlFor="name" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               Ismingiz
             </label>
             <input
@@ -281,25 +323,27 @@ export default function AuthForm({ mode = 'login' }) {
             />
           </div>
 
-          <div>
-            <label htmlFor="shopName" className="block text-sm font-medium">
-              Do‘kon nomi
-            </label>
-            <input
-              id="shopName"
-              name="shopName"
-              type="text"
-              autoComplete="organization"
-              required
-              value={shopName}
-              onChange={(e) => setShopName(e.target.value)}
-              placeholder="Baraka Market"
-              className={INPUT_CLASS}
-            />
-          </div>
+          {role === 'user' && (
+            <div className="pop-in">
+              <label htmlFor="shopName" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                Do‘kon nomi
+              </label>
+              <input
+                id="shopName"
+                name="shopName"
+                type="text"
+                autoComplete="organization"
+                required
+                value={shopName}
+                onChange={(e) => setShopName(e.target.value)}
+                placeholder="Baraka Market"
+                className={INPUT_CLASS}
+              />
+            </div>
+          )}
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium">
+            <label htmlFor="email" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               Email
             </label>
             <input
@@ -316,7 +360,7 @@ export default function AuthForm({ mode = 'login' }) {
           </div>
 
           <div>
-            <label htmlFor="phone" className="block text-sm font-medium">
+            <label htmlFor="phone" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               Telefon raqam
             </label>
             <input
@@ -346,7 +390,7 @@ export default function AuthForm({ mode = 'login' }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark disabled:opacity-60"
+            className="btn-shine w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-green-600/20 hover:bg-primaryDark disabled:opacity-60"
           >
             {loading ? 'Yuborilmoqda...' : 'Davom etish'}
           </button>
@@ -354,13 +398,13 @@ export default function AuthForm({ mode = 'login' }) {
       ) : (
         <form onSubmit={handleVerifySubmit} className="mt-5 space-y-4">
           {devCode && (
-            <div className="rounded-md border border-slate-200 bg-slate-50 p-3 text-center text-sm dark:border-slate-700 dark:bg-slate-900">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-sm dark:border-slate-700 dark:bg-slate-900">
               Tasdiqlash kodi: <strong className="font-mono text-base tracking-widest">{devCode}</strong>
             </div>
           )}
 
           <div>
-            <label htmlFor="verifyCode" className="block text-sm font-medium">
+            <label htmlFor="verifyCode" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               6 xonali kod
             </label>
             <input
@@ -373,14 +417,14 @@ export default function AuthForm({ mode = 'login' }) {
               value={code}
               onChange={(e) => setCode(onlyDigits(e.target.value))}
               placeholder="123456"
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-green-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-green-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark disabled:opacity-60"
+            className="btn-shine w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-green-600/20 hover:bg-primaryDark disabled:opacity-60"
           >
             {loading ? 'Tekshirilmoqda...' : 'Tasdiqlash'}
           </button>

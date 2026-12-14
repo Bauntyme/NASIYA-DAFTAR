@@ -9,6 +9,9 @@ const isLocalDb =
 export const pool = new Pool({
   connectionString: env.databaseUrl,
   ssl: isLocalDb ? false : { rejectUnauthorized: false },
+  max: 10,
+  min: 2,
+  idleTimeoutMillis: 60000,
   keepAlive: true,
 });
 
@@ -21,7 +24,7 @@ export async function initSchema() {
       phone VARCHAR(20) UNIQUE NOT NULL,
       shop_name VARCHAR(100) NOT NULL,
       password_hash TEXT NOT NULL,
-      role VARCHAR(10) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+      role VARCHAR(12) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'customer', 'admin')),
       is_active BOOLEAN NOT NULL DEFAULT TRUE,
       email_verified BOOLEAN NOT NULL DEFAULT FALSE,
       telegram_chat_id VARCHAR(64),
@@ -30,17 +33,23 @@ export async function initSchema() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
+    ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+    ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('user', 'customer', 'admin'));
+
     CREATE TABLE IF NOT EXISTS email_verifications (
       email VARCHAR(120) PRIMARY KEY,
       code_hash TEXT NOT NULL,
       name VARCHAR(80) NOT NULL,
-      shop_name VARCHAR(100) NOT NULL,
+      shop_name VARCHAR(100) NOT NULL DEFAULT '',
       phone VARCHAR(20) NOT NULL,
+      role VARCHAR(12) NOT NULL DEFAULT 'user',
       password_hash TEXT NOT NULL,
       attempts INTEGER NOT NULL DEFAULT 0,
       expires_at TIMESTAMPTZ NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
+    ALTER TABLE email_verifications ADD COLUMN IF NOT EXISTS role VARCHAR(12) NOT NULL DEFAULT 'user';
 
     CREATE TABLE IF NOT EXISTS customers (
       id SERIAL PRIMARY KEY,
@@ -56,6 +65,7 @@ export async function initSchema() {
     );
 
     CREATE INDEX IF NOT EXISTS idx_customers_owner ON customers(owner_id);
+    CREATE INDEX IF NOT EXISTS idx_customers_phone ON customers(phone);
 
     CREATE TABLE IF NOT EXISTS debts (
       id SERIAL PRIMARY KEY,
@@ -71,6 +81,7 @@ export async function initSchema() {
     );
 
     CREATE INDEX IF NOT EXISTS idx_debts_owner_customer ON debts(owner_id, customer_id);
+    CREATE INDEX IF NOT EXISTS idx_debts_customer ON debts(customer_id);
   `);
 }
 

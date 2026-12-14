@@ -55,9 +55,12 @@ export async function createDebt(
   }
 
   const { rows: customerRows } = await pool.query(
-    `SELECT c.id, c.full_name, c.telegram_chat_id, u.shop_name
+    `SELECT c.id, c.full_name,
+            COALESCE(c.telegram_chat_id, cu.telegram_chat_id) AS telegram_chat_id,
+            u.shop_name
      FROM customers c
      JOIN users u ON u.id = c.owner_id
+     LEFT JOIN users cu ON cu.phone = c.phone AND cu.role = 'customer'
      WHERE c.id = $1 AND c.owner_id = $2`,
     [customerId, ownerId]
   );

@@ -1,4 +1,5 @@
 import { pool } from '../config/db.js';
+import { clearUserCache } from '../middlewares/authMiddleware.js';
 import { createError } from '../utils/appError.js';
 import { calcRemaining, parsePositiveId } from '../utils/format.js';
 
@@ -121,6 +122,8 @@ export async function toggleUserStatus(adminId, rawTargetId) {
     throw createError('Foydalanuvchi topilmadi', 404);
   }
 
+  clearUserCache(targetUserId);
+
   return {
     id: String(rows[0].id),
     isActive: rows[0].is_active,
@@ -140,6 +143,8 @@ export async function deleteUserByAdmin(adminId, rawTargetId) {
   if (rows.length === 0) {
     throw createError('Foydalanuvchi topilmadi', 404);
   }
+
+  clearUserCache(targetUserId);
 
   return { deletedId: String(targetUserId) };
 }

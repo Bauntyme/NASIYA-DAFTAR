@@ -54,3 +54,12 @@ export async function remind(req, res, next) {
     next(err);
   }
 }
+
+export async function myDebts(req, res, next) {
+  try {
+    const data = await customerService.getMyDebts(req.user.phone, req.query);
+    res.status(200).json({ user: toSafeUser(req.user), ...data });
+  } catch (err) {
+    next(err);
+  }
+}

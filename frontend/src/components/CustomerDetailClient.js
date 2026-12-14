@@ -11,6 +11,7 @@ import {
   toInputDate,
 } from '../lib/format';
 import AlertBanner from './AlertBanner';
+import ConfirmDialog from './ConfirmDialog';
 import StatusBadge from './StatusBadge';
 
 const FIELD_CLASS =
@@ -78,6 +79,15 @@ export default function CustomerDetailClient({
   const [payingDebt, setPayingDebt] = useState(null);
   const [paymentText, setPaymentText] = useState('');
   const [reminding, setReminding] = useState(false);
+  const [confirmDebtId, setConfirmDebtId] = useState(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  async function handleCopyLink() {
+    if (!customer?.telegramLinkUrl) return;
+    await navigator.clipboard.writeText(customer.telegramLinkUrl).catch(() => {});
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  }
 
   function syncDebts(nextDebts) {
     setDebts(nextDebts);
@@ -210,8 +220,10 @@ export default function CustomerDetailClient({
     }
   }
 
-  async function handleDeleteDebt(debtId) {
-    if (!window.confirm('Ushbu nasiya yozuvi o‘chirilsinmi?')) return;
+  async function confirmDeleteDebt() {
+    if (!confirmDebtId) return;
+    const debtId = confirmDebtId;
+    setConfirmDebtId(null);
 
     setError('');
     setSuccess('');
@@ -278,7 +290,7 @@ export default function CustomerDetailClient({
           <button
             type="button"
             onClick={openCreateDebt}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark"
+            className="btn-shine rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-md shadow-green-600/20 hover:bg-primaryDark"
           >
             + Qarz yozish
           </button>
@@ -322,20 +334,29 @@ export default function CustomerDetailClient({
             {customer.telegramConnected ? 'Ulangan' : 'Hali ulanmagan'}
           </p>
           {!customer.telegramConnected && (
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               {customer.telegramLinkUrl ? (
-                <a
-                  href={customer.telegramLinkUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold text-primary underline dark:text-green-400"
-                >
-                  Mijozga ulanish havolasi
-                </a>
+                <>
+                  <a
+                    href={customer.telegramLinkUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-primary underline dark:text-green-400"
+                  >
+                    Ulanish havolasi
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyLink}
+                    className="rounded border border-slate-300 px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                  >
+                    {copiedLink ? 'Nusxalandi ✓' : 'Nusxalash'}
+                  </button>
+                </>
               ) : (
-                `Kod: /start ${customer.telegramLinkCode}`
+                <span>Kod: /start {customer.telegramLinkCode}</span>
               )}
-            </p>
+            </div>
           )}
         </div>
       </section>
@@ -507,60 +528,85 @@ export default function CustomerDetailClient({
           </div>
         ) : (
           <div className="mt-4 space-y-2.5">
-            {debts.map((debt, index) => (
-              <article
-                key={debt.id}
-                style={{ animationDelay: `${Math.min(index, 6) * 35}ms` }}
-                className="fade-up card-hover flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-semibold text-slate-900 dark:text-white">{debt.title}</h3>
-                    <StatusBadge status={debt.status} isOverdue={debt.isOverdue} />
-                  </div>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    Jami: {formatMoney(debt.amount)}, to‘langan: {formatMoney(debt.paidAmount)},
-                    muddat: {formatDate(debt.dueDate)}
-                  </p>
-                </div>
+            {debts.map((debt, index) => {
+              const percent = debt.amount > 0 ? Math.round((debt.paidAmount / debt.amount) * 100) : 0;
+              return (
+                <article
+                  key={debt.id}
+                  style={{ animationDelay: `${Math.min(index, 6) * 35}ms` }}
+                  className="fade-up card-hover rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-semibold text-slate-900 dark:text-white">{debt.title}</h3>
+                        <StatusBadge status={debt.status} isOverdue={debt.isOverdue} />
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        Jami: {formatMoney(debt.amount)}, to‘langan: {formatMoney(debt.paidAmount)},
+                        muddat: {formatDate(debt.dueDate)}
+                      </p>
+                    </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
-                  <span className="mr-2 text-sm font-bold text-slate-900 dark:text-white">
-                    Qoldiq: {formatMoney(debt.remainingAmount)}
-                  </span>
-                  {debt.status !== 'paid' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFormOpen(false);
-                        setPayingDebt(debt);
-                        setPaymentText(formatMoneyInput(debt.remainingAmount));
-                      }}
-                      className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark"
-                    >
-                      To‘lov
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => openEditDebt(debt)}
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                  >
-                    Tahrir
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteDebt(debt.id)}
-                    className="rounded-lg border border-red-300 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800 dark:bg-slate-800 dark:text-red-400"
-                  >
-                    O‘chirish
-                  </button>
-                </div>
-              </article>
-            ))}
+                    <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
+                      <span className="mr-2 text-sm font-bold text-slate-900 dark:text-white">
+                        Qoldiq: {formatMoney(debt.remainingAmount)}
+                      </span>
+                      {debt.status !== 'paid' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFormOpen(false);
+                            setPayingDebt(debt);
+                            setPaymentText(formatMoneyInput(debt.remainingAmount));
+                          }}
+                          className="btn-shine rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark"
+                        >
+                          To‘lov
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => openEditDebt(debt)}
+                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      >
+                        Tahrir
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDebtId(debt.id)}
+                        className="rounded-lg border border-red-300 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800 dark:bg-slate-800 dark:text-red-400"
+                      >
+                        O‘chirish
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-center gap-2">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                      <div
+                        style={{ width: `${percent}%` }}
+                        className="h-full rounded-full bg-primary transition-all duration-500"
+                      />
+                    </div>
+                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      {percent}%
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
+
+      <ConfirmDialog
+        open={Boolean(confirmDebtId)}
+        title="Nasiya yozuvini o‘chirish"
+        message="Ushbu nasiya yozuvi butunlay o‘chirilsinmi?"
+        onConfirm={confirmDeleteDebt}
+        onCancel={() => setConfirmDebtId(null)}
+      />
     </div>
   );
 }

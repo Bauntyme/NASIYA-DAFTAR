@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import * as customerController from '../controllers/customerController.js';
-import { requireAuth } from '../middlewares/authMiddleware.js';
+import { requireAuth, requireRole } from '../middlewares/authMiddleware.js';
 
 const router = Router();
 
-router.use(requireAuth);
+router.use(requireAuth, requireRole('user', 'admin'));
 
 router.get('/', customerController.list);
 router.post('/', customerController.create);

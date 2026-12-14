@@ -6,6 +6,7 @@ import adminRoutes from './routes/adminRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import customerRoutes from './routes/customerRoutes.js';
 import debtRoutes from './routes/debtRoutes.js';
+import myDebtsRoutes from './routes/myDebtsRoutes.js';
 
 const app = express();
 
@@ -36,6 +37,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/customers', customerRoutes);
 app.use('/api/debts', debtRoutes);
+app.use('/api/my-debts', myDebtsRoutes);
 app.use('/api/admin', adminRoutes);
 
 app.use(notFoundHandler);

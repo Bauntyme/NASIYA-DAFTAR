@@ -1,5 +1,6 @@
 import { pool } from '../config/db.js';
 import { env } from '../config/env.js';
+import { clearUserCache } from '../middlewares/authMiddleware.js';
 import { sendTelegramMessage } from '../services/telegramService.js';
 import { calcRemaining, formatMoney } from '../utils/format.js';
 
@@ -27,13 +28,27 @@ async function handleStart(chatId, code) {
       `UPDATE users
        SET telegram_chat_id = $1, updated_at = NOW()
        WHERE telegram_link_code = $2
-       RETURNING name, shop_name`,
+       RETURNING id, name, shop_name, role, phone`,
       [String(chatId), code]
     );
 
     const user = rows[0];
     if (!user) {
       await sendTelegramMessage(chatId, 'Ulanish kodi topilmadi yoki eskirgan.');
+      return;
+    }
+
+    clearUserCache(user.id);
+
+    if (user.role === 'customer') {
+      await pool.query(
+        'UPDATE customers SET telegram_chat_id = $1, updated_at = NOW() WHERE phone = $2 AND telegram_chat_id IS NULL',
+        [String(chatId), user.phone]
+      );
+      await sendTelegramMessage(
+        chatId,
+        `Salom, ${user.name}! Mijoz akkauntingiz Telegramga ulandi.\nQarzlaringizni ko‘rish uchun /qarzim buyrug‘ini yuboring.`
+      );
       return;
     }
 
@@ -119,7 +134,11 @@ async function handleMyDebts(chatId) {
      FROM debts d
      JOIN customers c ON c.id = d.customer_id
      JOIN users u ON u.id = d.owner_id
-     WHERE c.telegram_chat_id = $1 AND d.status <> 'paid'
+     WHERE (
+       c.telegram_chat_id = $1
+       OR c.phone IN (SELECT phone FROM users WHERE telegram_chat_id = $1 AND role = 'customer')
+     )
+     AND d.status <> 'paid'
      ORDER BY d.due_date ASC`,
     [String(chatId)]
   );

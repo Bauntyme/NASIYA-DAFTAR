@@ -38,7 +38,7 @@ Backend Express (`backend/src/app.js`)
 - `middlewares/errorMiddleware.js` — barcha xatolarni bitta joyda ushlab foydalanuvchiga tushunarli JSON (`{ message }`) qaytaradi (masalan, PostgreSQL `23505` dublikat xatosini `409` ga aylantiradi).
 - `utils/format.js` — telefonni `+998...` shakliga keltirish (`normalizePhone`), email/ID tekshirish (`isValidEmail`, `parsePositiveId`), summa matnini raqamga o‘girish (`parseSomAmount`), qarz holatini hisoblash (`computeDebtStatus`, `calcRemaining`).
 - `services/authService.js` — emailga 6 xonali kod yuborish (`requestRegisterCode`), kodni tekshirib `users` ga yozish (`verifyAndRegister`) va kirish (`loginUser`).
-- `services/customerService.js` — mijozlar ro‘yxati + qidiruv + filtr + pagination (`listCustomers`), mijozni yaratish/tahrirlash/o‘chirish va Telegram eslatma yuborish (`sendCustomerReminder`).
+- `services/customerService.js` — sotuvchi uchun mijozlar ro‘yxati (`listCustomers`), CRUD, Telegram eslatma (`sendCustomerReminder`) va ro‘yxatdan o‘tgan mijoz uchun barcha do‘konlardagi qarzlari (`getMyDebts`).
 - `services/debtService.js` — qarz qo‘shish (`createDebt`), tahrirlash (`updateDebt`), to‘lov kiritish (`recordDebtPayment`) va o‘chirish (`deleteDebt`).
 - `services/adminService.js` — admin statistikasi (`getAdminOverview`), do‘konchini bloklash/faollashtirish (`toggleUserStatus`) va o‘chirish (`deleteUserByAdmin`).
 - `services/emailService.js` — Nodemailer (Gmail SMTP) orqali emailga 6 xonali kod va havola yuboradi.
@@ -46,19 +46,22 @@ Backend Express (`backend/src/app.js`)
 
 ### Frontend (`frontend/src/`)
 - `tailwind.config.js` — loyiha ranglari (`primary: '#16A34A'`, `primaryDark: '#15803D'`) va `darkMode: 'class'` sozlamasi.
-- `app/globals.css` — tugma/havolalarga silliq `transition`, bosish effekti (`scale(0.97)`), `card-hover`, `stagger-1..4` kaskad, `pop-in`, `icon-spin` va `@keyframes fadeUp` animatsiyalari.
-- `app/*/loading.js` — sahifalar almashganda darhol chiqadigan `animate-pulse` skeleton yuklanish ko‘rinishi (`/dashboard`, `/customers/[id]`, `/admin`).
+- `app/globals.css` — tugma/havolalarga silliq `transition`, `.btn-shine`, `.card-hover`, `.hero-glow`, `.float-slow`, `.shimmer-box`, `stagger-1..4` kaskad, `pop-in`, `icon-spin` va `@keyframes fadeUp` animatsiyalari.
+- `app/*/loading.js` — sahifalar almashganda darhol chiqadigan `shimmer-box` skeleton yuklanish ko‘rinishi (`/dashboard`, `/my-debts`, `/customers/[id]`, `/admin`).
 - `app/api/session/route.js` — login bo‘lganda JWT tokenni brauzerga `httpOnly` cookie (`nd_token`) sifatida saqlaydi (`POST`), chiqishda esa o‘chiradi (`DELETE`).
-- `lib/serverApi.js` — server sahifalarida (`dashboard/page.js`, `admin/page.js`) cookie’dan token olib backendga `no-store` bilan so‘rov yuboradi.
+- `lib/serverApi.js` — server sahifalarida (`dashboard/page.js`, `my-debts/page.js`, `admin/page.js`) cookie’dan token olib backendga `no-store` bilan so‘rov yuboradi.
+- `lib/routes.js` — foydalanuvchi roliga qarab yo‘naltirish (`user -> /dashboard`, `customer -> /my-debts`, `admin -> /admin`).
 - `lib/api.js` — brauzerdagi `apiRequest()` yordamchisi (`fetch` + xato xabarini olish).
 - `lib/format.js` — so‘mni `"150 000 so‘m"` qilib ko‘rsatish (`formatMoney`), yozilayotgan raqamlarni har 3 xonada bo‘sh joy bilan ajratish (`formatMoneyInput` — oddiy `for` tsikl bilan) va sanani formatlash (`formatDate`).
 - `components/`:
-  - `Navbar.js` — yuqori menyu, mobil menyu va `Chiqish` tugmasi.
+  - `Navbar.js` — yuqori menyu, faol sahifa ajratgichi, rol nishoni, mobil menyu va `Chiqish` tugmasi.
   - `ThemeToggle.js` — kun/tun ikonka tugmasi (`<html>` ga `dark` klassini qo‘shadi/oladi va `localStorage` da saqlaydi).
-  - `AuthForm.js` — kirish va 2 bosqichli ro‘yxatdan o‘tish (ma’lumotlar + email kod tasdiqlash) formasi.
-  - `DashboardClient.js` — do‘konchi kabineti (statistika, mijoz qo‘shish/tahrirlash, tezkor qarz yozish, qidiruv, filtr, pagination).
-  - `CustomerDetailClient.js` — bitta mijozning sahifasi (qarzlar ro‘yxati, qisman/to‘liq to‘lov, tahrir, o‘chirish, Telegramdan eslatish).
-  - `AdminClient.js` — admin jadvali (do‘konchilar ro‘yxati, bloklash/ochish, o‘chirish).
+  - `ConfirmDialog.js` — o‘chirishni tasdiqlaydigan zamonaviy modal oyna.
+  - `AuthForm.js` — kirish va Sotuvchi / Mijoz tanlovli 2 bosqichli ro‘yxatdan o‘tish formasi.
+  - `DashboardClient.js` — sotuvchi kabineti (statistika, mijoz qo‘shish/tahrirlash, tezkor qarz yozish, qidiruv, filtr, pagination).
+  - `CustomerPortalClient.js` — ro‘yxatdan o‘tgan mijoz kabineti (`/my-debts`, barcha do‘konlardagi qarzlari va to‘lov foizlari).
+  - `CustomerDetailClient.js` — bitta mijozning sahifasi (qarzlar ro‘yxati, to‘lov progress chizig‘i, qisman/to‘liq to‘lov, Telegramdan eslatish).
+  - `AdminClient.js` — admin jadvali (foydalanuvchilar ro‘yxati, rol nishonlari, bloklash/ochish, o‘chirish).
 
 ---
 

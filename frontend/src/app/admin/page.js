@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
 import AdminClient from '../../components/AdminClient';
 import Navbar from '../../components/Navbar';
-import { getSessionToken, serverFetch } from '../../lib/serverApi';
+import { getHomeRouteForRole } from '../../lib/routes';
+import { getSessionToken, serverFetch, tryGetCurrentUser } from '../../lib/serverApi';
 
 export const metadata = {
   title: 'Admin panel | Nasiya Daftar',
@@ -18,7 +19,8 @@ export default async function AdminPage() {
     redirect('/login');
   }
   if (res.status === 403) {
-    redirect('/dashboard');
+    const currentUser = await tryGetCurrentUser(token);
+    redirect(currentUser ? getHomeRouteForRole(currentUser.role) : '/login');
   }
 
   const user = res.ok ? res.data.user : null;

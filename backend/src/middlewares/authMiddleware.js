@@ -4,6 +4,16 @@ import { env } from '../config/env.js';
 import { createError } from '../utils/appError.js';
 import { parsePositiveId } from '../utils/format.js';
 
+// Foydalanuvchi ma'lumotini 10 soniya xotirada ushlab turadi (bazaga qayta-qayta so'rov yubormaslik uchun)
+const userCache = {};
+const CACHE_TTL_MS = 10 * 1000;
+
+export function clearUserCache(userId) {
+  if (userId) {
+    delete userCache[userId];
+  }
+}
+
 export async function requireAuth(req, res, next) {
   try {
     const authHeader = req.headers.authorization || '';
@@ -25,34 +35,47 @@ export async function requireAuth(req, res, next) {
       throw createError('Token yaroqsiz', 401);
     }
 
+    const cached = userCache[userId];
+    if (cached && cached.expiresAt > Date.now()) {
+      if (!cached.user.isActive) {
+        throw createError('Akkaunt bloklangan. Administratorga murojaat qiling', 403);
+      }
+      req.user = cached.user;
+      return next();
+    }
+
     const { rows } = await pool.query(
       `SELECT id, name, email, phone, shop_name, role, is_active, email_verified, telegram_chat_id, telegram_link_code, created_at
        FROM users WHERE id = $1`,
       [userId]
     );
 
-    const user = rows[0];
-    if (!user) {
+    const row = rows[0];
+    if (!row) {
       throw createError('Foydalanuvchi topilmadi', 401);
     }
 
-    if (!user.is_active) {
+    const user = {
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      phone: row.phone,
+      shopName: row.shop_name,
+      role: row.role,
+      isActive: row.is_active,
+      emailVerified: row.email_verified,
+      telegramChatId: row.telegram_chat_id,
+      telegramLinkCode: row.telegram_link_code,
+      createdAt: row.created_at,
+    };
+
+    userCache[userId] = { user, expiresAt: Date.now() + CACHE_TTL_MS };
+
+    if (!user.isActive) {
       throw createError('Akkaunt bloklangan. Administratorga murojaat qiling', 403);
     }
 
-    req.user = {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      phone: user.phone,
-      shopName: user.shop_name,
-      role: user.role,
-      isActive: user.is_active,
-      emailVerified: user.email_verified,
-      telegramChatId: user.telegram_chat_id,
-      telegramLinkCode: user.telegram_link_code,
-      createdAt: user.created_at,
-    };
+    req.user = user;
     next();
   } catch (err) {
     next(err);

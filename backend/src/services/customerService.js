@@ -194,21 +194,29 @@ export async function createCustomer(ownerId, { fullName, phone, note = '' }) {
     throw createError('Mijoz telefon raqami noto‘g‘ri (masalan: +998901234567)', 400);
   }
 
-  const existing = await pool.query(
-    'SELECT id FROM customers WHERE owner_id = $1 AND phone = $2',
-    [ownerId, normalizedPhone]
-  );
-  if (existing.rows.length > 0) {
-    throw createError('Bu telefon raqamli mijoz ro‘yxatingizda allaqachon bor', 409);
-  }
-
   const linkCode = generateLinkCode('c');
-  const { rows } = await pool.query(
-    `INSERT INTO customers (owner_id, full_name, phone, note, telegram_link_code)
-     VALUES ($1, $2, $3, $4, $5)
-     RETURNING *`,
-    [ownerId, fullName.trim(), normalizedPhone, String(note || '').trim(), linkCode]
-  );
+  let rows;
+  try {
+    const result = await pool.query(
+      `INSERT INTO customers (owner_id, full_name, phone, note, telegram_chat_id, telegram_link_code)
+       VALUES (
+         $1,
+         $2,
+         $3,
+         $4,
+         (SELECT telegram_chat_id FROM users WHERE phone = $3 AND role = 'customer' LIMIT 1),
+         $5
+       )
+       RETURNING *`,
+      [ownerId, fullName.trim(), normalizedPhone, String(note || '').trim(), linkCode]
+    );
+    rows = result.rows;
+  } catch (err) {
+    if (err.code === '23505') {
+      throw createError('Bu telefon raqamli mijoz ro‘yxatingizda allaqachon bor', 409);
+    }
+    throw err;
+  }
 
   return formatCustomerDto(rows[0], summarizeDebts([]));
 }
@@ -300,10 +308,13 @@ export async function sendCustomerReminder(ownerId, rawCustomerId, { mode = 'aut
 
   const [infoRes, debtsRes] = await Promise.all([
     pool.query(
-      `SELECT c.full_name, c.telegram_chat_id AS customer_chat_id,
-              u.shop_name, u.telegram_chat_id AS owner_chat_id
+      `SELECT c.full_name,
+              COALESCE(c.telegram_chat_id, cu.telegram_chat_id) AS customer_chat_id,
+              u.shop_name,
+              u.telegram_chat_id AS owner_chat_id
        FROM customers c
        JOIN users u ON u.id = c.owner_id
+       LEFT JOIN users cu ON cu.phone = c.phone AND cu.role = 'customer'
        WHERE c.id = $1 AND c.owner_id = $2`,
       [customerId, ownerId]
     ),
@@ -368,5 +379,94 @@ export async function sendCustomerReminder(ownerId, rawCustomerId, { mode = 'aut
     message: sentToCustomer
       ? 'Eslatma mijozning Telegramiga yuborildi'
       : 'Mijoz botga ulanmagani uchun eslatma nusxasi sizning Telegramingizga yuborildi',
+  };
+}
+
+// Ro'yxatdan o'tgan mijoz (role='customer') uchun barcha do'konlardagi qarzlarini qaytaradi
+export async function getMyDebts(customerPhone, { search = '', status = 'all', page = 1, limit = 8 }) {
+  const safePage = Math.max(1, Number(page) || 1);
+  const safeLimit = Math.min(50, Math.max(1, Number(limit) || 8));
+
+  const { rows } = await pool.query(
+    `SELECT d.id, d.title, d.amount, d.paid_amount, d.due_date, d.status, d.created_at,
+            u.shop_name, u.name AS owner_name, u.phone AS owner_phone, c.owner_id
+     FROM customers c
+     JOIN users u ON u.id = c.owner_id
+     JOIN debts d ON d.customer_id = c.id
+     WHERE c.phone = $1
+     ORDER BY d.created_at DESC`,
+    [customerPhone]
+  );
+
+  const now = new Date();
+  const shopIds = {};
+  let totalRemaining = 0;
+  let totalPaid = 0;
+  let overdueCount = 0;
+
+  const allDebts = rows.map((row) => {
+    const amount = Number(row.amount);
+    const paidAmount = Number(row.paid_amount);
+    const remainingAmount = calcRemaining(amount, paidAmount);
+    const isOverdue = row.status !== 'paid' && new Date(row.due_date) < now;
+
+    shopIds[row.owner_id] = true;
+    totalRemaining += remainingAmount;
+    totalPaid += paidAmount;
+    if (isOverdue) {
+      overdueCount += 1;
+    }
+
+    return {
+      id: String(row.id),
+      title: row.title,
+      amount,
+      paidAmount,
+      remainingAmount,
+      dueDate: row.due_date,
+      status: row.status,
+      isOverdue,
+      createdAt: row.created_at,
+      shopName: row.shop_name,
+      ownerName: row.owner_name,
+      ownerPhone: row.owner_phone,
+    };
+  });
+
+  const searchLower = String(search || '').trim().toLowerCase();
+  const filtered = allDebts.filter((item) => {
+    if (searchLower) {
+      const matchesTitle = item.title.toLowerCase().includes(searchLower);
+      const matchesShop = item.shopName.toLowerCase().includes(searchLower);
+      if (!matchesTitle && !matchesShop) return false;
+    }
+    if (status === 'unpaid') return item.status === 'unpaid';
+    if (status === 'partial') return item.status === 'partial';
+    if (status === 'overdue') return item.isOverdue;
+    if (status === 'paid') return item.status === 'paid';
+    return true;
+  });
+
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+  const currentPage = Math.min(safePage, totalPages);
+  const startIndex = (currentPage - 1) * safeLimit;
+  const items = filtered.slice(startIndex, startIndex + safeLimit);
+
+  return {
+    items,
+    summary: {
+      totalDebts: allDebts.length,
+      totalRemaining,
+      totalPaid,
+      overdueCount,
+      shopsCount: Object.keys(shopIds).length,
+    },
+    pagination: {
+      page: currentPage,
+      limit: safeLimit,
+      total,
+      totalPages,
+    },
   };
 }

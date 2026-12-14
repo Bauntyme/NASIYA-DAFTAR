@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../lib/api';
+import { getHomeRouteForRole } from '../lib/routes';
 import AlertBanner from './AlertBanner';
 
 export default function VerifyEmailClient({ email = '', code = '' }) {
@@ -37,7 +38,7 @@ export default function VerifyEmailClient({ email = '', code = '' }) {
 
         if (active) {
           setStatus('done');
-          router.push('/dashboard');
+          router.push(getHomeRouteForRole(data.user?.role));
           router.refresh();
         }
       } catch (err) {
@@ -55,7 +56,7 @@ export default function VerifyEmailClient({ email = '', code = '' }) {
   }, [email, code, router]);
 
   return (
-    <section className="fade-up mx-auto w-full max-w-md rounded-xl border border-slate-200 bg-surfaceLight p-6 text-center shadow-sm dark:border-slate-800 dark:bg-surfaceDark sm:p-8">
+    <section className="fade-up mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-surfaceLight p-6 text-center shadow-lg shadow-slate-200/50 dark:border-slate-800 dark:bg-surfaceDark dark:shadow-none sm:p-8">
       <h1 className="text-xl font-bold text-slate-900 dark:text-white">Emailni tasdiqlash</h1>
       {status === 'verifying' && (
         <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
@@ -63,7 +64,7 @@ export default function VerifyEmailClient({ email = '', code = '' }) {
         </p>
       )}
       {status === 'done' && (
-        <p className="mt-3 text-sm text-emerald-600 dark:text-emerald-400">
+        <p className="mt-3 text-sm font-medium text-emerald-600 dark:text-emerald-400">
           Email tasdiqlandi! Kabinetga yo‘naltirilmoqda...
         </p>
       )}
@@ -72,7 +73,7 @@ export default function VerifyEmailClient({ email = '', code = '' }) {
           <AlertBanner type="error" message={error} />
           <Link
             href="/register"
-            className="inline-block rounded-md bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primaryDark"
+            className="btn-shine inline-block rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primaryDark"
           >
             Ro‘yxatdan o‘tishga qaytish
           </Link>

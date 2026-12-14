@@ -52,8 +52,8 @@ Qarzni qog'oz daftarda yuritib hisobda adashadigan kichik do'kon egalari uchun *
 users (1) ────────< (N) customers (1) ────────< (N) debts
 ```
 
-1. **`users`**: `id`, `name`, `email` (unique), `phone` (unique), `shop_name`, `password_hash`, `role` (`user` | `admin`), `is_active`, `email_verified`, `telegram_chat_id`, `telegram_link_code`, `created_at`, `updated_at`
-2. **`email_verifications`**: `email` (PK), `code_hash`, `name`, `shop_name`, `phone`, `password_hash`, `attempts`, `expires_at`, `created_at`
+1. **`users`**: `id`, `name`, `email` (unique), `phone` (unique), `shop_name`, `password_hash`, `role` (`user` — sotuvchi | `customer` — mijoz | `admin`), `is_active`, `email_verified`, `telegram_chat_id`, `telegram_link_code`, `created_at`, `updated_at`
+2. **`email_verifications`**: `email` (PK), `code_hash`, `name`, `shop_name`, `phone`, `role`, `password_hash`, `attempts`, `expires_at`, `created_at`
 3. **`customers`**: `id`, `owner_id` (FK -> `users.id`), `full_name`, `phone`, `note`, `telegram_chat_id`, `telegram_link_code`, `created_at`, `updated_at`
 4. **`debts`**: `id`, `owner_id` (FK -> `users.id`), `customer_id` (FK -> `customers.id`), `title`, `amount`, `paid_amount`, `due_date`, `status` (`unpaid` | `partial` | `paid`), `created_at`, `updated_at`
 
@@ -80,6 +80,9 @@ users (1) ────────< (N) customers (1) ────────< 
 - `PUT /api/debts/:id` — Nasiyani tahrirlash
 - `PATCH /api/debts/:id/pay` — To'lov kiritish
 - `DELETE /api/debts/:id` — Nasiyani o'chirish
+
+### Mijoz kabineti (`role: customer`)
+- `GET /api/my-debts?search=&status=&page=1&limit=8` — Ro'yxatdan o'tgan mijozning telefon raqami bo'yicha barcha do'konlardagi qarz va to'lovlari
 
 ### Admin (`role: admin`)
 - `GET /api/admin/overview?search=&page=1&limit=10` — Platforma statistikasi va do'konchilar ro'yxati

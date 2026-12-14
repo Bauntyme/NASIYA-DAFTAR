@@ -42,14 +42,16 @@ export function toSafeUser(row) {
   };
 }
 
-export async function requestRegisterCode({ name, shopName, email, phone, password }) {
+export async function requestRegisterCode({ role = 'user', name, shopName = '', email, phone, password }) {
+  const accountRole = role === 'customer' ? 'customer' : 'user';
   const cleanEmail = normalizeEmail(email);
   const normalizedPhone = normalizePhone(phone);
+  const cleanShopName = accountRole === 'customer' ? '' : String(shopName || '').trim();
 
   if (!name || name.trim().length < 2) {
     throw createError('Ism kamida 2 ta harfdan iborat bo‘lishi kerak', 400);
   }
-  if (!shopName || shopName.trim().length < 2) {
+  if (accountRole === 'user' && cleanShopName.length < 2) {
     throw createError('Do‘kon nomi kamida 2 ta harfdan iborat bo‘lishi kerak', 400);
   }
   if (!isValidEmail(cleanEmail)) {
@@ -82,18 +84,19 @@ export async function requestRegisterCode({ name, shopName, email, phone, passwo
   ]);
 
   await pool.query(
-    `INSERT INTO email_verifications (email, code_hash, name, shop_name, phone, password_hash, attempts, expires_at)
-     VALUES ($1, $2, $3, $4, $5, $6, 0, NOW() + INTERVAL '10 minutes')
+    `INSERT INTO email_verifications (email, code_hash, name, shop_name, phone, role, password_hash, attempts, expires_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, 0, NOW() + INTERVAL '10 minutes')
      ON CONFLICT (email) DO UPDATE SET
        code_hash = EXCLUDED.code_hash,
        name = EXCLUDED.name,
        shop_name = EXCLUDED.shop_name,
        phone = EXCLUDED.phone,
+       role = EXCLUDED.role,
        password_hash = EXCLUDED.password_hash,
        attempts = 0,
        expires_at = EXCLUDED.expires_at,
        created_at = NOW()`,
-    [cleanEmail, codeHash, name.trim(), shopName.trim(), normalizedPhone, passwordHash]
+    [cleanEmail, codeHash, name.trim(), cleanShopName, normalizedPhone, accountRole, passwordHash]
   );
 
   const delivery = await sendVerificationEmail({
@@ -149,23 +152,25 @@ export async function verifyAndRegister({ email, code }) {
     throw createError('Tasdiqlash kodi noto‘g‘ri', 400);
   }
 
-  const duplicate = await pool.query(
-    'SELECT id FROM users WHERE LOWER(email) = $1 OR phone = $2',
-    [cleanEmail, pending.phone]
-  );
-  if (duplicate.rows.length > 0) {
-    throw createError('Bu email yoki telefon raqam allaqachon ro‘yxatdan o‘tgan', 409);
+  const accountRole = pending.role === 'customer' ? 'customer' : 'user';
+  const linkCode = generateLinkCode('u');
+  let created;
+  try {
+    created = await pool.query(
+      `INSERT INTO users (name, email, phone, shop_name, password_hash, role, email_verified, telegram_link_code)
+       VALUES ($1, $2, $3, $4, $5, $6, TRUE, $7)
+       RETURNING *`,
+      [pending.name, cleanEmail, pending.phone, pending.shop_name || '', pending.password_hash, accountRole, linkCode]
+    );
+  } catch (err) {
+    if (err.code === '23505') {
+      throw createError('Bu email yoki telefon raqam allaqachon ro‘yxatdan o‘tgan', 409);
+    }
+    throw err;
   }
 
-  const linkCode = generateLinkCode('u');
-  const created = await pool.query(
-    `INSERT INTO users (name, email, phone, shop_name, password_hash, role, email_verified, telegram_link_code)
-     VALUES ($1, $2, $3, $4, $5, 'user', TRUE, $6)
-     RETURNING *`,
-    [pending.name, cleanEmail, pending.phone, pending.shop_name, pending.password_hash, linkCode]
-  );
-
-  await pool.query('DELETE FROM email_verifications WHERE email = $1', [cleanEmail]);
+  // Vaqtinchalik kodni fonda o'chirib, foydalanuvchiga darhol javob qaytaramiz
+  pool.query('DELETE FROM email_verifications WHERE email = $1', [cleanEmail]).catch(() => {});
 
   const user = created.rows[0];
   const token = signToken(user);
