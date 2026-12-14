@@ -46,7 +46,7 @@ Backend Express (`backend/src/app.js`)
 
 ### Frontend (`frontend/src/`)
 - `tailwind.config.js` — loyiha ranglari (`primary: '#16A34A'`, `primaryDark: '#15803D'`) va `darkMode: 'class'` sozlamasi.
-- `app/globals.css` — tugma/havolalarga silliq `transition`, `.btn-shine`, `.card-hover`, `.hero-glow`, `.float-slow`, `.shimmer-box`, `stagger-1..4` kaskad, `pop-in`, `icon-spin` va `@keyframes fadeUp` animatsiyalari.
+- `app/globals.css` — tugma/havolalarga silliq `transition`, `.btn-shine`, `.card-hover`, `.hero-glow`, `.float-slow`, `.shimmer-box`, `stagger-1..4` kaskad, `pop-in`, `icon-spin`, `.marquee-track` lentalari va `.reveal` / `.is-visible` scroll animatsiyalari.
 - `app/*/loading.js` — sahifalar almashganda darhol chiqadigan `shimmer-box` skeleton yuklanish ko‘rinishi (`/dashboard`, `/my-debts`, `/customers/[id]`, `/admin`).
 - `app/api/session/route.js` — login bo‘lganda JWT tokenni brauzerga `httpOnly` cookie (`nd_token`) sifatida saqlaydi (`POST`), chiqishda esa o‘chiradi (`DELETE`).
 - `lib/serverApi.js` — server sahifalarida (`dashboard/page.js`, `my-debts/page.js`, `admin/page.js`) cookie’dan token olib backendga `no-store` bilan so‘rov yuboradi.
@@ -54,6 +54,7 @@ Backend Express (`backend/src/app.js`)
 - `lib/api.js` — brauzerdagi `apiRequest()` yordamchisi (`fetch` + xato xabarini olish).
 - `lib/format.js` — so‘mni `"150 000 so‘m"` qilib ko‘rsatish (`formatMoney`), yozilayotgan raqamlarni har 3 xonada bo‘sh joy bilan ajratish (`formatMoneyInput` — oddiy `for` tsikl bilan) va sanani formatlash (`formatDate`).
 - `components/`:
+  - `LandingShowcase.js` — bosh sahifadagi market-uslubidagi scroll animatsiya (`IntersectionObserver`, yurib turuvchi `marquee` lentalar, tab namunalari va yakuniy Kirish/Ro‘yxatdan o‘tish qismi).
   - `Navbar.js` — yuqori menyu, faol sahifa ajratgichi, rol nishoni, mobil menyu va `Chiqish` tugmasi.
   - `ThemeToggle.js` — kun/tun ikonka tugmasi (`<html>` ga `dark` klassini qo‘shadi/oladi va `localStorage` da saqlaydi).
   - `ConfirmDialog.js` — o‘chirishni tasdiqlaydigan zamonaviy modal oyna.
