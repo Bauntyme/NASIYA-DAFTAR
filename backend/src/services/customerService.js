@@ -204,11 +204,11 @@ export async function createCustomer(ownerId, { fullName, phone, note = '' }) {
          $2,
          $3,
          $4,
-         (SELECT telegram_chat_id FROM users WHERE phone = $3 AND role = 'customer' LIMIT 1),
+         (SELECT telegram_chat_id FROM users WHERE phone = $6 AND role = 'customer' LIMIT 1),
          $5
        )
        RETURNING *`,
-      [ownerId, fullName.trim(), normalizedPhone, String(note || '').trim(), linkCode]
+      [ownerId, fullName.trim(), normalizedPhone, String(note || '').trim(), linkCode, normalizedPhone]
     );
     rows = result.rows;
   } catch (err) {
