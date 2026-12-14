@@ -10,15 +10,15 @@ import { getHomeRouteForRole } from '../lib/routes';
 import AlertBanner from './AlertBanner';
 
 const INPUT_CLASS =
-  'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-green-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
+  'mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white';
 
 function PasswordField({ id, autoComplete, value, onChange, placeholder, showPassword, onToggle }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+      <label htmlFor={id} className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
         Parol
       </label>
-      <div className="relative mt-1">
+      <div className="relative mt-1.5">
         <input
           id={id}
           name="password"
@@ -28,12 +28,12 @@ function PasswordField({ id, autoComplete, value, onChange, placeholder, showPas
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 pr-20 text-sm text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-green-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+          className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 pr-20 text-sm text-zinc-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
         />
         <button
           type="button"
           onClick={onToggle}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-xs font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
         >
           {showPassword ? 'Yashirish' : 'Ko‘rish'}
         </button>
@@ -208,29 +208,29 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-surfaceLight p-6 shadow-lg shadow-slate-200/50 dark:border-slate-800 dark:bg-surfaceDark dark:shadow-none sm:p-8"
+      className="mx-auto w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-surfaceDark sm:p-8"
     >
       {isRegister && (
         <div className="mb-4 flex items-center gap-2 text-xs font-semibold">
           <span
-            className={`rounded-full px-2.5 py-0.5 ${
+            className={
               step === 'details'
-                ? 'bg-green-50 text-primaryDark dark:bg-green-950 dark:text-green-400'
-                : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-            }`}
+                ? 'text-primaryDark dark:text-emerald-400'
+                : 'text-zinc-400 dark:text-zinc-500'
+            }
           >
             1. Ma’lumotlar
           </span>
-          <span className="text-slate-300 dark:text-slate-700">/</span>
+          <span className="text-zinc-300 dark:text-zinc-700">/</span>
           <span
-            className={`rounded-full px-2.5 py-0.5 ${
+            className={
               step === 'verify'
-                ? 'bg-green-50 text-primaryDark dark:bg-green-950 dark:text-green-400'
-                : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-            }`}
+                ? 'text-primaryDark dark:text-emerald-400'
+                : 'text-zinc-400 dark:text-zinc-500'
+            }
           >
             2. Tasdiqlash
           </span>
@@ -245,13 +245,13 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.16 }}
         >
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{title}</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
+          <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">{title}</h1>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{subtitle}</p>
         </motion.div>
       </AnimatePresence>
 
       {isRegister && step === 'details' && (
-        <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-800 dark:bg-zinc-900">
           {[
             { id: 'user', label: 'Sotuvchi (Do‘kon)' },
             { id: 'customer', label: 'Mijoz (Xaridor)' },
@@ -267,15 +267,15 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                 }}
                 className={`relative rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                   active
-                    ? 'text-primaryDark dark:text-green-400'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    ? 'text-zinc-900 dark:text-white'
+                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="authRolePill"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-white shadow-sm dark:bg-slate-800"
+                    className="absolute inset-0 rounded-lg bg-white shadow-sm dark:bg-zinc-800"
                   />
                 )}
                 <span className="relative z-10">{item.label}</span>
@@ -293,7 +293,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
       {!isRegister ? (
         <form onSubmit={handleLoginSubmit} className="mt-5 space-y-4">
           <div>
-            <label htmlFor="identifier" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+            <label htmlFor="identifier" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Email yoki telefon
             </label>
             <input
@@ -323,7 +323,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
             whileTap={{ scale: 0.98 }}
             type="submit"
             disabled={loading}
-            className="btn-shine w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-green-600/20 hover:bg-primaryDark disabled:opacity-60"
+            className="w-full rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60 dark:bg-primary"
           >
             {loading ? 'Kirilmoqda...' : 'Kirish'}
           </motion.button>
@@ -341,7 +341,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
               className="mt-5 space-y-3.5"
             >
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                <label htmlFor="name" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                   Ismingiz
                 </label>
                 <input
@@ -366,7 +366,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                     transition={{ duration: 0.18 }}
                     className="overflow-hidden"
                   >
-                    <label htmlFor="shopName" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                    <label htmlFor="shopName" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                       Do‘kon nomi
                     </label>
                     <input
@@ -385,7 +385,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
               </AnimatePresence>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                <label htmlFor="email" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                   Email
                 </label>
                 <input
@@ -402,7 +402,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
               </div>
 
               <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                <label htmlFor="phone" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                   Telefon raqam
                 </label>
                 <input
@@ -433,7 +433,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                 whileTap={{ scale: 0.98 }}
                 type="submit"
                 disabled={loading}
-                className="btn-shine w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-green-600/20 hover:bg-primaryDark disabled:opacity-60"
+                className="w-full rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60 dark:bg-primary"
               >
                 {loading ? 'Yuborilmoqda...' : 'Davom etish'}
               </motion.button>
@@ -449,13 +449,13 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
               className="mt-5 space-y-4"
             >
               {devCode && (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-sm dark:border-slate-700 dark:bg-slate-900">
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-center text-sm dark:border-zinc-800 dark:bg-zinc-900">
                   Tasdiqlash kodi: <strong className="font-mono text-base tracking-widest">{devCode}</strong>
                 </div>
               )}
 
               <div>
-                <label htmlFor="verifyCode" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                <label htmlFor="verifyCode" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                   6 xonali kod
                 </label>
                 <input
@@ -468,7 +468,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                   value={code}
                   onChange={(e) => setCode(onlyDigits(e.target.value))}
                   placeholder="123456"
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-green-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                  className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-zinc-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                 />
               </div>
 
@@ -476,7 +476,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                 whileTap={{ scale: 0.98 }}
                 type="submit"
                 disabled={loading}
-                className="btn-shine w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-green-600/20 hover:bg-primaryDark disabled:opacity-60"
+                className="w-full rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60 dark:bg-primary"
               >
                 {loading ? 'Tekshirilmoqda...' : 'Tasdiqlash'}
               </motion.button>
@@ -490,7 +490,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                     setCode('');
                     setError('');
                   }}
-                  className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                  className="text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
                 >
                   Orqaga
                 </button>
@@ -498,7 +498,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                   type="button"
                   disabled={loading}
                   onClick={requestVerificationCode}
-                  className="font-semibold text-primary hover:underline dark:text-green-400"
+                  className="font-semibold text-primary hover:underline"
                 >
                   Qayta yuborish
                 </button>
@@ -508,18 +508,18 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
         </AnimatePresence>
       )}
 
-      <p className="mt-5 text-center text-sm text-slate-500 dark:text-slate-400">
+      <p className="mt-6 border-t border-zinc-100 pt-5 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
         {isRegister ? (
           <>
             Akkauntingiz bormi?{' '}
-            <Link href="/login" className="font-semibold text-primary hover:underline dark:text-green-400">
+            <Link href="/login" className="font-semibold text-primary hover:underline">
               Kirish
             </Link>
           </>
         ) : (
           <>
             Yangi foydalanuvchimisiz?{' '}
-            <Link href="/register" className="font-semibold text-primary hover:underline dark:text-green-400">
+            <Link href="/register" className="font-semibold text-primary hover:underline">
               Ro‘yxatdan o‘tish
             </Link>
           </>

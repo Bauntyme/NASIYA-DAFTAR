@@ -32,30 +32,25 @@ export default function Navbar({ user = null }) {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-surfaceDark/95">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md dark:border-zinc-800/80 dark:bg-surfaceDark/90">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
         <Link href={homeHref} className="group flex items-center gap-2.5">
           <motion.img
-            whileHover={{ rotate: -6, scale: 1.08 }}
+            whileHover={{ rotate: -5, scale: 1.06 }}
             transition={{ type: 'spring', stiffness: 360, damping: 20 }}
             src="/logo.svg"
             alt="Nasiya Daftar logotipi"
-            width={34}
-            height={34}
-            className="h-8 w-8 rounded-lg shadow-sm"
+            width={30}
+            height={30}
+            className="h-7 w-7 rounded-lg"
           />
-          <div>
-            <span className="block text-base font-bold leading-tight text-slate-900 dark:text-white">
+          <div className="flex items-baseline gap-2">
+            <span className="text-base font-bold tracking-tight text-zinc-900 dark:text-white">
               Nasiya <span className="text-primary">Daftar</span>
             </span>
             {user?.role === 'user' && user.shopName && (
-              <span className="block text-xs text-slate-500 dark:text-slate-400">
-                {user.shopName}
-              </span>
-            )}
-            {user?.role === 'customer' && (
-              <span className="block text-xs text-slate-500 dark:text-slate-400">
-                Mijoz kabineti
+              <span className="hidden text-xs font-medium text-zinc-400 dark:text-zinc-500 sm:inline">
+                / {user.shopName}
               </span>
             )}
           </div>
@@ -67,93 +62,95 @@ export default function Navbar({ user = null }) {
             whileTap={{ scale: 0.94 }}
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             {menuOpen ? 'Yopish' : 'Menyu'}
           </motion.button>
         </div>
 
-        <nav className="hidden items-center gap-2 sm:flex" aria-label="Asosiy navigatsiya">
-          <ThemeToggle />
+        <nav className="hidden items-center gap-4 sm:flex" aria-label="Asosiy navigatsiya">
           {user ? (
             <>
               <Link
                 href={mainNavHref}
-                className={`relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`relative py-4 text-sm font-medium transition-colors ${
                   mainActive
-                    ? 'font-semibold text-primaryDark dark:text-green-400'
-                    : 'text-slate-700 hover:bg-green-50 hover:text-primary dark:text-slate-200 dark:hover:bg-slate-800'
+                    ? 'font-semibold text-zinc-900 dark:text-white'
+                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
                 }`}
               >
+                {mainNavLabel}
                 {mainActive && (
                   <motion.span
-                    layoutId="navActiveTab"
+                    layoutId="navUnderline"
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 rounded-lg bg-green-50 dark:bg-green-950/60"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
                   />
                 )}
-                <span className="relative z-10">{mainNavLabel}</span>
               </Link>
               {user.role === 'admin' && (
                 <Link
                   href="/admin"
-                  className={`relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                  className={`relative py-4 text-sm font-medium transition-colors ${
                     adminActive
-                      ? 'font-semibold text-primaryDark dark:text-green-400'
-                      : 'text-primary hover:bg-green-50 dark:text-green-400 dark:hover:bg-slate-800'
+                      ? 'font-semibold text-zinc-900 dark:text-white'
+                      : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
                   }`}
                 >
+                  Admin panel
                   {adminActive && (
                     <motion.span
-                      layoutId="navActiveTab"
+                      layoutId="navUnderline"
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                      className="absolute inset-0 rounded-lg bg-green-50 dark:bg-green-950/60"
+                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
                     />
                   )}
-                  <span className="relative z-10">Admin panel</span>
                 </Link>
               )}
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-semibold text-primaryDark dark:border-green-900 dark:bg-green-950/60 dark:text-green-400">
-                <span>{user.name}</span>
-                <span className="text-green-600/70 dark:text-green-500/70">/</span>
-                <span>{getRoleLabel(user.role)}</span>
-              </span>
-              <motion.button
-                whileTap={{ scale: 0.95 }}
-                type="button"
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-              >
-                {loggingOut ? 'Chiqilmoqda...' : 'Chiqish'}
-              </motion.button>
+
+              <div className="ml-2 flex items-center gap-2.5 border-l border-zinc-200 pl-4 dark:border-zinc-800">
+                <ThemeToggle />
+                <span className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+                  {user.name} · {getRoleLabel(user.role)}
+                </span>
+                <motion.button
+                  whileTap={{ scale: 0.95 }}
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                >
+                  {loggingOut ? 'Chiqilmoqda...' : 'Chiqish'}
+                </motion.button>
+              </div>
             </>
           ) : (
-            <>
+            <div className="flex items-center gap-3">
+              <ThemeToggle />
               <Link
                 href="/login"
-                className={`relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`relative py-4 text-sm font-medium transition-colors ${
                   loginActive
-                    ? 'font-semibold text-primaryDark dark:text-green-400'
-                    : 'text-slate-700 hover:bg-green-50 hover:text-primary dark:text-slate-200 dark:hover:bg-slate-800'
+                    ? 'font-semibold text-zinc-900 dark:text-white'
+                    : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'
                 }`}
               >
+                Kirish
                 {loginActive && (
                   <motion.span
-                    layoutId="navPublicTab"
+                    layoutId="navPublicUnderline"
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 rounded-lg bg-green-50 dark:bg-green-950/60"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
                   />
                 )}
-                <span className="relative z-10">Kirish</span>
               </Link>
               <Link
                 href="/register"
-                className="btn-shine rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark"
+                className="rounded-lg bg-forest px-4 py-2 text-xs font-semibold text-white hover:bg-primaryDark dark:bg-primary dark:hover:bg-primaryDark"
               >
                 Ro‘yxatdan o‘tish
               </Link>
-            </>
+            </div>
           )}
         </nav>
       </div>
@@ -165,19 +162,19 @@ export default function Navbar({ user = null }) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="flex flex-col gap-2 overflow-hidden border-t border-slate-200 bg-surfaceLight px-4 py-3 dark:border-slate-800 dark:bg-surfaceDark sm:hidden"
+            className="flex flex-col gap-2 overflow-hidden border-t border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-surfaceDark sm:hidden"
             aria-label="Mobil navigatsiya"
           >
             {user ? (
               <>
-                <div className="pb-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <div className="pb-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                   {user.name} ({getRoleLabel(user.role)}
                   {user.shopName ? ` • ${user.shopName}` : ''})
                 </div>
                 <Link
                   href={mainNavHref}
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-green-50 dark:hover:bg-slate-800"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 >
                   {mainNavLabel}
                 </Link>
@@ -194,7 +191,7 @@ export default function Navbar({ user = null }) {
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-left text-sm font-medium dark:border-slate-700"
+                  className="rounded-lg border border-zinc-200 px-3 py-2 text-left text-sm font-medium dark:border-zinc-800"
                 >
                   {loggingOut ? 'Chiqilmoqda...' : 'Chiqish'}
                 </button>
@@ -211,7 +208,7 @@ export default function Navbar({ user = null }) {
                 <Link
                   href="/register"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-lg bg-primary px-3 py-2 text-center text-sm font-semibold text-white"
+                  className="rounded-lg bg-forest px-3 py-2 text-center text-sm font-semibold text-white dark:bg-primary"
                 >
                   Ro‘yxatdan o‘tish
                 </Link>

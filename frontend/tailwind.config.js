@@ -7,8 +7,11 @@ module.exports = {
       colors: {
         primary: '#16A34A',
         primaryDark: '#15803D',
+        forest: '#0B2219',
+        canvasLight: '#F8FAF9',
+        canvasDark: '#0A0D0C',
         surfaceLight: '#FFFFFF',
-        surfaceDark: '#1E293B',
+        surfaceDark: '#121614',
       },
     },
   },

@@ -71,3 +71,13 @@ export function toInputDate(dateValue) {
   const date = new Date(dateValue);
   return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
 }
+
+export function getInitials(rawName) {
+  const parts = String(rawName || '')
+    .trim()
+    .split(' ')
+    .filter(Boolean);
+  if (parts.length === 0) return 'ND';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}

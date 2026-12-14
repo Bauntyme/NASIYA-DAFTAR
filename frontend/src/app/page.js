@@ -9,7 +9,7 @@ export default async function HomePage() {
   return (
     <>
       <Navbar user={user} />
-      <main className="hero-glow hero-dots flex-1">
+      <main className="flex-1 bg-white dark:bg-canvasDark">
         <LandingShowcase user={user} />
       </main>
     </>

@@ -33,7 +33,7 @@ export default function ThemeToggle() {
       onClick={handleToggle}
       aria-label={dark ? 'Kun rejimiga o‘tish' : 'Tun rejimiga o‘tish'}
       title={dark ? 'Kun rejimi' : 'Tun rejimi'}
-      className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-green-50 hover:text-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+      className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
     >
       <AnimatePresence mode="wait" initial={false}>
         {dark ? (

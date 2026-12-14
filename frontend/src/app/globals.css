@@ -4,17 +4,13 @@
 
 @layer base {
   body {
-    @apply bg-white text-slate-900 antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100;
+    @apply bg-canvasLight text-zinc-900 antialiased transition-colors duration-200 dark:bg-canvasDark dark:text-zinc-100;
   }
 
   button,
   a,
   input {
     @apply transition duration-150;
-  }
-
-  button:not(:disabled):active {
-    transform: scale(0.96);
   }
 
   a:focus-visible,
@@ -26,254 +22,8 @@
   }
 }
 
-/* Pastdan yuqoriga silliq chiqish */
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* Chapdan kirish */
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-/* O'ngdan kirish */
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-/* Jadval qatorlari ketma-ket chiqishi */
-@keyframes rowEnter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Modal, forma va xabarlar sakrab chiqishi */
-@keyframes popIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.94) translateY(-6px);
-  }
-  70% {
-    opacity: 1;
-    transform: scale(1.01) translateY(0);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-/* Quyosh/Oy ikonkasi aylanishi */
-@keyframes iconSpin {
-  from {
-    opacity: 0;
-    transform: rotate(-70deg) scale(0.7);
-  }
-  to {
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
-  }
-}
-
-/* Suzib turadigan kartochkalar */
-@keyframes floatSlow {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes floatAlt {
-  0%,
-  100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-4px) rotate(0.6deg);
-  }
-}
-
-/* Progress bar noldan to'lishi */
-@keyframes barGrow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* Yuklanish skeleton chizig'ida yorug'lik to'lqini */
-@keyframes shimmerSweep {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-/* Sekin harakatlanuvchi yashil nur */
-@keyframes glowPulse {
-  0%,
-  100% {
-    opacity: 0.75;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-.fade-up {
-  animation: fadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.slide-in-left {
-  animation: slideInLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.slide-in-right {
-  animation: slideInRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.row-enter {
-  animation: rowEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.pop-in {
-  animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.icon-spin {
-  animation: iconSpin 0.26s ease-out both;
-}
-
-.float-slow {
-  animation: floatSlow 4.2s ease-in-out infinite;
-}
-
-.float-alt {
-  animation: floatAlt 3.4s ease-in-out infinite;
-}
-
-.bar-grow {
-  transform-origin: left;
-  animation: barGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.stagger-1 {
-  animation-delay: 50ms;
-}
-
-.stagger-2 {
-  animation-delay: 110ms;
-}
-
-.stagger-3 {
-  animation-delay: 170ms;
-}
-
-.stagger-4 {
-  animation-delay: 230ms;
-}
-
-/* Karta ustiga borganda silliq ko'tarilish va yashil soya */
-.card-hover {
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.22s ease;
-}
-
-.card-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 30px -14px rgba(22, 163, 74, 0.3), 0 4px 12px -6px rgba(15, 23, 42, 0.08);
-}
-
-/* Asosiy yashil tugmalar ustida yaltiroq nur o'tishi */
-.btn-shine {
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-shine::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
-  transform: translateX(-100%);
-  transition: transform 0.55s ease;
-}
-
-.btn-shine:hover::after {
-  transform: translateX(100%);
-}
-
-/* Bosh sahifa va kirish ekranlarida mayin yashil nur + nuqtali fon */
-.hero-glow {
-  background-image: radial-gradient(ellipse 75% 55% at 50% 0%, rgba(22, 163, 74, 0.1), transparent 72%);
-  animation: glowPulse 6s ease-in-out infinite;
-}
-
-.dark .hero-glow {
-  background-image: radial-gradient(ellipse 75% 55% at 50% 0%, rgba(22, 163, 74, 0.18), transparent 72%);
-}
-
-.hero-dots {
-  background-image: radial-gradient(rgba(22, 163, 74, 0.12) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-.dark .hero-dots {
-  background-image: radial-gradient(rgba(34, 197, 94, 0.1) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-/* Skeleton kartochkalarda yaltirash */
-.shimmer-box {
-  position: relative;
-  overflow: hidden;
-}
-
-.shimmer-box::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
-  animation: shimmerSweep 1.25s infinite;
-}
-
-.dark .shimmer-box::after {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 @keyframes marqueeLeft {
@@ -300,7 +50,7 @@
     transform: translateY(0);
   }
   50% {
-    transform: translateY(6px);
+    transform: translateY(5px);
   }
 }
 
@@ -313,13 +63,13 @@
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marqueeLeft 32s linear infinite;
+  animation: marqueeLeft 34s linear infinite;
 }
 
 .marquee-track-reverse {
   display: flex;
   width: max-content;
-  animation: marqueeRight 36s linear infinite;
+  animation: marqueeRight 38s linear infinite;
 }
 
 .marquee-wrap:hover .marquee-track,
@@ -331,70 +81,37 @@
   animation: scrollCue 1.8s ease-in-out infinite;
 }
 
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
 }
 
-.reveal-left {
-  opacity: 0;
-  transform: translateX(-34px);
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+.shimmer-box {
+  position: relative;
+  overflow: hidden;
 }
 
-.reveal-right {
-  opacity: 0;
-  transform: translateX(34px);
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+.shimmer-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: shimmerSweep 1.25s infinite;
 }
 
-.reveal-scale {
-  opacity: 0;
-  transform: scale(0.95) translateY(16px);
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.reveal.is-visible,
-.reveal-left.is-visible,
-.reveal-right.is-visible,
-.reveal-scale.is-visible {
-  opacity: 1;
-  transform: none;
+.dark .shimmer-box::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fade-up,
-  .slide-in-left,
-  .slide-in-right,
-  .row-enter,
-  .pop-in,
-  .icon-spin,
-  .float-slow,
-  .float-alt,
-  .bar-grow,
-  .hero-glow,
-  .shimmer-box::after,
   .marquee-track,
   .marquee-track-reverse,
-  .scroll-cue {
+  .scroll-cue,
+  .shimmer-box::after {
     animation: none;
-  }
-
-  .reveal,
-  .reveal-left,
-  .reveal-right,
-  .reveal-scale {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .card-hover:hover {
-    transform: none;
   }
 }

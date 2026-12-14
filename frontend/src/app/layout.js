@@ -1,8 +1,11 @@
-import { Inter } from 'next/font/google';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import MotionRoot from '../components/MotionRoot';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'] });
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+});
 
 export const metadata = {
   title: 'Nasiya Daftar',
@@ -13,7 +16,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="uz">
-      <body className={`${inter.className} min-h-screen flex flex-col`}>
+      <body className={`${jakarta.className} min-h-screen flex flex-col`}>
         <MotionRoot>{children}</MotionRoot>
       </body>
     </html>
