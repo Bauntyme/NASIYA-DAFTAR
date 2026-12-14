@@ -30,6 +30,14 @@ app.use(
 
 app.use(express.json());
 
+app.get(['/', '/api'], (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    service: 'Nasiya Daftar Backend API',
+    health: '/api/health',
+  });
+});
+
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok', service: 'nasiya-daftar-api' });
 });
