@@ -58,7 +58,7 @@ function buildEmailContent({ name, code, verifyLink }) {
   return { text, html };
 }
 
-async function fetchWithTimeout(url, options, timeoutMs = 6000) {
+async function fetchWithTimeout(url, options, timeoutMs = 9000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -84,10 +84,10 @@ async function sendViaWebhook({ toEmail, name, code, verifyLink, subject, text, 
     }),
   });
 
-  if (!response.ok) {
-    const errText = await response.text().catch(() => '');
+  const bodyText = await response.text().catch(() => '');
+  if (!response.ok || bodyText.trim().startsWith('<')) {
     throw createError(
-      `Email webhook xatoligi (${response.status}): ${errText.slice(0, 120) || 'yuborilmadi'}`,
+      `Email webhook xatoligi (${response.status}): ${bodyText.slice(0, 120) || 'yuborilmadi'}`,
       502
     );
   }
