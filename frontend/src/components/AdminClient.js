@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import { apiRequest } from '../lib/api';
 import { formatDate, formatMoney } from '../lib/format';
@@ -7,10 +8,14 @@ import { getRoleLabel } from '../lib/routes';
 import AlertBanner from './AlertBanner';
 import ConfirmDialog from './ConfirmDialog';
 
-function StatCard({ label, value, highlight = false, delayClass = '' }) {
+function StatCard({ label, value, highlight = false, index = 0 }) {
   return (
-    <div
-      className={`fade-up ${delayClass} card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark ${
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, delay: index * 0.05 }}
+      whileHover={{ y: -3 }}
+      className={`rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark ${
         highlight ? 'border-t-2 border-t-primary' : ''
       }`}
     >
@@ -22,7 +27,7 @@ function StatCard({ label, value, highlight = false, delayClass = '' }) {
       >
         {value}
       </p>
-    </div>
+    </motion.div>
   );
 }
 
@@ -82,9 +87,8 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
         ...prev,
         activeUsers: prev.activeUsers + (res.isActive ? 1 : -1),
       }));
-      setSuccess(
-        res.isActive ? `${userItem.shopName} faollashtirildi` : `${userItem.shopName} bloklandi`
-      );
+      const title = userItem.shopName || userItem.name;
+      setSuccess(res.isActive ? `${title} faollashtirildi` : `${title} bloklandi`);
     } catch (err) {
       setError(err.message);
     }
@@ -122,8 +126,13 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
   }
 
   return (
-    <div className="fade-up space-y-5">
-      <section className="slide-in-left">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+      className="space-y-5"
+    >
+      <section>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Admin panel</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Do‘konlar ro‘yxati va umumiy qarz ko‘rsatkichlari.
@@ -131,13 +140,13 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
       </section>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Jami do‘konlar" value={stats.totalUsers} delayClass="stagger-1" />
-        <StatCard label="Faol akkauntlar" value={stats.activeUsers} highlight delayClass="stagger-2" />
-        <StatCard label="Jami mijozlar" value={stats.totalCustomers} delayClass="stagger-3" />
+        <StatCard label="Jami do‘konlar" value={stats.totalUsers} index={0} />
+        <StatCard label="Faol akkauntlar" value={stats.activeUsers} highlight index={1} />
+        <StatCard label="Jami mijozlar" value={stats.totalCustomers} index={2} />
         <StatCard
           label="Umumiy qolgan qarz"
           value={formatMoney(stats.platformRemainingDebt)}
-          delayClass="stagger-4"
+          index={3}
         />
       </section>
 
@@ -163,12 +172,13 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
             placeholder="Ism, email, do‘kon yoki telefon..."
             className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-green-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
           />
-          <button
+          <motion.button
+            whileTap={{ scale: 0.96 }}
             type="submit"
             className="rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 hover:border-green-300 hover:bg-green-50/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             Qidirish
-          </button>
+          </motion.button>
         </form>
 
         {loading ? (
@@ -199,68 +209,75 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {users.map((item, index) => (
-                  <tr
-                    key={item.id}
-                    style={{ animationDelay: `${Math.min(index, 7) * 30}ms` }}
-                    className="row-enter transition-colors duration-150 hover:bg-green-50/50 dark:hover:bg-slate-800/50"
-                  >
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900 dark:text-white">
-                        {item.shopName || 'Shaxsiy kabinet'}
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">{item.name}</p>
-                    </td>
-                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
-                      <p>{item.phone}</p>
-                      {item.email && <p className="text-xs text-slate-500 dark:text-slate-400">{item.email}</p>}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          item.role === 'admin'
-                            ? 'border border-green-200 bg-green-50 text-primaryDark dark:border-green-900 dark:bg-green-950 dark:text-green-400'
-                            : item.role === 'customer'
-                            ? 'border border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-300'
-                            : 'border border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                        }`}
-                      >
-                        {getRoleLabel(item.role)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">{item.customersCount}</td>
-                    <td className="px-4 py-3 font-medium">{formatMoney(item.remainingDebt)}</td>
-                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
-                      {formatDate(item.createdAt)}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      {item.role !== 'admin' ? (
-                        <div className="inline-flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleUser(item)}
-                            className={`rounded-lg px-2.5 py-1.5 text-xs font-medium ${
-                              item.isActive
-                                ? 'border border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300'
-                                : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-300'
-                            }`}
-                          >
-                            {item.isActive ? 'Bloklash' : 'Faollashtirish'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmUser(item)}
-                            className="rounded-lg border border-red-300 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
-                          >
-                            O‘chirish
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-slate-500 dark:text-slate-400">Administrator</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                <AnimatePresence initial={false}>
+                  {users.map((item, index) => (
+                    <motion.tr
+                      key={item.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, x: -12 }}
+                      transition={{ duration: 0.2, delay: Math.min(index, 6) * 0.03 }}
+                      className="transition-colors duration-150 hover:bg-green-50/50 dark:hover:bg-slate-800/50"
+                    >
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-slate-900 dark:text-white">
+                          {item.shopName || 'Shaxsiy kabinet'}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{item.name}</p>
+                      </td>
+                      <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                        <p>{item.phone}</p>
+                        {item.email && <p className="text-xs text-slate-500 dark:text-slate-400">{item.email}</p>}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            item.role === 'admin'
+                              ? 'border border-green-200 bg-green-50 text-primaryDark dark:border-green-900 dark:bg-green-950 dark:text-green-400'
+                              : item.role === 'customer'
+                              ? 'border border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-300'
+                              : 'border border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                          }`}
+                        >
+                          {getRoleLabel(item.role)}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">{item.customersCount}</td>
+                      <td className="px-4 py-3 font-medium">{formatMoney(item.remainingDebt)}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
+                        {formatDate(item.createdAt)}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {item.role !== 'admin' ? (
+                          <div className="inline-flex gap-2">
+                            <motion.button
+                              whileTap={{ scale: 0.95 }}
+                              type="button"
+                              onClick={() => handleToggleUser(item)}
+                              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium ${
+                                item.isActive
+                                  ? 'border border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300'
+                                  : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-300'
+                              }`}
+                            >
+                              {item.isActive ? 'Bloklash' : 'Faollashtirish'}
+                            </motion.button>
+                            <motion.button
+                              whileTap={{ scale: 0.95 }}
+                              type="button"
+                              onClick={() => setConfirmUser(item)}
+                              className="rounded-lg border border-red-300 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
+                            >
+                              O‘chirish
+                            </motion.button>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-slate-500 dark:text-slate-400">Administrator</span>
+                        )}
+                      </td>
+                    </motion.tr>
+                  ))}
+                </AnimatePresence>
               </tbody>
             </table>
           </div>
@@ -302,6 +319,6 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
         onConfirm={confirmDeleteUser}
         onCancel={() => setConfirmUser(null)}
       />
-    </div>
+    </motion.div>
   );
 }

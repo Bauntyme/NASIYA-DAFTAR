@@ -267,9 +267,14 @@ export default function CustomerDetailClient({
   }
 
   return (
-    <div className="fade-up space-y-5">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+      className="space-y-5"
+    >
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="slide-in-left">
+        <div>
           <Link href="/dashboard" className="text-xs font-semibold text-primary hover:underline dark:text-green-400">
             ← Barcha mijozlar
           </Link>
@@ -279,33 +284,47 @@ export default function CustomerDetailClient({
           </p>
         </div>
 
-        <div className="slide-in-right flex flex-wrap gap-2">
-          <button
+        <div className="flex flex-wrap gap-2">
+          <motion.button
+            whileTap={{ scale: 0.96 }}
             type="button"
             onClick={handleSendReminder}
             disabled={reminding || customer.stats.remainingAmount === 0}
             className="rounded-lg border border-primary bg-surfaceLight px-4 py-2 text-sm font-semibold text-primary shadow-sm hover:bg-green-50 disabled:opacity-50 dark:bg-surfaceDark dark:text-green-400 dark:hover:bg-slate-800"
           >
             {reminding ? 'Yuborilmoqda...' : 'Telegramdan eslatish'}
-          </button>
-          <button
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.96 }}
             type="button"
             onClick={openCreateDebt}
             className="btn-shine rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-md shadow-green-600/20 hover:bg-primaryDark"
           >
             + Qarz yozish
-          </button>
+          </motion.button>
         </div>
       </div>
 
       <section className="grid gap-3 sm:grid-cols-3">
-        <div className="fade-up stagger-1 card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0 }}
+          whileHover={{ y: -3 }}
+          className="rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark"
+        >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Qolgan umumiy qarz</p>
           <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
             {formatMoney(customer.stats.remainingAmount)}
           </p>
-        </div>
-        <div className="fade-up stagger-2 card-hover rounded-xl border border-slate-200 border-t-2 border-t-primary bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:border-t-primary dark:bg-surfaceDark">
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.05 }}
+          whileHover={{ y: -3 }}
+          className="rounded-xl border border-slate-200 border-t-2 border-t-primary bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:border-t-primary dark:bg-surfaceDark"
+        >
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Jami to‘langan</p>
             <span className="text-xs font-bold text-primary dark:text-green-400">
@@ -318,19 +337,27 @@ export default function CustomerDetailClient({
             {formatMoney(customer.stats.paidAmount)}
           </p>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-            <div
-              style={{
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{
                 width: `${
                   customer.stats.totalAmount > 0
                     ? Math.round((customer.stats.paidAmount / customer.stats.totalAmount) * 100)
                     : 0
                 }%`,
               }}
-              className="bar-grow h-full rounded-full bg-primary transition-all duration-500"
+              transition={{ duration: 0.5 }}
+              className="h-full rounded-full bg-primary"
             />
           </div>
-        </div>
-        <div className="fade-up stagger-3 card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.1 }}
+          whileHover={{ y: -3 }}
+          className="rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark"
+        >
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs text-slate-500 dark:text-slate-400">Mijoz Telegrami</p>
             <button
@@ -376,7 +403,7 @@ export default function CustomerDetailClient({
               )}
             </div>
           )}
-        </div>
+        </motion.div>
       </section>
 
       <AlertBanner type="error" message={error} onClose={() => setError('')} />
@@ -562,14 +589,20 @@ export default function CustomerDetailClient({
           </div>
         ) : (
           <div className="mt-4 space-y-2.5">
-            {debts.map((debt, index) => {
-              const percent = debt.amount > 0 ? Math.round((debt.paidAmount / debt.amount) * 100) : 0;
-              return (
-                <article
-                  key={debt.id}
-                  style={{ animationDelay: `${Math.min(index, 6) * 35}ms` }}
-                  className="fade-up card-hover rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900"
-                >
+            <AnimatePresence initial={false}>
+              {debts.map((debt, index) => {
+                const percent = debt.amount > 0 ? Math.round((debt.paidAmount / debt.amount) * 100) : 0;
+                return (
+                  <motion.article
+                    layout
+                    key={debt.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.2, delay: Math.min(index, 5) * 0.03 }}
+                    whileHover={{ y: -2 }}
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900"
+                  >
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -629,9 +662,10 @@ export default function CustomerDetailClient({
                       {percent}%
                     </span>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
+            </AnimatePresence>
           </div>
         )}
       </section>
@@ -643,6 +677,6 @@ export default function CustomerDetailClient({
         onConfirm={confirmDeleteDebt}
         onCancel={() => setConfirmDebtId(null)}
       />
-    </div>
+    </motion.div>
   );
 }

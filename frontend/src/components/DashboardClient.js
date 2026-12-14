@@ -352,55 +352,85 @@ export default function DashboardClient({ user, token, initialData, initialError
   }
 
   return (
-    <div className="fade-up space-y-5">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+      className="space-y-5"
+    >
       <section className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="slide-in-left">
+        <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{user.shopName}</h1>
           <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
             Mijozlar va nasiya yozuvlari{user.email ? ` (${user.email})` : ''}
           </p>
         </div>
 
-        <div className="slide-in-right flex flex-wrap gap-2">
-          <button
+        <div className="flex flex-wrap gap-2">
+          <motion.button
+            whileTap={{ scale: 0.96 }}
             type="button"
             onClick={openCreateForm}
             className="btn-shine rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-md shadow-green-600/20 hover:bg-primaryDark"
           >
             + Yangi mijoz
-          </button>
+          </motion.button>
         </div>
       </section>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="fade-up stagger-1 card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0 }}
+          whileHover={{ y: -3 }}
+          className="rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark"
+        >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Jami qolgan qarz</p>
           <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
             {formatMoney(summary.totalRemaining)}
           </p>
-        </div>
-        <div className="fade-up stagger-2 card-hover rounded-xl border border-slate-200 border-t-2 border-t-primary bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:border-t-primary dark:bg-surfaceDark">
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.05 }}
+          whileHover={{ y: -3 }}
+          className="rounded-xl border border-slate-200 border-t-2 border-t-primary bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:border-t-primary dark:bg-surfaceDark"
+        >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Qarzdor mijozlar</p>
           <p className="mt-1 text-lg font-bold text-primary dark:text-green-400 sm:text-xl">
             {summary.activeDebtors} ta
           </p>
-        </div>
-        <div className="fade-up stagger-3 card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.1 }}
+          whileHover={{ y: -3 }}
+          className="rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark"
+        >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Muddati o‘tgan</p>
           <p className="mt-1 text-lg font-bold text-red-600 dark:text-red-400 sm:text-xl">
             {summary.overdueCustomers} ta
           </p>
-        </div>
-        <div className="fade-up stagger-4 card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.15 }}
+          whileHover={{ y: -3 }}
+          className="rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark"
+        >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Jami mijozlar</p>
           <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
             {summary.totalCustomers} ta
           </p>
-        </div>
+        </motion.div>
       </section>
 
       <section
-        className={`fade-up card-hover rounded-xl border px-4 py-3 shadow-sm ${
+        className={`rounded-xl border px-4 py-3 shadow-sm ${
           user.telegramConnected
             ? 'border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/30'
             : 'border-slate-200 bg-surfaceLight dark:border-slate-800 dark:bg-surfaceDark'
@@ -762,12 +792,16 @@ export default function DashboardClient({ user, token, initialData, initialError
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                  {items.map((customer, index) => (
-                    <tr
-                      key={customer.id}
-                      style={{ animationDelay: `${Math.min(index, 7) * 30}ms` }}
-                      className="row-enter transition-colors duration-150 hover:bg-green-50/50 dark:hover:bg-slate-800/50"
-                    >
+                  <AnimatePresence initial={false}>
+                    {items.map((customer, index) => (
+                      <motion.tr
+                        key={customer.id}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, x: -12 }}
+                        transition={{ duration: 0.2, delay: Math.min(index, 6) * 0.03 }}
+                        className="transition-colors duration-150 hover:bg-green-50/50 dark:hover:bg-slate-800/50"
+                      >
                       <td className="px-4 py-3">
                         <Link
                           href={`/customers/${customer.id}`}
@@ -821,19 +855,26 @@ export default function DashboardClient({ user, token, initialData, initialError
                           </button>
                         </div>
                       </td>
-                    </tr>
+                    </motion.tr>
                   ))}
+                  </AnimatePresence>
                 </tbody>
               </table>
             </div>
 
             <div className="mt-4 space-y-3 md:hidden">
-              {items.map((customer, index) => (
-                <article
-                  key={customer.id}
-                  style={{ animationDelay: `${Math.min(index, 6) * 35}ms` }}
-                  className="fade-up card-hover rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900"
-                >
+              <AnimatePresence initial={false}>
+                {items.map((customer, index) => (
+                  <motion.article
+                    layout
+                    key={customer.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.2, delay: Math.min(index, 5) * 0.03 }}
+                    whileHover={{ y: -2 }}
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900"
+                  >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <Link
@@ -884,8 +925,9 @@ export default function DashboardClient({ user, token, initialData, initialError
                       O‘chirish
                     </button>
                   </div>
-                </article>
+                </motion.article>
               ))}
+              </AnimatePresence>
             </div>
 
             <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-4 text-sm dark:border-slate-800">
@@ -926,6 +968,6 @@ export default function DashboardClient({ user, token, initialData, initialError
         onConfirm={confirmDeleteCustomer}
         onCancel={() => setConfirmCustomer(null)}
       />
-    </div>
+    </motion.div>
   );
 }

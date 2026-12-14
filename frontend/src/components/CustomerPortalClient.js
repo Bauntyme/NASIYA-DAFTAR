@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { apiRequest } from '../lib/api';
@@ -82,9 +82,14 @@ export default function CustomerPortalClient({ user, token, initialData, initial
   }
 
   return (
-    <div className="fade-up space-y-5">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+      className="space-y-5"
+    >
       <section className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-        <div className="slide-in-left">
+        <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
             Salom, {user.name}
           </h1>
@@ -93,44 +98,69 @@ export default function CustomerPortalClient({ user, token, initialData, initial
           </p>
         </div>
 
-        <button
+        <motion.button
+          whileTap={{ scale: 0.96 }}
           type="button"
           onClick={() => fetchMyDebts({ nextPage: pagination.page })}
-          className="slide-in-right self-start rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-green-300 hover:bg-green-50/60 dark:border-slate-700 dark:bg-surfaceDark dark:text-slate-200"
+          className="self-start rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-green-300 hover:bg-green-50/60 dark:border-slate-700 dark:bg-surfaceDark dark:text-slate-200"
         >
           Yangilash
-        </button>
+        </motion.button>
       </section>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="fade-up stagger-1 card-hover rounded-xl border border-slate-200 border-t-2 border-t-primary bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:border-t-primary dark:bg-surfaceDark">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0 }}
+          whileHover={{ y: -3 }}
+          className="rounded-xl border border-slate-200 border-t-2 border-t-primary bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:border-t-primary dark:bg-surfaceDark"
+        >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Jami qolgan qarzim</p>
           <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
             {formatMoney(summary.totalRemaining)}
           </p>
-        </div>
-        <div className="fade-up stagger-2 card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.05 }}
+          whileHover={{ y: -3 }}
+          className="rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark"
+        >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Jami to‘laganim</p>
           <p className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400 sm:text-xl">
             {formatMoney(summary.totalPaid)}
           </p>
-        </div>
-        <div className="fade-up stagger-3 card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.1 }}
+          whileHover={{ y: -3 }}
+          className="rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark"
+        >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Muddati o‘tgan</p>
           <p className="mt-1 text-lg font-bold text-red-600 dark:text-red-400 sm:text-xl">
             {summary.overdueCount} ta
           </p>
-        </div>
-        <div className="fade-up stagger-4 card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.15 }}
+          whileHover={{ y: -3 }}
+          className="rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark"
+        >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Do‘konlar soni</p>
           <p className="mt-1 text-lg font-bold text-primary dark:text-green-400 sm:text-xl">
             {summary.shopsCount} ta
           </p>
-        </div>
+        </motion.div>
       </section>
 
       <section
-        className={`fade-up card-hover rounded-xl border px-4 py-3 shadow-sm ${
+        className={`rounded-xl border px-4 py-3 shadow-sm ${
           user.telegramConnected
             ? 'border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/30'
             : 'border-slate-200 bg-surfaceLight dark:border-slate-800 dark:bg-surfaceDark'
@@ -255,14 +285,20 @@ export default function CustomerPortalClient({ user, token, initialData, initial
           </div>
         ) : (
           <div className="mt-4 space-y-3">
-            {items.map((debt, index) => {
-              const percent = debt.amount > 0 ? Math.round((debt.paidAmount / debt.amount) * 100) : 0;
-              return (
-                <article
-                  key={debt.id}
-                  style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}
-                  className="fade-up card-hover rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900"
-                >
+            <AnimatePresence initial={false}>
+              {items.map((debt, index) => {
+                const percent = debt.amount > 0 ? Math.round((debt.paidAmount / debt.amount) * 100) : 0;
+                return (
+                  <motion.article
+                    layout
+                    key={debt.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.2, delay: Math.min(index, 5) * 0.03 }}
+                    whileHover={{ y: -2 }}
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900"
+                  >
                   <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -307,9 +343,10 @@ export default function CustomerPortalClient({ user, token, initialData, initial
                       />
                     </div>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
+            </AnimatePresence>
           </div>
         )}
 
@@ -337,6 +374,6 @@ export default function CustomerPortalClient({ user, token, initialData, initial
           </div>
         </div>
       </section>
-    </div>
+    </motion.div>
   );
 }
