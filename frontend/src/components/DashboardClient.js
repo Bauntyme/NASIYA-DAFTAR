@@ -353,14 +353,14 @@ export default function DashboardClient({ user, token, initialData, initialError
   return (
     <div className="fade-up space-y-5">
       <section className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
+        <div className="slide-in-left">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{user.shopName}</h1>
           <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
             Mijozlar va nasiya yozuvlari{user.email ? ` (${user.email})` : ''}
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="slide-in-right flex flex-wrap gap-2">
           <button
             type="button"
             onClick={openCreateForm}
@@ -697,9 +697,9 @@ export default function DashboardClient({ user, token, initialData, initialError
                   key={option.key}
                   type="button"
                   onClick={() => handleFilterChange(option.key)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-150 ${
                     active
-                      ? 'bg-primary text-white shadow-sm shadow-green-600/20'
+                      ? 'scale-[1.03] bg-primary text-white shadow-sm shadow-green-600/20'
                       : 'border border-slate-300 bg-slate-50 text-slate-700 hover:border-green-300 hover:bg-green-50/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                   }`}
                 >
@@ -711,7 +711,14 @@ export default function DashboardClient({ user, token, initialData, initialError
         </div>
 
         {loading ? (
-          <div className="py-12 text-center text-sm text-slate-500">Yuklanmoqda...</div>
+          <div className="mt-4 space-y-2.5">
+            {[1, 2, 3].map((row) => (
+              <div
+                key={row}
+                className="shimmer-box h-12 rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900"
+              />
+            ))}
+          </div>
         ) : items.length === 0 ? (
           <div className="mt-4 rounded-xl border border-dashed border-slate-200 py-12 text-center dark:border-slate-800">
             <p className="text-sm font-medium text-slate-900 dark:text-white">Mijozlar topilmadi</p>
@@ -733,10 +740,11 @@ export default function DashboardClient({ user, token, initialData, initialError
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                  {items.map((customer) => (
+                  {items.map((customer, index) => (
                     <tr
                       key={customer.id}
-                      className="transition-colors duration-150 hover:bg-green-50/50 dark:hover:bg-slate-800/50"
+                      style={{ animationDelay: `${Math.min(index, 7) * 30}ms` }}
+                      className="row-enter transition-colors duration-150 hover:bg-green-50/50 dark:hover:bg-slate-800/50"
                     >
                       <td className="px-4 py-3">
                         <Link

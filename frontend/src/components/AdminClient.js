@@ -123,7 +123,7 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
 
   return (
     <div className="fade-up space-y-5">
-      <section>
+      <section className="slide-in-left">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Admin panel</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Do‘konlar ro‘yxati va umumiy qarz ko‘rsatkichlari.
@@ -172,7 +172,14 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
         </form>
 
         {loading ? (
-          <div className="py-10 text-center text-sm text-slate-500">Yuklanmoqda...</div>
+          <div className="mt-4 space-y-2.5">
+            {[1, 2, 3].map((row) => (
+              <div
+                key={row}
+                className="shimmer-box h-12 rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900"
+              />
+            ))}
+          </div>
         ) : users.length === 0 ? (
           <div className="mt-4 rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500 dark:border-slate-800">
             Foydalanuvchi topilmadi
@@ -192,10 +199,11 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {users.map((item) => (
+                {users.map((item, index) => (
                   <tr
                     key={item.id}
-                    className="transition-colors duration-150 hover:bg-green-50/50 dark:hover:bg-slate-800/50"
+                    style={{ animationDelay: `${Math.min(index, 7) * 30}ms` }}
+                    className="row-enter transition-colors duration-150 hover:bg-green-50/50 dark:hover:bg-slate-800/50"
                   >
                     <td className="px-4 py-3">
                       <p className="font-semibold text-slate-900 dark:text-white">

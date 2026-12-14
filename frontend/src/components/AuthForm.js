@@ -226,8 +226,18 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
         </div>
       )}
 
-      <h1 className="text-xl font-bold text-slate-900 dark:text-white">{title}</h1>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
+      <h1
+        key={`${role}-${step}-title`}
+        className="pop-in text-xl font-bold text-slate-900 dark:text-white"
+      >
+        {title}
+      </h1>
+      <p
+        key={`${role}-${step}-sub`}
+        className="fade-up mt-1 text-sm text-slate-500 dark:text-slate-400"
+      >
+        {subtitle}
+      </p>
 
       {isRegister && step === 'details' && (
         <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900">
@@ -237,9 +247,9 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
               setRole('user');
               setError('');
             }}
-            className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+            className={`rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200 ${
               role === 'user'
-                ? 'bg-white text-primaryDark shadow-sm dark:bg-slate-800 dark:text-green-400'
+                ? 'scale-[1.01] bg-white text-primaryDark shadow-sm dark:bg-slate-800 dark:text-green-400'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
             }`}
           >
@@ -251,9 +261,9 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
               setRole('customer');
               setError('');
             }}
-            className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+            className={`rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200 ${
               role === 'customer'
-                ? 'bg-white text-primaryDark shadow-sm dark:bg-slate-800 dark:text-green-400'
+                ? 'scale-[1.01] bg-white text-primaryDark shadow-sm dark:bg-slate-800 dark:text-green-400'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
             }`}
           >

@@ -59,14 +59,22 @@ export default function VerifyEmailClient({ email = '', code = '' }) {
     <section className="fade-up mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-surfaceLight p-6 text-center shadow-lg shadow-slate-200/50 dark:border-slate-800 dark:bg-surfaceDark dark:shadow-none sm:p-8">
       <h1 className="text-xl font-bold text-slate-900 dark:text-white">Emailni tasdiqlash</h1>
       {status === 'verifying' && (
-        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-          Kodingiz tekshirilmoqda, biroz kuting...
-        </p>
+        <div className="mt-4 flex flex-col items-center gap-3">
+          <span className="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-primary" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Kodingiz tekshirilmoqda, biroz kuting...
+          </p>
+        </div>
       )}
       {status === 'done' && (
-        <p className="mt-3 text-sm font-medium text-emerald-600 dark:text-emerald-400">
-          Email tasdiqlandi! Kabinetga yo‘naltirilmoqda...
-        </p>
+        <div className="pop-in mt-4 flex flex-col items-center gap-2">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-green-50 text-lg font-bold text-primary dark:bg-green-950">
+            ✓
+          </span>
+          <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
+            Email tasdiqlandi! Kabinetga yo‘naltirilmoqda...
+          </p>
+        </div>
       )}
       {status === 'error' && (
         <div className="mt-4 space-y-4">

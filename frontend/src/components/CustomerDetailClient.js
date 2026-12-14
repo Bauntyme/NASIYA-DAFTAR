@@ -268,7 +268,7 @@ export default function CustomerDetailClient({
   return (
     <div className="fade-up space-y-5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
+        <div className="slide-in-left">
           <Link href="/dashboard" className="text-xs font-semibold text-primary hover:underline dark:text-green-400">
             ← Barcha mijozlar
           </Link>
@@ -278,7 +278,7 @@ export default function CustomerDetailClient({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="slide-in-right flex flex-wrap gap-2">
           <button
             type="button"
             onClick={handleSendReminder}
@@ -305,10 +305,29 @@ export default function CustomerDetailClient({
           </p>
         </div>
         <div className="fade-up stagger-2 card-hover rounded-xl border border-slate-200 border-t-2 border-t-primary bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:border-t-primary dark:bg-surfaceDark">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Jami to‘langan</p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Jami to‘langan</p>
+            <span className="text-xs font-bold text-primary dark:text-green-400">
+              {customer.stats.totalAmount > 0
+                ? `${Math.round((customer.stats.paidAmount / customer.stats.totalAmount) * 100)}%`
+                : '0%'}
+            </span>
+          </div>
           <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">
             {formatMoney(customer.stats.paidAmount)}
           </p>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+            <div
+              style={{
+                width: `${
+                  customer.stats.totalAmount > 0
+                    ? Math.round((customer.stats.paidAmount / customer.stats.totalAmount) * 100)
+                    : 0
+                }%`,
+              }}
+              className="bar-grow h-full rounded-full bg-primary transition-all duration-500"
+            />
+          </div>
         </div>
         <div className="fade-up stagger-3 card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
           <div className="flex items-center justify-between gap-2">
@@ -586,7 +605,7 @@ export default function CustomerDetailClient({
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                       <div
                         style={{ width: `${percent}%` }}
-                        className="h-full rounded-full bg-primary transition-all duration-500"
+                        className="bar-grow h-full rounded-full bg-primary transition-all duration-500"
                       />
                     </div>
                     <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">

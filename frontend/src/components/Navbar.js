@@ -36,7 +36,7 @@ export default function Navbar({ user = null }) {
             alt="Nasiya Daftar logotipi"
             width={34}
             height={34}
-            className="h-8 w-8 rounded-lg shadow-sm transition-transform duration-200 group-hover:scale-105"
+            className="h-8 w-8 rounded-lg shadow-sm transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105"
           />
           <div>
             <span className="block text-base font-bold leading-tight text-slate-900 dark:text-white">
@@ -93,6 +93,7 @@ export default function Navbar({ user = null }) {
                 </Link>
               )}
               <span className="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-semibold text-primaryDark dark:border-green-900 dark:bg-green-950/60 dark:text-green-400">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
                 <span>{user.name}</span>
                 <span className="text-green-600/70 dark:text-green-500/70">•</span>
                 <span>{getRoleLabel(user.role)}</span>
