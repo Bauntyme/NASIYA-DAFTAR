@@ -7,6 +7,7 @@ import { apiRequest } from '../lib/api';
 import { formatDate, formatMoney, getInitials } from '../lib/format';
 import AlertBanner from './AlertBanner';
 import AnimatedNumber from './AnimatedNumber';
+import SpotlightCard from './SpotlightCard';
 import StatusBadge from './StatusBadge';
 
 const FILTER_OPTIONS = [
@@ -109,32 +110,37 @@ export default function CustomerPortalClient({ user, token, initialData, initial
         </motion.button>
       </section>
 
-      <section className="grid grid-cols-2 divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-surfaceDark lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-        <div className="p-4 sm:p-5">
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Jami qolgan qarzim</p>
-          <p className="tabular-nums mt-1.5 text-lg font-extrabold text-zinc-900 dark:text-white sm:text-xl">
-            <AnimatedNumber value={summary.totalRemaining} />
-          </p>
-        </div>
-        <div className="border-l border-zinc-100 p-4 dark:border-zinc-800 sm:p-5 lg:border-l-0">
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Jami to‘laganim</p>
-          <p className="tabular-nums mt-1.5 text-lg font-extrabold text-primary dark:text-emerald-400 sm:text-xl">
-            <AnimatedNumber value={summary.totalPaid} />
-          </p>
-        </div>
-        <div className="p-4 sm:p-5">
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Muddati o‘tgan</p>
-          <p className="tabular-nums mt-1.5 text-lg font-extrabold text-red-600 dark:text-red-400 sm:text-xl">
-            <AnimatedNumber value={summary.overdueCount} mode="count" suffix=" ta" />
-          </p>
-        </div>
-        <div className="border-l border-zinc-100 p-4 dark:border-zinc-800 sm:p-5 lg:border-l-0">
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Do‘konlar soni</p>
-          <p className="tabular-nums mt-1.5 text-lg font-extrabold text-zinc-900 dark:text-white sm:text-xl">
-            <AnimatedNumber value={summary.shopsCount} mode="count" suffix=" ta" />
-          </p>
-        </div>
-      </section>
+      <SpotlightCard
+        hoverLift={0}
+        className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-surfaceDark"
+      >
+        <section className="grid grid-cols-2 divide-y divide-zinc-100 dark:divide-zinc-800 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+          <div className="p-4 sm:p-5">
+            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Jami qolgan qarzim</p>
+            <p className="tabular-nums mt-1.5 text-lg font-extrabold text-zinc-900 dark:text-white sm:text-xl">
+              <AnimatedNumber value={summary.totalRemaining} />
+            </p>
+          </div>
+          <div className="border-l border-zinc-100 p-4 dark:border-zinc-800 sm:p-5 lg:border-l-0">
+            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Jami to‘laganim</p>
+            <p className="tabular-nums mt-1.5 text-lg font-extrabold text-primary dark:text-emerald-400 sm:text-xl">
+              <AnimatedNumber value={summary.totalPaid} />
+            </p>
+          </div>
+          <div className="p-4 sm:p-5">
+            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Muddati o‘tgan</p>
+            <p className="tabular-nums mt-1.5 text-lg font-extrabold text-red-600 dark:text-red-400 sm:text-xl">
+              <AnimatedNumber value={summary.overdueCount} mode="count" suffix=" ta" />
+            </p>
+          </div>
+          <div className="border-l border-zinc-100 p-4 dark:border-zinc-800 sm:p-5 lg:border-l-0">
+            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Do‘konlar soni</p>
+            <p className="tabular-nums mt-1.5 text-lg font-extrabold text-zinc-900 dark:text-white sm:text-xl">
+              <AnimatedNumber value={summary.shopsCount} mode="count" suffix=" ta" />
+            </p>
+          </div>
+        </section>
+      </SpotlightCard>
 
       <section className="rounded-2xl border border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-surfaceDark">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
@@ -277,8 +283,9 @@ export default function CustomerPortalClient({ user, token, initialData, initial
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96 }}
+                    whileHover={{ y: -2 }}
                     transition={{ duration: 0.2, delay: Math.min(index, 5) * 0.03 }}
-                    className="rounded-xl border border-zinc-200 bg-canvasLight p-4 dark:border-zinc-800 dark:bg-canvasDark"
+                    className="rounded-xl border border-zinc-200 bg-canvasLight p-4 transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-canvasDark dark:hover:border-zinc-700"
                   >
                     <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
                       <div className="flex items-start gap-3">

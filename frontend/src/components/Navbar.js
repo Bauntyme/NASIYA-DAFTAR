@@ -1,9 +1,9 @@
 'use client';
 
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useScroll } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getHomeRouteForRole, getRoleLabel } from '../lib/routes';
 import ThemeToggle from './ThemeToggle';
 
@@ -12,6 +12,15 @@ export default function Navbar({ user = null }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  const { scrollY } = useScroll();
+
+  useEffect(() => {
+    return scrollY.on('change', (latest) => {
+      setScrolled(latest > 12);
+    });
+  }, [scrollY]);
 
   const homeHref = user ? getHomeRouteForRole(user.role) : '/';
   const mainNavLabel = user?.role === 'customer' ? 'Mening qarzlarim' : 'Mijozlar';
@@ -32,12 +41,19 @@ export default function Navbar({ user = null }) {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md dark:border-zinc-800/80 dark:bg-surfaceDark/90">
+    <header
+      className={`sticky top-0 z-30 border-b transition-shadow duration-300 backdrop-blur-md ${
+        scrolled
+          ? 'border-zinc-200/90 bg-white/95 shadow-sm shadow-zinc-200/50 dark:border-zinc-800 dark:bg-surfaceDark/95 dark:shadow-black/30'
+          : 'border-zinc-200/70 bg-white/85 dark:border-zinc-800/70 dark:bg-surfaceDark/85'
+      }`}
+    >
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
         <Link href={homeHref} className="group flex items-center gap-2.5">
           <motion.img
-            whileHover={{ rotate: -5, scale: 1.06 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 20 }}
+            whileHover={{ rotate: -8, scale: 1.08 }}
+            whileTap={{ scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 18 }}
             src="/logo.svg"
             alt="Nasiya Daftar logotipi"
             width={30}
@@ -59,7 +75,7 @@ export default function Navbar({ user = null }) {
         <div className="flex items-center gap-2 sm:hidden">
           <ThemeToggle />
           <motion.button
-            whileTap={{ scale: 0.94 }}
+            whileTap={{ scale: 0.92 }}
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800"
@@ -114,7 +130,7 @@ export default function Navbar({ user = null }) {
                   {user.name} · {getRoleLabel(user.role)}
                 </span>
                 <motion.button
-                  whileTap={{ scale: 0.95 }}
+                  whileTap={{ scale: 0.94 }}
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
@@ -144,12 +160,14 @@ export default function Navbar({ user = null }) {
                   />
                 )}
               </Link>
-              <Link
-                href="/register"
-                className="rounded-lg bg-forest px-4 py-2 text-xs font-semibold text-white hover:bg-primaryDark dark:bg-primary dark:hover:bg-primaryDark"
-              >
-                Ro‘yxatdan o‘tish
-              </Link>
+              <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.95 }}>
+                <Link
+                  href="/register"
+                  className="inline-block rounded-lg bg-forest px-4 py-2 text-xs font-semibold text-white hover:bg-primaryDark dark:bg-primary dark:hover:bg-primaryDark"
+                >
+                  Ro‘yxatdan o‘tish
+                </Link>
+              </motion.div>
             </div>
           )}
         </nav>
@@ -161,7 +179,7 @@ export default function Navbar({ user = null }) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.22 }}
             className="flex flex-col gap-2 overflow-hidden border-t border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-surfaceDark sm:hidden"
             aria-label="Mobil navigatsiya"
           >

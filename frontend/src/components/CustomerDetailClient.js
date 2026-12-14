@@ -15,6 +15,7 @@ import {
 import AlertBanner from './AlertBanner';
 import AnimatedNumber from './AnimatedNumber';
 import ConfirmDialog from './ConfirmDialog';
+import SpotlightCard from './SpotlightCard';
 import StatusBadge from './StatusBadge';
 
 const FIELD_CLASS =
@@ -301,13 +302,18 @@ export default function CustomerDetailClient({
 
         <div className="flex flex-wrap gap-2">
           <motion.button
+            whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.96 }}
             type="button"
             onClick={handleSendReminder}
             disabled={reminding || customer.stats.remainingAmount === 0}
-            className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-800 dark:bg-surfaceDark dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="group inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-800 dark:bg-surfaceDark dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
-            <svg className="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="currentColor">
+            <svg
+              className="h-4 w-4 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
               <path d="M21.9 4.6L18.4 20.1c-.3 1.2-1 1.5-2 .9l-5.5-4.1-2.6 2.6c-.3.3-.5.5-1.1.5l.4-5.6L17.9 5.1c.4-.4-.1-.6-.7-.2L4.5 12.9l-5.4-1.7c-1.2-.4-1.2-1.2.3-1.8L20.5 3.3c1-.4 1.8.2 1.4 1.3z" />
             </svg>
             <span>{reminding ? 'Yuborilmoqda...' : 'Telegramdan eslatish'}</span>
@@ -324,7 +330,11 @@ export default function CustomerDetailClient({
       </div>
 
       {/* Yagona 3 ustunli statistika paneli */}
-      <section className="grid divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-surfaceDark sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <SpotlightCard
+        hoverLift={0}
+        className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-surfaceDark"
+      >
+        <section className="grid divide-y divide-zinc-100 dark:divide-zinc-800 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="p-5">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Qolgan umumiy qarz</p>
           <p className="tabular-nums mt-1.5 text-xl font-extrabold text-zinc-900 dark:text-white">
@@ -397,6 +407,7 @@ export default function CustomerDetailClient({
           )}
         </div>
       </section>
+      </SpotlightCard>
 
       <AlertBanner type="error" message={error} onClose={() => setError('')} />
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
@@ -591,8 +602,9 @@ export default function CustomerDetailClient({
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96 }}
+                    whileHover={{ y: -2 }}
                     transition={{ duration: 0.2, delay: Math.min(index, 5) * 0.03 }}
-                    className="rounded-xl border border-zinc-200 bg-canvasLight p-4 dark:border-zinc-800 dark:bg-canvasDark"
+                    className="rounded-xl border border-zinc-200 bg-canvasLight p-4 transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-canvasDark dark:hover:border-zinc-700"
                   >
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div>

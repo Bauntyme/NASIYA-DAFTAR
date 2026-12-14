@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { apiRequest, warmBackend } from '../lib/api';
 import { isValidEmail, onlyDigits } from '../lib/format';
@@ -44,7 +43,6 @@ function PasswordField({ id, autoComplete, value, onChange, placeholder, showPas
 
 export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
   const isRegister = mode === 'register';
-  const router = useRouter();
 
   const [role, setRole] = useState(initialRole === 'customer' ? 'customer' : 'user');
   const [step, setStep] = useState('details');
@@ -60,11 +58,17 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
   const [devCode, setDevCode] = useState('');
   const [info, setInfo] = useState('');
   const [error, setError] = useState('');
+  const [shakeTrigger, setShakeTrigger] = useState(0);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     warmBackend();
   }, []);
+
+  function showError(msg) {
+    setError(msg);
+    setShakeTrigger((prev) => prev + 1);
+  }
 
   async function saveSessionAndRedirect(data) {
     const target = getHomeRouteForRole(data.user?.role);
@@ -86,11 +90,11 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
     setError('');
 
     if (!identifier.trim()) {
-      setError('Email yoki telefon raqamingizni kiriting');
+      showError('Email yoki telefon raqamingizni kiriting');
       return;
     }
     if (password.length < 6) {
-      setError('Parol kamida 6 ta belgidan iborat bo‘lishi kerak');
+      showError('Parol kamida 6 ta belgidan iborat bo‘lishi kerak');
       return;
     }
 
@@ -102,7 +106,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
       });
       await saveSessionAndRedirect(data);
     } catch (err) {
-      setError(err.message || 'Tizimga kirishda xatolik yuz berdi');
+      showError(err.message || 'Tizimga kirishda xatolik yuz berdi');
     } finally {
       setLoading(false);
     }
@@ -113,27 +117,27 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
     setInfo('');
 
     if (name.trim().length < 2) {
-      setError('Ismingizni to‘liq kiriting');
+      showError('Ismingizni to‘liq kiriting');
       return;
     }
     if (role === 'user' && shopName.trim().length < 2) {
-      setError('Do‘kon nomini kamida 2 ta harf qilib kiriting');
+      showError('Do‘kon nomini kamida 2 ta harf qilib kiriting');
       return;
     }
     if (!isValidEmail(email)) {
-      setError('To‘g‘ri email manzil kiriting (masalan: ali@gmail.com)');
+      showError('To‘g‘ri email manzil kiriting (masalan: ali@gmail.com)');
       return;
     }
     if (phone.includes('@')) {
-      setError('Telefon katagiga raqam kiriting (masalan: +998901234567)');
+      showError('Telefon katagiga raqam kiriting (masalan: +998901234567)');
       return;
     }
     if (onlyDigits(phone).length < 9) {
-      setError('Telefon raqamingizni to‘liq kiriting (masalan: +998901234567)');
+      showError('Telefon raqamingizni to‘liq kiriting (masalan: +998901234567)');
       return;
     }
     if (password.length < 6) {
-      setError('Parol kamida 6 ta belgidan iborat bo‘lishi kerak');
+      showError('Parol kamida 6 ta belgidan iborat bo‘lishi kerak');
       return;
     }
 
@@ -154,7 +158,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
       setInfo(res.devCode ? 'Tasdiqlash kodi tayyor.' : res.message);
       setStep('verify');
     } catch (err) {
-      setError(err.message || 'Kod yuborishda xatolik yuz berdi');
+      showError(err.message || 'Kod yuborishda xatolik yuz berdi');
     } finally {
       setLoading(false);
     }
@@ -171,7 +175,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
 
     const cleanCode = code.trim();
     if (cleanCode.length !== 6 || onlyDigits(cleanCode).length !== 6) {
-      setError('6 xonali tasdiqlash kodini kiriting');
+      showError('6 xonali tasdiqlash kodini kiriting');
       return;
     }
 
@@ -183,7 +187,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
       });
       await saveSessionAndRedirect(data);
     } catch (err) {
-      setError(err.message || 'Tasdiqlashda xatolik yuz berdi');
+      showError(err.message || 'Tasdiqlashda xatolik yuz berdi');
     } finally {
       setLoading(false);
     }
@@ -207,323 +211,358 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-      className="mx-auto w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-surfaceDark sm:p-8"
+      initial={{ opacity: 0, y: 14 }}
+      animate={{
+        opacity: 1,
+        y: 0,
+        x: shakeTrigger > 0 ? [0, -7, 7, -4, 4, 0] : 0,
+      }}
+      key={shakeTrigger > 0 ? undefined : 'auth-card'}
+      transition={{ duration: 0.3 }}
+      className="mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-surfaceDark"
     >
       {isRegister && (
-        <div className="mb-4 flex items-center gap-2 text-xs font-semibold">
-          <span
-            className={
-              step === 'details'
-                ? 'text-primaryDark dark:text-emerald-400'
-                : 'text-zinc-400 dark:text-zinc-500'
-            }
-          >
-            1. Ma’lumotlar
-          </span>
-          <span className="text-zinc-300 dark:text-zinc-700">/</span>
-          <span
-            className={
-              step === 'verify'
-                ? 'text-primaryDark dark:text-emerald-400'
-                : 'text-zinc-400 dark:text-zinc-500'
-            }
-          >
-            2. Tasdiqlash
-          </span>
-        </div>
-      )}
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={`${role}-${step}`}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.16 }}
-        >
-          <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">{title}</h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{subtitle}</p>
-        </motion.div>
-      </AnimatePresence>
-
-      {isRegister && step === 'details' && (
-        <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-800 dark:bg-zinc-900">
-          {[
-            { id: 'user', label: 'Sotuvchi (Do‘kon)' },
-            { id: 'customer', label: 'Mijoz (Xaridor)' },
-          ].map((item) => {
-            const active = role === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setRole(item.id);
-                  setError('');
-                }}
-                className={`relative rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
-                  active
-                    ? 'text-zinc-900 dark:text-white'
-                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="authRolePill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-white shadow-sm dark:bg-zinc-800"
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      <div className="mt-4 space-y-2">
-        <AlertBanner type="error" message={error} onClose={() => setError('')} />
-        <AlertBanner type="success" message={info} onClose={() => setInfo('')} />
-      </div>
-
-      {!isRegister ? (
-        <form onSubmit={handleLoginSubmit} className="mt-5 space-y-4">
-          <div>
-            <label htmlFor="identifier" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-              Email yoki telefon
-            </label>
-            <input
-              id="identifier"
-              name="identifier"
-              type="text"
-              autoComplete="username"
-              required
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="ali@gmail.com yoki +998901234567"
-              className={INPUT_CLASS}
-            />
-          </div>
-
-          <PasswordField
-            id="loginPassword"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Parolingiz"
-            showPassword={showPassword}
-            onToggle={() => setShowPassword((prev) => !prev)}
+        <div className="h-1 w-full bg-zinc-100 dark:bg-zinc-900">
+          <motion.div
+            animate={{ width: step === 'verify' ? '100%' : '50%' }}
+            transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+            className="h-full bg-primary"
           />
+        </div>
+      )}
 
-          <motion.button
-            whileTap={{ scale: 0.98 }}
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60 dark:bg-primary"
-          >
-            {loading ? 'Kirilmoqda...' : 'Kirish'}
-          </motion.button>
-        </form>
-      ) : (
+      <div className="p-6 sm:p-8">
+        {isRegister && (
+          <div className="mb-4 flex items-center gap-2 text-xs font-semibold">
+            <span
+              className={
+                step === 'details'
+                  ? 'text-primaryDark dark:text-emerald-400'
+                  : 'text-zinc-400 dark:text-zinc-500'
+              }
+            >
+              1. Ma’lumotlar
+            </span>
+            <span className="text-zinc-300 dark:text-zinc-700">/</span>
+            <span
+              className={
+                step === 'verify'
+                  ? 'text-primaryDark dark:text-emerald-400'
+                  : 'text-zinc-400 dark:text-zinc-500'
+              }
+            >
+              2. Tasdiqlash
+            </span>
+          </div>
+        )}
+
         <AnimatePresence mode="wait">
-          {step === 'details' ? (
-            <motion.form
-              key="step-details"
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              transition={{ duration: 0.18 }}
-              onSubmit={handleRequestSubmit}
-              className="mt-5 space-y-3.5"
-            >
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                  Ismingiz
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Ali Alimovich"
-                  className={INPUT_CLASS}
-                />
-              </div>
+          <motion.div
+            key={`${role}-${step}`}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16 }}
+          >
+            <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">{title}</h1>
+            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{subtitle}</p>
+          </motion.div>
+        </AnimatePresence>
 
-              <AnimatePresence initial={false}>
-                {role === 'user' && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.18 }}
-                    className="overflow-hidden"
-                  >
-                    <label htmlFor="shopName" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                      Do‘kon nomi
-                    </label>
-                    <input
-                      id="shopName"
-                      name="shopName"
-                      type="text"
-                      autoComplete="organization"
-                      required
-                      value={shopName}
-                      onChange={(e) => setShopName(e.target.value)}
-                      placeholder="Baraka Market"
-                      className={INPUT_CLASS}
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="ali@gmail.com"
-                  className={INPUT_CLASS}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                  Telefon raqam
-                </label>
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  required
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+998901234567"
-                  className={INPUT_CLASS}
-                />
-              </div>
-
-              <PasswordField
-                id="registerPassword"
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Kamida 6 ta belgi"
-                showPassword={showPassword}
-                onToggle={() => setShowPassword((prev) => !prev)}
-              />
-
-              <motion.button
-                whileTap={{ scale: 0.98 }}
-                type="submit"
-                disabled={loading}
-                className="w-full rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60 dark:bg-primary"
-              >
-                {loading ? 'Yuborilmoqda...' : 'Davom etish'}
-              </motion.button>
-            </motion.form>
-          ) : (
-            <motion.form
-              key="step-verify"
-              initial={{ opacity: 0, x: 12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 12 }}
-              transition={{ duration: 0.18 }}
-              onSubmit={handleVerifySubmit}
-              className="mt-5 space-y-4"
-            >
-              {devCode && (
-                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-center text-sm dark:border-zinc-800 dark:bg-zinc-900">
-                  Tasdiqlash kodi: <strong className="font-mono text-base tracking-widest">{devCode}</strong>
-                </div>
-              )}
-
-              <div>
-                <label htmlFor="verifyCode" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                  6 xonali kod
-                </label>
-                <input
-                  id="verifyCode"
-                  name="code"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  required
-                  value={code}
-                  onChange={(e) => setCode(onlyDigits(e.target.value))}
-                  placeholder="123456"
-                  className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-zinc-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
-                />
-              </div>
-
-              <motion.button
-                whileTap={{ scale: 0.98 }}
-                type="submit"
-                disabled={loading}
-                className="w-full rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60 dark:bg-primary"
-              >
-                {loading ? 'Tekshirilmoqda...' : 'Tasdiqlash'}
-              </motion.button>
-
-              <div className="flex items-center justify-between text-xs">
+        {isRegister && step === 'details' && (
+          <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-800 dark:bg-zinc-900">
+            {[
+              { id: 'user', label: 'Sotuvchi (Do‘kon)' },
+              { id: 'customer', label: 'Mijoz (Xaridor)' },
+            ].map((item) => {
+              const active = role === item.id;
+              return (
                 <button
+                  key={item.id}
                   type="button"
-                  disabled={loading}
                   onClick={() => {
-                    setStep('details');
-                    setCode('');
+                    setRole(item.id);
                     setError('');
                   }}
-                  className="text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+                  className={`relative rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                    active
+                      ? 'text-zinc-900 dark:text-white'
+                      : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                  }`}
                 >
-                  Orqaga
+                  {active && (
+                    <motion.span
+                      layoutId="authRolePill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-lg bg-white shadow-sm dark:bg-zinc-800"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
                 </button>
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={requestVerificationCode}
-                  className="font-semibold text-primary hover:underline"
-                >
-                  Qayta yuborish
-                </button>
-              </div>
-            </motion.form>
-          )}
-        </AnimatePresence>
-      )}
-
-      <p className="mt-6 border-t border-zinc-100 pt-5 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-        {isRegister ? (
-          <>
-            Akkauntingiz bormi?{' '}
-            <Link href="/login" className="font-semibold text-primary hover:underline">
-              Kirish
-            </Link>
-          </>
-        ) : (
-          <>
-            Yangi foydalanuvchimisiz?{' '}
-            <Link href="/register" className="font-semibold text-primary hover:underline">
-              Ro‘yxatdan o‘tish
-            </Link>
-          </>
+              );
+            })}
+          </div>
         )}
-      </p>
+
+        <div className="mt-4 space-y-2">
+          <AlertBanner type="error" message={error} onClose={() => setError('')} />
+          <AlertBanner type="success" message={info} onClose={() => setInfo('')} />
+        </div>
+
+        {!isRegister ? (
+          <form onSubmit={handleLoginSubmit} className="mt-5 space-y-4">
+            <div>
+              <label htmlFor="identifier" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                Email yoki telefon
+              </label>
+              <input
+                id="identifier"
+                name="identifier"
+                type="text"
+                autoComplete="username"
+                required
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="ali@gmail.com yoki +998901234567"
+                className={INPUT_CLASS}
+              />
+            </div>
+
+            <PasswordField
+              id="loginPassword"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Parolingiz"
+              showPassword={showPassword}
+              onToggle={() => setShowPassword((prev) => !prev)}
+            />
+
+            <motion.button
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.97 }}
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60 dark:bg-primary"
+            >
+              {loading ? 'Kirilmoqda...' : 'Kirish'}
+            </motion.button>
+          </form>
+        ) : (
+          <AnimatePresence mode="wait">
+            {step === 'details' ? (
+              <motion.form
+                key="step-details"
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ duration: 0.18 }}
+                onSubmit={handleRequestSubmit}
+                className="mt-5 space-y-3.5"
+              >
+                <div>
+                  <label htmlFor="name" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                    Ismingiz
+                  </label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Ali Alimovich"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <AnimatePresence initial={false}>
+                  {role === 'user' && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.18 }}
+                      className="overflow-hidden"
+                    >
+                      <label htmlFor="shopName" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                        Do‘kon nomi
+                      </label>
+                      <input
+                        id="shopName"
+                        name="shopName"
+                        type="text"
+                        autoComplete="organization"
+                        required
+                        value={shopName}
+                        onChange={(e) => setShopName(e.target.value)}
+                        placeholder="Baraka Market"
+                        className={INPUT_CLASS}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <div>
+                  <label htmlFor="email" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                    Email
+                  </label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="ali@gmail.com"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="phone" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                    Telefon raqam
+                  </label>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+998901234567"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <PasswordField
+                  id="registerPassword"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Kamida 6 ta belgi"
+                  showPassword={showPassword}
+                  onToggle={() => setShowPassword((prev) => !prev)}
+                />
+
+                <motion.button
+                  whileHover={{ scale: 1.01 }}
+                  whileTap={{ scale: 0.97 }}
+                  type="submit"
+                  disabled={loading}
+                  className="w-full rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60 dark:bg-primary"
+                >
+                  {loading ? 'Yuborilmoqda...' : 'Davom etish'}
+                </motion.button>
+              </motion.form>
+            ) : (
+              <motion.form
+                key="step-verify"
+                initial={{ opacity: 0, x: 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 12 }}
+                transition={{ duration: 0.18 }}
+                onSubmit={handleVerifySubmit}
+                className="mt-5 space-y-4"
+              >
+                {devCode && (
+                  <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-center text-sm dark:border-zinc-800 dark:bg-zinc-900">
+                    Tasdiqlash kodi: <strong className="font-mono text-base tracking-widest">{devCode}</strong>
+                  </div>
+                )}
+
+                <div>
+                  <label htmlFor="verifyCode" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                    6 xonali kod
+                  </label>
+                  <input
+                    id="verifyCode"
+                    name="code"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    required
+                    value={code}
+                    onChange={(e) => setCode(onlyDigits(e.target.value))}
+                    placeholder="123456"
+                    className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-zinc-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                  />
+                  <div className="mt-3 flex justify-center gap-2" aria-hidden="true">
+                    {[0, 1, 2, 3, 4, 5].map((idx) => {
+                      const filled = idx < code.length;
+                      return (
+                        <motion.span
+                          key={idx}
+                          animate={{ scale: filled ? 1.15 : 1 }}
+                          transition={{ type: 'spring', stiffness: 400, damping: 22 }}
+                          className={`h-2 w-2 rounded-full ${
+                            filled ? 'bg-primary' : 'bg-zinc-200 dark:bg-zinc-800'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <motion.button
+                  whileHover={{ scale: 1.01 }}
+                  whileTap={{ scale: 0.97 }}
+                  type="submit"
+                  disabled={loading}
+                  className="w-full rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60 dark:bg-primary"
+                >
+                  {loading ? 'Tekshirilmoqda...' : 'Tasdiqlash'}
+                </motion.button>
+
+                <div className="flex items-center justify-between text-xs">
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => {
+                      setStep('details');
+                      setCode('');
+                      setError('');
+                    }}
+                    className="text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+                  >
+                    Orqaga
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={requestVerificationCode}
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    Qayta yuborish
+                  </button>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
+        )}
+
+        <p className="mt-6 border-t border-zinc-100 pt-5 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+          {isRegister ? (
+            <>
+              Akkauntingiz bormi?{' '}
+              <Link href="/login" className="font-semibold text-primary hover:underline">
+                Kirish
+              </Link>
+            </>
+          ) : (
+            <>
+              Yangi foydalanuvchimisiz?{' '}
+              <Link href="/register" className="font-semibold text-primary hover:underline">
+                Ro‘yxatdan o‘tish
+              </Link>
+            </>
+          )}
+        </p>
+      </div>
     </motion.section>
   );
 }
