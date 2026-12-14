@@ -41,14 +41,16 @@ async function handleStart(chatId, code) {
     clearUserCache(user.id);
 
     if (user.role === 'customer') {
-      await pool.query(
-        'UPDATE customers SET telegram_chat_id = $1, updated_at = NOW() WHERE phone = $2 AND telegram_chat_id IS NULL',
-        [String(chatId), user.phone]
-      );
-      await sendTelegramMessage(
-        chatId,
-        `Salom, ${user.name}! Mijoz akkauntingiz Telegramga ulandi.\nQarzlaringizni ko‘rish uchun /qarzim buyrug‘ini yuboring.`
-      );
+      await Promise.all([
+        pool.query(
+          'UPDATE customers SET telegram_chat_id = $1, updated_at = NOW() WHERE phone = $2 AND telegram_chat_id IS NULL',
+          [String(chatId), user.phone]
+        ),
+        sendTelegramMessage(
+          chatId,
+          `Salom, ${user.name}! Mijoz akkauntingiz Telegramga ulandi.\nQarzlaringizni ko‘rish uchun /qarzim buyrug‘ini yuboring.`
+        ),
+      ]);
       return;
     }
 
@@ -85,13 +87,18 @@ async function handleStart(chatId, code) {
 }
 
 async function handleShopDebts(chatId) {
-  const { rows: userRows } = await pool.query(
-    'SELECT id, shop_name FROM users WHERE telegram_chat_id = $1',
+  const { rows } = await pool.query(
+    `SELECT u.shop_name, d.title, d.amount, d.paid_amount, d.due_date, c.full_name
+     FROM users u
+     LEFT JOIN debts d ON d.owner_id = u.id AND d.status <> 'paid'
+     LEFT JOIN customers c ON c.id = d.customer_id
+     WHERE u.telegram_chat_id = $1
+     ORDER BY d.due_date ASC
+     LIMIT 10`,
     [String(chatId)]
   );
-  const user = userRows[0];
 
-  if (!user) {
+  if (rows.length === 0) {
     await sendTelegramMessage(
       chatId,
       'Sizning do‘konchi akkauntingiz ulanmagan. Avval saytdagi kabinetdan Telegramni ulang.'
@@ -99,18 +106,11 @@ async function handleShopDebts(chatId) {
     return;
   }
 
-  const { rows: debts } = await pool.query(
-    `SELECT d.title, d.amount, d.paid_amount, d.due_date, c.full_name
-     FROM debts d
-     JOIN customers c ON c.id = d.customer_id
-     WHERE d.owner_id = $1 AND d.status <> 'paid'
-     ORDER BY d.due_date ASC
-     LIMIT 10`,
-    [user.id]
-  );
+  const shopName = rows[0].shop_name;
+  const debts = rows.filter((row) => row.title !== null);
 
   if (debts.length === 0) {
-    await sendTelegramMessage(chatId, `"${user.shop_name}" do‘konida hozircha faol qarz yo‘q.`);
+    await sendTelegramMessage(chatId, `"${shopName}" do‘konida hozircha faol qarz yo‘q.`);
     return;
   }
 
@@ -124,7 +124,7 @@ async function handleShopDebts(chatId) {
 
   await sendTelegramMessage(
     chatId,
-    [`"${user.shop_name}" faol qarzlari:`, '', ...lines, '', `Jami (ko‘rsatilgan): ${formatMoney(total)} so‘m`].join('\n')
+    [`"${shopName}" faol qarzlari:`, '', ...lines, '', `Jami (ko‘rsatilgan): ${formatMoney(total)} so‘m`].join('\n')
   );
 }
 
@@ -195,19 +195,21 @@ async function processMessage(message) {
   );
 }
 
-// Long polling: har 25 soniyada Telegram serveridan yangi xabarlarni so‘rab oladi
+// Long polling: har 25 soniyada Telegram serveridan yangi xabarlarni kutib oladi
 async function pollUpdates() {
   while (isRunning) {
     try {
       const url = `https://api.telegram.org/bot${env.telegramBotToken}/getUpdates?offset=${lastUpdateId + 1}&timeout=25`;
-      const response = await fetch(url);
+      const response = await fetch(url, { signal: AbortSignal.timeout(35000) });
       const data = await response.json();
 
       if (data.ok && Array.isArray(data.result)) {
         for (const update of data.result) {
           lastUpdateId = update.update_id;
           if (update.message) {
-            await processMessage(update.message);
+            processMessage(update.message).catch((err) => {
+              console.error('Bot message error:', err.message);
+            });
           }
         }
       }

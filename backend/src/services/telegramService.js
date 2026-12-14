@@ -24,6 +24,7 @@ export async function sendTelegramMessage(chatId, text) {
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(8000),
     body: JSON.stringify({
       chat_id: chatId,
       text,
