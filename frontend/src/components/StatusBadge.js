@@ -2,7 +2,7 @@ export default function StatusBadge({ status, isOverdue = false }) {
   if (isOverdue && status !== 'paid') {
     return (
       <span className="inline-flex items-center gap-1.5 rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-950 dark:text-red-300">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
+        <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
         Muddati o‘tgan
       </span>
     );

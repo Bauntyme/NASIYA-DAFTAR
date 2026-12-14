@@ -41,7 +41,7 @@ Backend Express (`backend/src/app.js`)
 - `services/customerService.js` — sotuvchi uchun mijozlar ro‘yxati (`listCustomers`), CRUD, Telegram eslatma (`sendCustomerReminder`) va ro‘yxatdan o‘tgan mijoz uchun barcha do‘konlardagi qarzlari (`getMyDebts`).
 - `services/debtService.js` — qarz qo‘shish (`createDebt`), tahrirlash (`updateDebt`), to‘lov kiritish (`recordDebtPayment`) va o‘chirish (`deleteDebt`).
 - `services/adminService.js` — admin statistikasi (`getAdminOverview`), do‘konchini bloklash/faollashtirish (`toggleUserStatus`) va o‘chirish (`deleteUserByAdmin`).
-- `services/emailService.js` — Nodemailer (Gmail SMTP) orqali emailga 6 xonali kod va havola yuboradi.
+- `services/emailService.js` — emailga 6 xonali kod va havola yuboradi (HTTPS API: `BREVO_API_KEY` / `RESEND_API_KEY` / `EMAIL_WEBHOOK_URL` yoki Nodemailer SMTP orqali).
 - `bot/telegramBot.js` va `services/telegramService.js` — Telegram’dan kelgan `/start`, `/qarzdorlar`, `/qarzim` buyruqlarini o‘qiydi (`pollUpdates`) va `sendTelegramMessage` orqali xabar yuboradi.
 
 ### Frontend (`frontend/src/`)
@@ -51,10 +51,11 @@ Backend Express (`backend/src/app.js`)
 - `app/api/session/route.js` — login bo‘lganda JWT tokenni brauzerga `httpOnly` cookie (`nd_token`) sifatida saqlaydi (`POST`), chiqishda esa o‘chiradi (`DELETE`).
 - `lib/serverApi.js` — server sahifalarida (`dashboard/page.js`, `my-debts/page.js`, `admin/page.js`) cookie’dan token olib backendga `no-store` bilan so‘rov yuboradi.
 - `lib/routes.js` — foydalanuvchi roliga qarab yo‘naltirish (`user -> /dashboard`, `customer -> /my-debts`, `admin -> /admin`).
-- `lib/api.js` — brauzerdagi `apiRequest()` yordamchisi (`fetch` + xato xabarini olish).
+- `lib/api.js` — brauzerdagi `apiRequest()` yordamchisi (`fetch` + xato xabarini olish) va sahifa ochilganda serverni uyg‘otuvchi `warmBackend()`.
 - `lib/format.js` — so‘mni `"150 000 so‘m"` qilib ko‘rsatish (`formatMoney`), yozilayotgan raqamlarni har 3 xonada bo‘sh joy bilan ajratish (`formatMoneyInput` — oddiy `for` tsikl bilan) va sanani formatlash (`formatDate`).
 - `components/`:
-  - `LandingShowcase.js` — bosh sahifadagi market-uslubidagi scroll animatsiya (`IntersectionObserver`, yurib turuvchi `marquee` lentalar, tab namunalari va yakuniy Kirish/Ro‘yxatdan o‘tish qismi).
+  - `MotionRoot.js` — butun ilova uchun `framer-motion` (`MotionConfig`) sozlamasi.
+  - `LandingShowcase.js` — bosh sahifadagi Framer Motion (`useScroll`, `whileInView`, `layoutId`) va `marquee` lentalaridan iborat tanishuv ekrani hamda oxirida Kirish/Ro‘yxatdan o‘tish qismi.
   - `Navbar.js` — yuqori menyu, faol sahifa ajratgichi, rol nishoni, mobil menyu va `Chiqish` tugmasi.
   - `ThemeToggle.js` — kun/tun ikonka tugmasi (`<html>` ga `dark` klassini qo‘shadi/oladi va `localStorage` da saqlaydi).
   - `ConfirmDialog.js` — o‘chirishni tasdiqlaydigan zamonaviy modal oyna.
@@ -104,8 +105,8 @@ Backend Express (`backend/src/app.js`)
 1. `DATABASE_URL` — PostgreSQL bazasiga ulanish manzili (login, parol, baza nomi).
 2. `JWT_SECRET` — Foydalanuvchi login bo‘lganda beriladigan JWT tokenni imzolaydigan maxfiy kalit so‘z.
 3. `CLIENT_URL` — Frontend sayt manzili (lokalda `http://localhost:3000`, deployda Vercel havolasi). Backend CORS ruxsati va email tasdiqlash havolasi uchun ishlatiladi.
-4. `SMTP_USER` — Tasdiqlash kodini yuboradigan Gmail manzil.
-5. `SMTP_PASS` — Gmail App Password (oddiy Gmail paroli emas, Google’dan olingan 16 belgili maxsus kod).
+4. `SMTP_USER` / `SMTP_PASS` — Lokal Gmail SMTP orqali kod yuborish uchun (16 belgili App Password).
+5. `BREVO_API_KEY` (yoki `RESEND_API_KEY`, `EMAIL_WEBHOOK_URL`) — Render Free kabi SMTP portlari (587/465) yopiq serverlarda HTTPS (443) orqali tez va ishonchli email yuborish uchun.
 6. `TELEGRAM_BOT_TOKEN` — `@BotFather` bergan maxfiy bot tokeni (Telegramga xabar yuborish va buyruq o‘qish uchun).
 7. `TELEGRAM_BOT_USERNAME` — Botning username’i (saytdan botga o‘tish havolasi yasash uchun).
 

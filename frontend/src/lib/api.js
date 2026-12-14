@@ -1,5 +1,13 @@
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
+let backendWarmed = false;
+
+export function warmBackend() {
+  if (backendWarmed || typeof window === 'undefined') return;
+  backendWarmed = true;
+  fetch(`${BASE_URL}/health`, { method: 'GET' }).catch(() => {});
+}
+
 export async function apiRequest(path, { method = 'GET', body, token } = {}) {
   const headers = {
     'Content-Type': 'application/json',
@@ -18,7 +26,7 @@ export async function apiRequest(path, { method = 'GET', body, token } = {}) {
     });
   } catch {
     throw new Error(
-      `Backend serverga ulanib bo‘lmadi (${BASE_URL}). Terminalda backend ishlayotganini tekshiring.`
+      `Backend serverga ulanib bo‘lmadi (${BASE_URL}). Server ishlayotganini tekshiring.`
     );
   }
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { apiRequest } from '../lib/api';
@@ -145,9 +146,7 @@ export default function CustomerPortalClient({ user, token, initialData, initial
                   : 'font-semibold text-amber-600 dark:text-amber-400'
               }
             >
-              {user.telegramConnected && (
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-              )}
+              {user.telegramConnected && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
               {user.telegramConnected ? 'Ulangan (/qarzim ishlaydi)' : 'Ulanmagan'}
             </span>
           </div>
@@ -215,13 +214,20 @@ export default function CustomerPortalClient({ user, token, initialData, initial
                   key={option.key}
                   type="button"
                   onClick={() => handleFilterChange(option.key)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                  className={`relative rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                     active
-                      ? 'bg-primary text-white shadow-sm shadow-green-600/20'
+                      ? 'text-white'
                       : 'border border-slate-300 bg-slate-50 text-slate-700 hover:border-green-300 hover:bg-green-50/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                   }`}
                 >
-                  {option.label}
+                  {active && (
+                    <motion.span
+                      layoutId="myDebtsFilterPill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-lg bg-primary shadow-sm shadow-green-600/20"
+                    />
+                  )}
+                  <span className="relative z-10">{option.label}</span>
                 </button>
               );
             })}
@@ -293,9 +299,11 @@ export default function CustomerPortalClient({ user, token, initialData, initial
                       </span>
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                      <div
-                        style={{ width: `${percent}%` }}
-                        className="bar-grow h-full rounded-full bg-primary transition-all duration-500"
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${percent}%` }}
+                        transition={{ duration: 0.45 }}
+                        className="h-full rounded-full bg-primary"
                       />
                     </div>
                   </div>

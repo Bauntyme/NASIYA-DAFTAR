@@ -1,4 +1,5 @@
 import { Inter } from 'next/font/google';
+import MotionRoot from '../components/MotionRoot';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -13,7 +14,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="uz">
       <body className={`${inter.className} min-h-screen flex flex-col`}>
-        {children}
+        <MotionRoot>{children}</MotionRoot>
       </body>
     </html>
   );

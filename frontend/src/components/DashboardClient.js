@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -415,9 +416,7 @@ export default function DashboardClient({ user, token, initialData, initialError
                   : 'font-semibold text-amber-600 dark:text-amber-400'
               }
             >
-              {user.telegramConnected && (
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-              )}
+              {user.telegramConnected && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
               {user.telegramConnected ? 'Ulangan (/qarzdorlar ishlaydi)' : 'Ulanmagan'}
             </span>
           </div>
@@ -455,8 +454,15 @@ export default function DashboardClient({ user, token, initialData, initialError
       <AlertBanner type="error" message={error} onClose={() => setError('')} />
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
 
-      {formOpen && (
-        <section className="pop-in rounded-xl border border-green-300 bg-surfaceLight p-5 shadow-sm dark:border-green-800 dark:bg-surfaceDark">
+      <AnimatePresence>
+        {formOpen && (
+          <motion.section
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+            className="rounded-xl border border-green-300 bg-surfaceLight p-5 shadow-sm dark:border-green-800 dark:bg-surfaceDark"
+          >
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {editingCustomer ? 'Mijozni tahrirlash' : 'Yangi mijoz qo‘shish'}
@@ -583,11 +589,19 @@ export default function DashboardClient({ user, token, initialData, initialError
               </button>
             </div>
           </form>
-        </section>
-      )}
+          </motion.section>
+        )}
+      </AnimatePresence>
 
-      {quickDebtCustomer && (
-        <section className="pop-in rounded-xl border border-green-300 bg-surfaceLight p-5 shadow-sm dark:border-green-800 dark:bg-surfaceDark">
+      <AnimatePresence>
+        {quickDebtCustomer && (
+          <motion.section
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+            className="rounded-xl border border-green-300 bg-surfaceLight p-5 shadow-sm dark:border-green-800 dark:bg-surfaceDark"
+          >
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {quickDebtCustomer.fullName}ga yangi qarz yozish
@@ -664,8 +678,9 @@ export default function DashboardClient({ user, token, initialData, initialError
               </button>
             </div>
           </form>
-        </section>
-      )}
+          </motion.section>
+        )}
+      </AnimatePresence>
 
       <section className="rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark sm:p-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -697,13 +712,20 @@ export default function DashboardClient({ user, token, initialData, initialError
                   key={option.key}
                   type="button"
                   onClick={() => handleFilterChange(option.key)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-150 ${
+                  className={`relative rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                     active
-                      ? 'scale-[1.03] bg-primary text-white shadow-sm shadow-green-600/20'
+                      ? 'text-white'
                       : 'border border-slate-300 bg-slate-50 text-slate-700 hover:border-green-300 hover:bg-green-50/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                   }`}
                 >
-                  {option.label}
+                  {active && (
+                    <motion.span
+                      layoutId="dashboardFilterPill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-lg bg-primary shadow-sm shadow-green-600/20"
+                    />
+                  )}
+                  <span className="relative z-10">{option.label}</span>
                 </button>
               );
             })}

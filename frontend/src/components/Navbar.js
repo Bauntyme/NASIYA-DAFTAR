@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -93,9 +94,8 @@ export default function Navbar({ user = null }) {
                 </Link>
               )}
               <span className="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-semibold text-primaryDark dark:border-green-900 dark:bg-green-950/60 dark:text-green-400">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
                 <span>{user.name}</span>
-                <span className="text-green-600/70 dark:text-green-500/70">•</span>
+                <span className="text-green-600/70 dark:text-green-500/70">/</span>
                 <span>{getRoleLabel(user.role)}</span>
               </span>
               <button
@@ -130,62 +130,68 @@ export default function Navbar({ user = null }) {
         </nav>
       </div>
 
-      {menuOpen && (
-        <nav
-          className="pop-in flex flex-col gap-2 border-t border-slate-200 bg-surfaceLight px-4 py-3 dark:border-slate-800 dark:bg-surfaceDark sm:hidden"
-          aria-label="Mobil navigatsiya"
-        >
-          {user ? (
-            <>
-              <div className="pb-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                {user.name} ({getRoleLabel(user.role)}
-                {user.shopName ? ` • ${user.shopName}` : ''})
-              </div>
-              <Link
-                href={mainNavHref}
-                onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-green-50 dark:hover:bg-slate-800"
-              >
-                {mainNavLabel}
-              </Link>
-              {user.role === 'admin' && (
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.nav
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="flex flex-col gap-2 overflow-hidden border-t border-slate-200 bg-surfaceLight px-4 py-3 dark:border-slate-800 dark:bg-surfaceDark sm:hidden"
+            aria-label="Mobil navigatsiya"
+          >
+            {user ? (
+              <>
+                <div className="pb-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  {user.name} ({getRoleLabel(user.role)}
+                  {user.shopName ? ` • ${user.shopName}` : ''})
+                </div>
                 <Link
-                  href="/admin"
+                  href={mainNavHref}
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-primary dark:text-green-400"
+                  className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-green-50 dark:hover:bg-slate-800"
                 >
-                  Admin panel
+                  {mainNavLabel}
                 </Link>
-              )}
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-left text-sm font-medium dark:border-slate-700"
-              >
-                {loggingOut ? 'Chiqilmoqda...' : 'Chiqish'}
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm font-medium"
-              >
-                Kirish
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setMenuOpen(false)}
-                className="rounded-lg bg-primary px-3 py-2 text-center text-sm font-semibold text-white"
-              >
-                Ro‘yxatdan o‘tish
-              </Link>
-            </>
-          )}
-        </nav>
-      )}
+                {user.role === 'admin' && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setMenuOpen(false)}
+                    className="rounded-lg px-3 py-2 text-sm font-medium text-primary dark:text-green-400"
+                  >
+                    Admin panel
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-left text-sm font-medium dark:border-slate-700"
+                >
+                  {loggingOut ? 'Chiqilmoqda...' : 'Chiqish'}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-lg px-3 py-2 text-sm font-medium"
+                >
+                  Kirish
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-lg bg-primary px-3 py-2 text-center text-sm font-semibold text-white"
+                >
+                  Ro‘yxatdan o‘tish
+                </Link>
+              </>
+            )}
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

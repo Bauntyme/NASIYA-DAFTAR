@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
 import { useState } from 'react';
 import { apiRequest } from '../lib/api';
@@ -347,9 +348,7 @@ export default function CustomerDetailClient({
                 : 'text-amber-600 dark:text-amber-400'
             }`}
           >
-            {customer.telegramConnected && (
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-            )}
+            {customer.telegramConnected && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
             {customer.telegramConnected ? 'Ulangan' : 'Hali ulanmagan'}
           </p>
           {!customer.telegramConnected && (
@@ -383,8 +382,15 @@ export default function CustomerDetailClient({
       <AlertBanner type="error" message={error} onClose={() => setError('')} />
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
 
-      {formOpen && (
-        <section className="pop-in rounded-xl border border-green-300 bg-surfaceLight p-5 shadow-sm dark:border-green-800 dark:bg-surfaceDark">
+      <AnimatePresence>
+        {formOpen && (
+          <motion.section
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+            className="rounded-xl border border-green-300 bg-surfaceLight p-5 shadow-sm dark:border-green-800 dark:bg-surfaceDark"
+          >
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             {editingDebt ? 'Qarzni tahrirlash' : 'Yangi qarz yozish'}
           </h2>
@@ -479,11 +485,19 @@ export default function CustomerDetailClient({
               </button>
             </div>
           </form>
-        </section>
-      )}
+          </motion.section>
+        )}
+      </AnimatePresence>
 
-      {payingDebt && (
-        <section className="pop-in rounded-xl border border-green-300 bg-surfaceLight p-5 shadow-sm dark:border-green-800 dark:bg-surfaceDark">
+      <AnimatePresence>
+        {payingDebt && (
+          <motion.section
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+            className="rounded-xl border border-green-300 bg-surfaceLight p-5 shadow-sm dark:border-green-800 dark:bg-surfaceDark"
+          >
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             To‘lov: {payingDebt.title}
           </h2>
@@ -528,8 +542,9 @@ export default function CustomerDetailClient({
               </button>
             </div>
           </form>
-        </section>
-      )}
+          </motion.section>
+        )}
+      </AnimatePresence>
 
       <section className="rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark sm:p-5">
         <h2 className="text-base font-bold text-slate-900 dark:text-white">Qarzlar ro‘yxati</h2>
@@ -603,9 +618,11 @@ export default function CustomerDetailClient({
 
                   <div className="mt-3 flex items-center gap-2">
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                      <div
-                        style={{ width: `${percent}%` }}
-                        className="bar-grow h-full rounded-full bg-primary transition-all duration-500"
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${percent}%` }}
+                        transition={{ duration: 0.4 }}
+                        className="h-full rounded-full bg-primary"
                       />
                     </div>
                     <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">

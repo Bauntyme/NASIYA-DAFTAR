@@ -79,8 +79,8 @@ export async function requestRegisterCode({ role = 'user', name, shopName = '', 
 
   const code = String(Math.floor(100000 + Math.random() * 900000));
   const [codeHash, passwordHash] = await Promise.all([
-    bcrypt.hash(code, 8),
-    bcrypt.hash(String(password), 10),
+    bcrypt.hash(code, 6),
+    bcrypt.hash(String(password), 8),
   ]);
 
   await pool.query(
