@@ -9,6 +9,15 @@ function cleanSecretSpaces(value) {
   return String(value || '').split(' ').join('').trim();
 }
 
+function isPublicUrl(url) {
+  const value = String(url || '').trim();
+  return (
+    (value.startsWith('https://') || value.startsWith('http://')) &&
+    !value.includes('localhost') &&
+    !value.includes('127.0.0.1')
+  );
+}
+
 function parseFromHeader() {
   const senderEmail = env.smtpUser || 'no-reply@nasiyadaftar.uz';
   const rawFrom = String(env.smtpFrom || '').trim();
@@ -28,34 +37,42 @@ function parseFromHeader() {
 }
 
 function buildEmailContent({ name, code, verifyLink }) {
-  const text = [
-    `Assalomu alaykum, ${name}!`,
+  const textLines = [
+    `Assalomu alaykum, ${name}.`,
     '',
-    `Nasiya Daftar ro‘yxatdan o‘tish kodingiz: ${code}`,
-    `Yoki tasdiqlash havolasi: ${verifyLink}`,
+    `Nasiya Daftar tizimida ro‘yxatdan o‘tishni yakunlash uchun tasdiqlash kodingiz: ${code}`,
+  ];
+
+  if (verifyLink) {
+    textLines.push('', `Tasdiqlash sahifasi: ${verifyLink}`);
+  }
+
+  textLines.push(
     '',
-    'Kod 10 daqiqa davomida amal qiladi.',
-  ].join('\n');
+    'Kod 10 daqiqa davomida amal qiladi. Agar bu so‘rovni siz yubormagan bo‘lsangiz, ushbu xabarga e’tibor bermang.'
+  );
+
+  const linkBlock = verifyLink
+    ? `<p style="margin: 16px 0 0; font-size: 13px; color: #52525B;">Yoki havola orqali tasdiqlang: <a href="${verifyLink}" style="color: #15803D; font-weight: 600;">Emailni tasdiqlash</a></p>`
+    : '';
 
   const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #0F172A;">
-      <h2 style="color: #16A34A;">Nasiya Daftar — Email tasdiqlash</h2>
-      <p>Assalomu alaykum, <strong>${name}</strong>!</p>
-      <p>Akkauntingizni yaratish uchun quyidagi 6 xonali kodni kiriting:</p>
-      <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px; padding: 14px 20px; background: #F0FDF4; color: #15803D; border-radius: 8px; text-align: center; margin: 16px 0;">
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; max-width: 460px; margin: 0 auto; padding: 24px; color: #18181B; background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 12px;">
+      <p style="margin: 0 0 12px; font-size: 15px; font-weight: 600; color: #18181B;">Assalomu alaykum, ${name}</p>
+      <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: #3F3F46;">
+        Nasiya Daftar hisobingizni tasdiqlash uchun quyidagi 6 xonali kodni saytga kiriting:
+      </p>
+      <div style="padding: 14px 18px; background: #F4F4F5; border: 1px solid #E4E4E7; border-radius: 8px; text-align: center; font-family: monospace; font-size: 24px; font-weight: 700; letter-spacing: 4px; color: #0B2219;">
         ${code}
       </div>
-      <p>Yoki bitta tugma bilan tasdiqlang:</p>
-      <p style="margin: 20px 0;">
-        <a href="${verifyLink}" style="display: inline-block; background: #16A34A; color: #ffffff; padding: 12px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">
-          Emailni tasdiqlash
-        </a>
+      ${linkBlock}
+      <p style="margin: 18px 0 0; font-size: 12px; line-height: 1.5; color: #71717A;">
+        Kod 10 daqiqa amal qiladi. Agar ro‘yxatdan o‘tmagan bo‘lsangiz, bu xabarni e’tiborsiz qoldiring.
       </p>
-      <p style="font-size: 12px; color: #64748B;">Kod 10 daqiqa davomida amal qiladi.</p>
     </div>
   `;
 
-  return { text, html };
+  return { text: textLines.join('\n'), html };
 }
 
 async function fetchWithTimeout(url, options, timeoutMs = 9000) {
@@ -69,20 +86,27 @@ async function fetchWithTimeout(url, options, timeoutMs = 9000) {
 }
 
 async function sendViaWebhook({ toEmail, name, code, verifyLink, subject, text, html }) {
+  const isGoogleScript = env.emailWebhookUrl.includes('script.google.com');
   const response = await fetchWithTimeout(env.emailWebhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    redirect: isGoogleScript ? 'manual' : 'follow',
     body: JSON.stringify({
       secret: env.emailWebhookSecret || undefined,
       to: toEmail,
       name,
       code,
-      verifyLink,
+      verifyLink: verifyLink || undefined,
       subject,
       text,
       html,
     }),
   });
+
+  // Google Apps Script doPost tugagach 302 redirect qaytaradi — bu xat ketganini bildiradi va 2-chi so'rovni kutmaydi
+  if (isGoogleScript && response.status >= 300 && response.status < 400) {
+    return;
+  }
 
   const bodyText = await response.text().catch(() => '');
   if (!response.ok || bodyText.trim().startsWith('<')) {
@@ -216,9 +240,11 @@ export async function sendVerificationEmail({ toEmail, name, code }) {
   const baseUrl = env.frontendUrl.endsWith('/')
     ? env.frontendUrl.slice(0, -1)
     : env.frontendUrl;
-  const verifyLink = `${baseUrl}/verify-email?email=${encodeURIComponent(toEmail)}&code=${encodeURIComponent(code)}`;
+  const verifyLink = isPublicUrl(baseUrl)
+    ? `${baseUrl}/verify-email?email=${encodeURIComponent(toEmail)}&code=${encodeURIComponent(code)}`
+    : '';
   const { text, html } = buildEmailContent({ name, code, verifyLink });
-  const subject = 'Nasiya Daftar — Emailni tasdiqlash kodi';
+  const subject = `Tasdiqlash kodi: ${code} — Nasiya Daftar`;
 
   if (env.emailWebhookUrl) {
     await sendViaWebhook({ toEmail, name, code, verifyLink, subject, text, html });
@@ -247,6 +273,6 @@ export async function sendVerificationEmail({ toEmail, name, code }) {
     );
   }
 
-  console.log(`\n[EMAIL TEST] ${toEmail} -> Kod: ${code} | Havola: ${verifyLink}\n`);
+  console.log(`\n[EMAIL TEST] ${toEmail} -> Kod: ${code}\n`);
   return { sent: false, devCode: code };
 }

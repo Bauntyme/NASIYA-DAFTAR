@@ -3,7 +3,14 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
-const firstClientUrl = clientUrl.split(',')[0].trim() || 'http://localhost:3000';
+const urlList = clientUrl
+  .split(',')
+  .map((item) => item.trim())
+  .filter(Boolean);
+const publicClientUrl = urlList.find(
+  (item) => item.startsWith('https://') && !item.includes('localhost') && !item.includes('127.0.0.1')
+);
+const firstClientUrl = publicClientUrl || urlList[0] || 'http://localhost:3000';
 
 export const env = {
   port: Number(process.env.PORT) || 5000,

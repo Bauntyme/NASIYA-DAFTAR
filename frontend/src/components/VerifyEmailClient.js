@@ -39,8 +39,7 @@ export default function VerifyEmailClient({ email = '', code = '' }) {
 
         if (active) {
           setStatus('done');
-          router.replace(getHomeRouteForRole(data.user?.role));
-          router.refresh();
+          window.location.assign(getHomeRouteForRole(data.user?.role));
         }
       } catch (err) {
         if (active) {

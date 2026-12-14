@@ -139,8 +139,15 @@ export default function CustomerPortalClient({ user, token, initialData, initial
       <section className="rounded-2xl border border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-surfaceDark">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2.5 text-sm">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-100 text-primary dark:bg-zinc-900">
-              <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <span className="relative flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-100 text-primary dark:bg-zinc-900">
+              {user.telegramConnected && (
+                <motion.span
+                  animate={{ scale: [1, 1.55], opacity: [0.45, 0] }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
+                  className="absolute inset-0 rounded-lg border border-primary"
+                />
+              )}
+              <svg className="relative h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M21.9 4.6L18.4 20.1c-.3 1.2-1 1.5-2 .9l-5.5-4.1-2.6 2.6c-.3.3-.5.5-1.1.5l.4-5.6L17.9 5.1c.4-.4-.1-.6-.7-.2L4.5 12.9l-5.4-1.7c-1.2-.4-1.2-1.2.3-1.8L20.5 3.3c1-.4 1.8.2 1.4 1.3z" />
               </svg>
             </span>

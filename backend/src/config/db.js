@@ -82,6 +82,9 @@ export async function initSchema() {
 
     CREATE INDEX IF NOT EXISTS idx_debts_owner_customer ON debts(owner_id, customer_id);
     CREATE INDEX IF NOT EXISTS idx_debts_customer ON debts(customer_id);
+    CREATE INDEX IF NOT EXISTS idx_customers_owner_created ON customers(owner_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_debts_owner_created ON debts(owner_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_users_role_phone ON users(role, phone);
   `);
 }
 
@@ -90,7 +93,6 @@ export async function connectDB() {
     throw new Error('DATABASE_URL is not set in backend/.env');
   }
 
-  await pool.query('SELECT 1');
   await initSchema();
   console.log('PostgreSQL connected');
 }

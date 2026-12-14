@@ -78,8 +78,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
       throw new Error('Sessiya saqlashda xatolik yuz berdi');
     }
 
-    router.replace(target);
-    router.refresh();
+    window.location.assign(target);
   }
 
   async function handleLoginSubmit(event) {

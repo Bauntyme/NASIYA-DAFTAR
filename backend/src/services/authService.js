@@ -64,10 +64,15 @@ export async function requestRegisterCode({ role = 'user', name, shopName = '', 
     throw createError('Parol kamida 6 ta belgidan iborat bo‘lishi kerak', 400);
   }
 
-  const existing = await pool.query(
-    'SELECT email, phone FROM users WHERE LOWER(email) = $1 OR phone = $2',
-    [cleanEmail, normalizedPhone]
-  );
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const [existing, codeHash, passwordHash] = await Promise.all([
+    pool.query('SELECT email, phone FROM users WHERE LOWER(email) = $1 OR phone = $2', [
+      cleanEmail,
+      normalizedPhone,
+    ]),
+    bcrypt.hash(code, 5),
+    bcrypt.hash(String(password), 7),
+  ]);
 
   if (existing.rows.length > 0) {
     const match = existing.rows[0];
@@ -76,12 +81,6 @@ export async function requestRegisterCode({ role = 'user', name, shopName = '', 
     }
     throw createError('Bu telefon raqam allaqachon ro‘yxatdan o‘tgan', 409);
   }
-
-  const code = String(Math.floor(100000 + Math.random() * 900000));
-  const [codeHash, passwordHash] = await Promise.all([
-    bcrypt.hash(code, 6),
-    bcrypt.hash(String(password), 8),
-  ]);
 
   await pool.query(
     `INSERT INTO email_verifications (email, code_hash, name, shop_name, phone, role, password_hash, attempts, expires_at)
