@@ -36,7 +36,7 @@ TZdagi barcha bosqichlar bo‘yicha bajarilgan (`[x]`) va siz yakunlashingiz ker
 ### 11–14-kun
 - [x] Admin panel (`/admin`) — barcha do‘konlarni ko‘rish, qidirish, bloklash/faollashtirish, o‘chirish
 - [x] Telegram bot (`@nasiya_daftar_demo_bot`) ulandi: `/start`, `/qarzdorlar`, `/qarzim` va saytdan «Telegramdan eslatish» tugmasi
-- [x] Avtotestlar (`npm test` — `backend/tests/app.test.js`) va Render deploy konfiguratsiyasi (`render.yaml`) qo‘shildi
+- [x] Render deploy konfiguratsiyasi (`render.yaml`) qo‘shildi
 - [x] GitHub’da feature branchlar va 2 ta Pull Request bajarildi
 
 ---

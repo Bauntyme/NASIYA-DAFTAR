@@ -109,10 +109,6 @@ Test ma'lumotlarini bazaga yozish (seed):
 ```bash
 npm run seed
 ```
-Avtotestlarni tekshirish:
-```bash
-npm test
-```
 Serverni ishga tushirish:
 ```bash
 npm run dev
