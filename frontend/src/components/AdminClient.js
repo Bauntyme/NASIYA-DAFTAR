@@ -6,6 +6,7 @@ import { apiRequest } from '../lib/api';
 import { formatDate, formatMoney } from '../lib/format';
 import { getRoleLabel } from '../lib/routes';
 import AlertBanner from './AlertBanner';
+import AnimatedNumber from './AnimatedNumber';
 import ConfirmDialog from './ConfirmDialog';
 
 function StatCard({ label, value, highlight = false, index = 0 }) {
@@ -140,12 +141,25 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
       </section>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Jami do‘konlar" value={stats.totalUsers} index={0} />
-        <StatCard label="Faol akkauntlar" value={stats.activeUsers} highlight index={1} />
-        <StatCard label="Jami mijozlar" value={stats.totalCustomers} index={2} />
+        <StatCard
+          label="Jami do‘konlar"
+          value={<AnimatedNumber value={stats.totalUsers} mode="count" />}
+          index={0}
+        />
+        <StatCard
+          label="Faol akkauntlar"
+          value={<AnimatedNumber value={stats.activeUsers} mode="count" />}
+          highlight
+          index={1}
+        />
+        <StatCard
+          label="Jami mijozlar"
+          value={<AnimatedNumber value={stats.totalCustomers} mode="count" />}
+          index={2}
+        />
         <StatCard
           label="Umumiy qolgan qarz"
-          value={formatMoney(stats.platformRemainingDebt)}
+          value={<AnimatedNumber value={stats.platformRemainingDebt} />}
           index={3}
         />
       </section>

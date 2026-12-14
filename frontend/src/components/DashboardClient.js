@@ -13,6 +13,7 @@ import {
   toInputDate,
 } from '../lib/format';
 import AlertBanner from './AlertBanner';
+import AnimatedNumber from './AnimatedNumber';
 import ConfirmDialog from './ConfirmDialog';
 
 const FILTER_OPTIONS = [
@@ -388,7 +389,7 @@ export default function DashboardClient({ user, token, initialData, initialError
         >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Jami qolgan qarz</p>
           <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
-            {formatMoney(summary.totalRemaining)}
+            <AnimatedNumber value={summary.totalRemaining} />
           </p>
         </motion.div>
         <motion.div
@@ -400,7 +401,7 @@ export default function DashboardClient({ user, token, initialData, initialError
         >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Qarzdor mijozlar</p>
           <p className="mt-1 text-lg font-bold text-primary dark:text-green-400 sm:text-xl">
-            {summary.activeDebtors} ta
+            <AnimatedNumber value={summary.activeDebtors} mode="count" suffix=" ta" />
           </p>
         </motion.div>
         <motion.div
@@ -412,7 +413,7 @@ export default function DashboardClient({ user, token, initialData, initialError
         >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Muddati o‘tgan</p>
           <p className="mt-1 text-lg font-bold text-red-600 dark:text-red-400 sm:text-xl">
-            {summary.overdueCustomers} ta
+            <AnimatedNumber value={summary.overdueCustomers} mode="count" suffix=" ta" />
           </p>
         </motion.div>
         <motion.div
@@ -424,7 +425,7 @@ export default function DashboardClient({ user, token, initialData, initialError
         >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Jami mijozlar</p>
           <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
-            {summary.totalCustomers} ta
+            <AnimatedNumber value={summary.totalCustomers} mode="count" suffix=" ta" />
           </p>
         </motion.div>
       </section>
@@ -818,7 +819,7 @@ export default function DashboardClient({ user, token, initialData, initialError
                       </td>
                       <td className="px-4 py-3 font-semibold">
                         <span className={getDebtColorClass(customer.stats)}>
-                          {formatMoney(customer.stats.remainingAmount)}
+                          <AnimatedNumber value={customer.stats.remainingAmount} />
                         </span>
                       </td>
                       <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
@@ -886,7 +887,7 @@ export default function DashboardClient({ user, token, initialData, initialError
                       <p className="text-xs text-slate-500 dark:text-slate-400">{customer.phone}</p>
                     </div>
                     <span className={`text-sm font-bold ${getDebtColorClass(customer.stats)}`}>
-                      {formatMoney(customer.stats.remainingAmount)}
+                      <AnimatedNumber value={customer.stats.remainingAmount} />
                     </span>
                   </div>
 

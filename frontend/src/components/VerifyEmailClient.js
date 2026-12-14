@@ -88,8 +88,17 @@ export default function VerifyEmailClient({ email = '', code = '' }) {
             transition={{ type: 'spring', stiffness: 320, damping: 24 }}
             className="mt-4 flex flex-col items-center gap-2"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-green-50 text-lg font-bold text-primary dark:bg-green-950">
-              ✓
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-primary dark:bg-green-950">
+              <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <motion.path
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.45, ease: 'easeOut' }}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
             </span>
             <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
               Email tasdiqlandi! Kabinetga yo‘naltirilmoqda...

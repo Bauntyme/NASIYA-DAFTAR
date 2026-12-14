@@ -16,6 +16,9 @@ export default function Navbar({ user = null }) {
   const homeHref = user ? getHomeRouteForRole(user.role) : '/';
   const mainNavLabel = user?.role === 'customer' ? 'Mening qarzlarim' : 'Mijozlar';
   const mainNavHref = user?.role === 'customer' ? '/my-debts' : '/dashboard';
+  const mainActive = pathname.startsWith(mainNavHref) || pathname.startsWith('/customers/');
+  const adminActive = pathname.startsWith('/admin');
+  const loginActive = pathname === '/login';
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -32,12 +35,14 @@ export default function Navbar({ user = null }) {
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-surfaceDark/95">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
         <Link href={homeHref} className="group flex items-center gap-2.5">
-          <img
+          <motion.img
+            whileHover={{ rotate: -6, scale: 1.08 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 20 }}
             src="/logo.svg"
             alt="Nasiya Daftar logotipi"
             width={34}
             height={34}
-            className="h-8 w-8 rounded-lg shadow-sm transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105"
+            className="h-8 w-8 rounded-lg shadow-sm"
           />
           <div>
             <span className="block text-base font-bold leading-tight text-slate-900 dark:text-white">
@@ -58,13 +63,14 @@ export default function Navbar({ user = null }) {
 
         <div className="flex items-center gap-2 sm:hidden">
           <ThemeToggle />
-          <button
+          <motion.button
+            whileTap={{ scale: 0.94 }}
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             {menuOpen ? 'Yopish' : 'Menyu'}
-          </button>
+          </motion.button>
         </div>
 
         <nav className="hidden items-center gap-2 sm:flex" aria-label="Asosiy navigatsiya">
@@ -73,24 +79,38 @@ export default function Navbar({ user = null }) {
             <>
               <Link
                 href={mainNavHref}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                  pathname.startsWith(mainNavHref) || pathname.startsWith('/customers/')
-                    ? 'bg-green-50 font-semibold text-primaryDark dark:bg-green-950/60 dark:text-green-400'
+                className={`relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                  mainActive
+                    ? 'font-semibold text-primaryDark dark:text-green-400'
                     : 'text-slate-700 hover:bg-green-50 hover:text-primary dark:text-slate-200 dark:hover:bg-slate-800'
                 }`}
               >
-                {mainNavLabel}
+                {mainActive && (
+                  <motion.span
+                    layoutId="navActiveTab"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-lg bg-green-50 dark:bg-green-950/60"
+                  />
+                )}
+                <span className="relative z-10">{mainNavLabel}</span>
               </Link>
               {user.role === 'admin' && (
                 <Link
                   href="/admin"
-                  className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                    pathname.startsWith('/admin')
-                      ? 'bg-green-50 font-semibold text-primaryDark dark:bg-green-950/60 dark:text-green-400'
+                  className={`relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                    adminActive
+                      ? 'font-semibold text-primaryDark dark:text-green-400'
                       : 'text-primary hover:bg-green-50 dark:text-green-400 dark:hover:bg-slate-800'
                   }`}
                 >
-                  Admin panel
+                  {adminActive && (
+                    <motion.span
+                      layoutId="navActiveTab"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 rounded-lg bg-green-50 dark:bg-green-950/60"
+                    />
+                  )}
+                  <span className="relative z-10">Admin panel</span>
                 </Link>
               )}
               <span className="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-semibold text-primaryDark dark:border-green-900 dark:bg-green-950/60 dark:text-green-400">
@@ -98,26 +118,34 @@ export default function Navbar({ user = null }) {
                 <span className="text-green-600/70 dark:text-green-500/70">/</span>
                 <span>{getRoleLabel(user.role)}</span>
               </span>
-              <button
+              <motion.button
+                whileTap={{ scale: 0.95 }}
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
                 className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 {loggingOut ? 'Chiqilmoqda...' : 'Chiqish'}
-              </button>
+              </motion.button>
             </>
           ) : (
             <>
               <Link
                 href="/login"
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                  pathname === '/login'
-                    ? 'bg-green-50 font-semibold text-primaryDark dark:bg-green-950/60 dark:text-green-400'
+                className={`relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                  loginActive
+                    ? 'font-semibold text-primaryDark dark:text-green-400'
                     : 'text-slate-700 hover:bg-green-50 hover:text-primary dark:text-slate-200 dark:hover:bg-slate-800'
                 }`}
               >
-                Kirish
+                {loginActive && (
+                  <motion.span
+                    layoutId="navPublicTab"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-lg bg-green-50 dark:bg-green-950/60"
+                  />
+                )}
+                <span className="relative z-10">Kirish</span>
               </Link>
               <Link
                 href="/register"

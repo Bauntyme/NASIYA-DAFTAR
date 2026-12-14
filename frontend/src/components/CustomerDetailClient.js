@@ -12,6 +12,7 @@ import {
   toInputDate,
 } from '../lib/format';
 import AlertBanner from './AlertBanner';
+import AnimatedNumber from './AnimatedNumber';
 import ConfirmDialog from './ConfirmDialog';
 import StatusBadge from './StatusBadge';
 
@@ -315,7 +316,7 @@ export default function CustomerDetailClient({
         >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Qolgan umumiy qarz</p>
           <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
-            {formatMoney(customer.stats.remainingAmount)}
+            <AnimatedNumber value={customer.stats.remainingAmount} />
           </p>
         </motion.div>
         <motion.div
@@ -334,7 +335,7 @@ export default function CustomerDetailClient({
             </span>
           </div>
           <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">
-            {formatMoney(customer.stats.paidAmount)}
+            <AnimatedNumber value={customer.stats.paidAmount} />
           </p>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
             <motion.div
@@ -617,7 +618,7 @@ export default function CustomerDetailClient({
 
                     <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
                       <span className="mr-2 text-sm font-bold text-slate-900 dark:text-white">
-                        Qoldiq: {formatMoney(debt.remainingAmount)}
+                        Qoldiq: <AnimatedNumber value={debt.remainingAmount} />
                       </span>
                       {debt.status !== 'paid' && (
                         <button

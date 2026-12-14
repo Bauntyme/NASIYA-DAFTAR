@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { apiRequest } from '../lib/api';
 import { formatDate, formatMoney } from '../lib/format';
 import AlertBanner from './AlertBanner';
+import AnimatedNumber from './AnimatedNumber';
 import StatusBadge from './StatusBadge';
 
 const FILTER_OPTIONS = [
@@ -118,7 +119,7 @@ export default function CustomerPortalClient({ user, token, initialData, initial
         >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Jami qolgan qarzim</p>
           <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
-            {formatMoney(summary.totalRemaining)}
+            <AnimatedNumber value={summary.totalRemaining} />
           </p>
         </motion.div>
         <motion.div
@@ -130,7 +131,7 @@ export default function CustomerPortalClient({ user, token, initialData, initial
         >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Jami to‘laganim</p>
           <p className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400 sm:text-xl">
-            {formatMoney(summary.totalPaid)}
+            <AnimatedNumber value={summary.totalPaid} />
           </p>
         </motion.div>
         <motion.div
@@ -142,7 +143,7 @@ export default function CustomerPortalClient({ user, token, initialData, initial
         >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Muddati o‘tgan</p>
           <p className="mt-1 text-lg font-bold text-red-600 dark:text-red-400 sm:text-xl">
-            {summary.overdueCount} ta
+            <AnimatedNumber value={summary.overdueCount} mode="count" suffix=" ta" />
           </p>
         </motion.div>
         <motion.div
@@ -154,7 +155,7 @@ export default function CustomerPortalClient({ user, token, initialData, initial
         >
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Do‘konlar soni</p>
           <p className="mt-1 text-lg font-bold text-primary dark:text-green-400 sm:text-xl">
-            {summary.shopsCount} ta
+            <AnimatedNumber value={summary.shopsCount} mode="count" suffix=" ta" />
           </p>
         </motion.div>
       </section>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { warmBackend } from '../lib/api';
 import { getHomeRouteForRole } from '../lib/routes';
+import AnimatedNumber from './AnimatedNumber';
 
 const HERO_WORDS = [
   'oziq-ovqat do‘koni',
@@ -40,16 +41,24 @@ const PREVIEW_TABS = [
 export default function LandingShowcase({ user }) {
   const [wordIndex, setWordIndex] = useState(0);
   const [activeTab, setActiveTab] = useState('seller');
+  const [simPaid, setSimPaid] = useState(150000);
+
+  const simTotal = 300000;
+  const simRemaining = Math.max(0, simTotal - simPaid);
+  const simPercent = Math.round((simPaid / simTotal) * 100);
 
   const heroPreviewRef = useRef(null);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
+  const kineticX = useTransform(scrollYProgress, [0, 1], ['4%', '-14%']);
 
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroPreviewRef,
     offset: ['start end', 'end start'],
   });
-  const cardShiftY = useTransform(heroScroll, [0, 1], [16, -24]);
+  const cardLeftY = useTransform(heroScroll, [0, 1], [18, -22]);
+  const cardCenterY = useTransform(heroScroll, [0, 1], [6, -34]);
+  const cardRightY = useTransform(heroScroll, [0, 1], [22, -16]);
 
   useEffect(() => {
     warmBackend();
@@ -102,9 +111,9 @@ export default function LandingShowcase({ user }) {
               <AnimatePresence mode="wait">
                 <motion.span
                   key={wordIndex}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -14 }}
+                  initial={{ opacity: 0, y: 14, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -14, scale: 0.96 }}
                   transition={{ duration: 0.28 }}
                   className="mx-1 inline-block rounded-2xl bg-emerald-100 px-3.5 py-0.5 text-primaryDark dark:bg-emerald-950 dark:text-emerald-300"
                 >
@@ -131,8 +140,8 @@ export default function LandingShowcase({ user }) {
             className="mt-8 flex flex-wrap items-center justify-center gap-3"
           >
             <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.97 }}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
               type="button"
               onClick={() => scrollToSection('qanday-ishlaydi')}
               className="btn-shine inline-flex items-center gap-2 rounded-2xl bg-primary px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/20 hover:bg-primaryDark"
@@ -151,28 +160,27 @@ export default function LandingShowcase({ user }) {
                 Kabinetga o‘tish
               </Link>
             ) : (
-              <button
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.96 }}
                 type="button"
                 onClick={() => scrollToSection('boshlash')}
                 className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 hover:border-primary hover:text-primary dark:border-slate-700 dark:bg-surfaceDark dark:text-slate-200"
               >
                 Ro‘yxatdan o‘tishga o‘tish
-              </button>
+              </motion.button>
             )}
           </motion.div>
         </div>
 
-        {/* Scroll bilan siljiydigan jonli daftar kartochkasi */}
-        <motion.div
-          ref={heroPreviewRef}
-          style={{ y: cardShiftY }}
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.25 }}
-          className="mx-auto mt-10 grid w-full max-w-4xl gap-4 md:grid-cols-3"
-        >
+        {/* Scroll bilan siljiydigan va hoverda tekislanadigan jonli kartochkalar */}
+        <div ref={heroPreviewRef} className="mx-auto mt-12 grid w-full max-w-4xl gap-4 md:grid-cols-3">
           <motion.div
-            whileHover={{ y: -4 }}
+            style={{ y: cardLeftY }}
+            initial={{ opacity: 0, y: 26, rotate: -1.5 }}
+            animate={{ opacity: 1, y: 0, rotate: -1.5 }}
+            whileHover={{ y: -6, rotate: 0, scale: 1.02 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 22 }}
             className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark"
           >
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
@@ -186,8 +194,12 @@ export default function LandingShowcase({ user }) {
           </motion.div>
 
           <motion.div
-            whileHover={{ y: -4 }}
-            className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-sm dark:border-emerald-900 dark:bg-emerald-950/35"
+            style={{ y: cardCenterY }}
+            initial={{ opacity: 0, y: 26 }}
+            animate={{ opacity: 1, y: 0 }}
+            whileHover={{ y: -8, scale: 1.03 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 22, delay: 0.05 }}
+            className="rounded-2xl border border-emerald-300 bg-emerald-50/80 p-4 shadow-md shadow-emerald-600/10 dark:border-emerald-800 dark:bg-emerald-950/40"
           >
             <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
               <span>To‘lov qismi</span>
@@ -200,14 +212,18 @@ export default function LandingShowcase({ user }) {
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: '67%' }}
-                transition={{ duration: 0.9, delay: 0.35 }}
+                transition={{ duration: 0.9, delay: 0.3 }}
                 className="h-full rounded-full bg-primary"
               />
             </div>
           </motion.div>
 
           <motion.div
-            whileHover={{ y: -4 }}
+            style={{ y: cardRightY }}
+            initial={{ opacity: 0, y: 26, rotate: 1.5 }}
+            animate={{ opacity: 1, y: 0, rotate: 1.5 }}
+            whileHover={{ y: -6, rotate: 0, scale: 1.02 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 22, delay: 0.1 }}
             className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark"
           >
             <p className="text-xs text-slate-500 dark:text-slate-400">Telegram bot</p>
@@ -218,7 +234,7 @@ export default function LandingShowcase({ user }) {
               Qaytarish sanasi: 20-dekabr
             </p>
           </motion.div>
-        </motion.div>
+        </div>
       </section>
 
       {/* 2. Ikki tomonga yurib turuvchi market lentasi */}
@@ -255,8 +271,18 @@ export default function LandingShowcase({ user }) {
         </div>
       </section>
 
+      {/* Scrollga bog'langan harakatlanuvchi katta yozuv (scroll parallax) */}
+      <div aria-hidden="true" className="overflow-hidden py-6 select-none">
+        <motion.p
+          style={{ x: kineticX }}
+          className="whitespace-nowrap text-center text-3xl font-black tracking-tight text-slate-200/80 dark:text-slate-800/70 sm:text-5xl"
+        >
+          QOG‘OZ DAFTARSIZ • ANIQ QOLDIQ • TELEGRAM ESLATMA • TEZ QIDIRUV • SHAFFOF HISOB
+        </motion.p>
+      </div>
+
       {/* 3. Qog'oz daftar vs Nasiya Daftar (whileInView chapdan va o'ngdan) */}
-      <section id="qanday-ishlaydi" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6">
+      <section id="qanday-ishlaydi" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -274,10 +300,11 @@ export default function LandingShowcase({ user }) {
 
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           <motion.div
-            initial={{ opacity: 0, x: -32 }}
+            initial={{ opacity: 0, x: -36 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45 }}
+            whileHover={{ y: -4 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 24 }}
             className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-surfaceDark sm:p-8"
           >
             <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -295,10 +322,11 @@ export default function LandingShowcase({ user }) {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: 32 }}
+            initial={{ opacity: 0, x: 36 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, delay: 0.08 }}
+            whileHover={{ y: -4 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.06 }}
             className="rounded-3xl border-2 border-emerald-500/40 bg-emerald-50/70 p-6 shadow-sm dark:border-emerald-700/60 dark:bg-emerald-950/30 sm:p-8"
           >
             <span className="inline-block rounded-full bg-primary px-3 py-1 text-xs font-bold text-white">
@@ -317,7 +345,7 @@ export default function LandingShowcase({ user }) {
         </div>
       </section>
 
-      {/* 4. Framer Motion layoutId tablari orqali ko'rinishlar */}
+      {/* 4. Framer Motion layoutId tablari + Jonli sinov simulyatori */}
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 22 }}
@@ -332,7 +360,7 @@ export default function LandingShowcase({ user }) {
                 Har bir tomon uchun qulay ekran
               </h2>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                Bo‘limni tanlab ko‘rinishini almashtiring.
+                Bo‘limni tanlab ko‘rinishini va jonli hisobini sinab ko‘ring.
               </p>
             </div>
 
@@ -383,12 +411,40 @@ export default function LandingShowcase({ user }) {
                 <div className="grid gap-6 md:grid-cols-2 md:items-center">
                   <div>
                     <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                      Sotuvchi kabineti
+                      Sotuvchi kabineti — jonli sinov
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                      Mijoz qo‘shing, qarz va qaytarish sanasini belgilang. Qisman to‘lov kelganda
-                      qoldiq avtomatik kamayadi.
+                      Pastdagi tugmalarni bosib ko‘ring: to‘lov kiritilganda qoldiq summa, foiz va
+                      holat bir zumda avtomatik o‘zgaradi.
                     </p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <motion.button
+                        whileTap={{ scale: 0.95 }}
+                        type="button"
+                        disabled={simRemaining === 0}
+                        onClick={() => setSimPaid((prev) => Math.min(simTotal, prev + 50000))}
+                        className="rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-primaryDark disabled:opacity-40"
+                      >
+                        +50 000 so‘m to‘lov
+                      </motion.button>
+                      <motion.button
+                        whileTap={{ scale: 0.95 }}
+                        type="button"
+                        disabled={simRemaining === 0}
+                        onClick={() => setSimPaid(simTotal)}
+                        className="rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-xs font-semibold text-primaryDark hover:bg-emerald-50 disabled:opacity-40 dark:border-emerald-800 dark:bg-surfaceDark dark:text-emerald-300"
+                      >
+                        To‘liq yopish
+                      </motion.button>
+                      <motion.button
+                        whileTap={{ scale: 0.95 }}
+                        type="button"
+                        onClick={() => setSimPaid(0)}
+                        className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-surfaceDark dark:text-slate-200"
+                      >
+                        Boshidan
+                      </motion.button>
+                    </div>
                   </div>
 
                   <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
@@ -397,23 +453,41 @@ export default function LandingShowcase({ user }) {
                         <p className="text-xs text-slate-500 dark:text-slate-400">Baraka Market</p>
                         <p className="font-bold text-slate-900 dark:text-white">Azizbek Karimov</p>
                       </div>
-                      <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                        Qisman to‘langan
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                          simRemaining === 0
+                            ? 'bg-emerald-100 text-primaryDark dark:bg-emerald-950 dark:text-emerald-300'
+                            : simPaid > 0
+                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                            : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                        }`}
+                      >
+                        {simRemaining === 0
+                          ? 'To‘langan'
+                          : simPaid > 0
+                          ? 'Qisman to‘langan'
+                          : 'To‘lanmagan'}
                       </span>
                     </div>
                     <div className="mt-4">
                       <div className="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
-                        <span>To‘landi: 200 000 so‘m</span>
-                        <span>Qoldi: 100 000 so‘m</span>
+                        <span>
+                          To‘landi: <AnimatedNumber value={simPaid} />
+                        </span>
+                        <span className="font-bold text-slate-900 dark:text-white">
+                          Qoldi: <AnimatedNumber value={simRemaining} />
+                        </span>
                       </div>
                       <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                         <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: '67%' }}
-                          transition={{ duration: 0.6 }}
+                          animate={{ width: `${simPercent}%` }}
+                          transition={{ type: 'spring', stiffness: 260, damping: 26 }}
                           className="h-full rounded-full bg-primary"
                         />
                       </div>
+                      <p className="mt-2 text-right text-[11px] font-semibold text-primary">
+                        {simPercent}%
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -505,8 +579,8 @@ export default function LandingShowcase({ user }) {
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.35, delay: idx * 0.08 }}
-              whileHover={{ y: -4 }}
+              whileHover={{ y: -5, scale: 1.01 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 24, delay: idx * 0.06 }}
               className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-surfaceDark"
             >
               <span className="inline-block rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-bold text-primaryDark dark:bg-emerald-950 dark:text-emerald-300">
@@ -524,10 +598,10 @@ export default function LandingShowcase({ user }) {
       {/* 6. Scroll oxiridagi Kirish / Ro'yxatdan o'tish qismi */}
       <section id="boshlash" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-20 pt-8 sm:px-6">
         <motion.div
-          initial={{ opacity: 0, scale: 0.97, y: 24 }}
+          initial={{ opacity: 0, scale: 0.96, y: 24 }}
           whileInView={{ opacity: 1, scale: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.45 }}
+          transition={{ type: 'spring', stiffness: 240, damping: 24 }}
           className="rounded-3xl border-2 border-emerald-500/30 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/70 p-6 shadow-md dark:border-emerald-800/60 dark:from-slate-900 dark:via-surfaceDark dark:to-emerald-950/30 sm:p-10"
         >
           {user ? (
@@ -560,7 +634,8 @@ export default function LandingShowcase({ user }) {
 
               <div className="mt-8 grid gap-5 md:grid-cols-2">
                 <motion.div
-                  whileHover={{ y: -4 }}
+                  whileHover={{ y: -5, scale: 1.01 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 24 }}
                   className="flex flex-col justify-between rounded-3xl border border-emerald-200 bg-white p-6 shadow-sm dark:border-emerald-800/70 dark:bg-slate-950/70"
                 >
                   <div>
@@ -584,7 +659,8 @@ export default function LandingShowcase({ user }) {
                 </motion.div>
 
                 <motion.div
-                  whileHover={{ y: -4 }}
+                  whileHover={{ y: -5, scale: 1.01 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 24 }}
                   className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-950/70"
                 >
                   <div>
