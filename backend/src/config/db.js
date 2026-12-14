@@ -9,6 +9,7 @@ const isLocalDb =
 export const pool = new Pool({
   connectionString: env.databaseUrl,
   ssl: isLocalDb ? false : { rejectUnauthorized: false },
+  keepAlive: true,
 });
 
 export async function initSchema() {

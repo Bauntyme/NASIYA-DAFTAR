@@ -10,7 +10,7 @@ export default async function HomePage() {
       <Navbar />
 
       <main className="flex-1">
-        <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+        <section className="fade-up mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
           <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
             Nasiya Daftar
           </h1>

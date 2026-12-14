@@ -46,6 +46,8 @@ Backend Express (`backend/src/app.js`)
 
 ### Frontend (`frontend/src/`)
 - `tailwind.config.js` — loyiha ranglari (`primary: '#16A34A'`, `primaryDark: '#15803D'`) va `darkMode: 'class'` sozlamasi.
+- `app/globals.css` — tugma/havolalarga silliq `transition`, bosish effekti (`scale(0.98)`) va `@keyframes fadeUp` (`.fade-up`, `0.2s`) animatsiyasi.
+- `app/*/loading.js` — sahifalar almashganda darhol chiqadigan `animate-pulse` skeleton yuklanish ko‘rinishi (`/dashboard`, `/customers/[id]`, `/admin`).
 - `app/api/session/route.js` — login bo‘lganda JWT tokenni brauzerga `httpOnly` cookie (`nd_token`) sifatida saqlaydi (`POST`), chiqishda esa o‘chiradi (`DELETE`).
 - `lib/serverApi.js` — server sahifalarida (`dashboard/page.js`, `admin/page.js`) cookie’dan token olib backendga `no-store` bilan so‘rov yuboradi.
 - `lib/api.js` — brauzerdagi `apiRequest()` yordamchisi (`fetch` + xato xabarini olish).

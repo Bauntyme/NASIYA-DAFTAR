@@ -4,14 +4,40 @@
 
 @layer base {
   body {
-    @apply bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+    @apply bg-white text-slate-900 antialiased transition-colors duration-150 dark:bg-slate-950 dark:text-slate-100;
+  }
+
+  button,
+  a,
+  input {
+    @apply transition duration-150;
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.98);
   }
 
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
-  textarea:focus-visible,
-  select:focus-visible {
+  select:focus-visible,
+  textarea:focus-visible {
     @apply outline-2 outline-offset-2 outline-primary;
   }
+}
+
+/* Sahifa va formalar ochilganda tez va silliq chiqish animatsiyasi */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-up {
+  animation: fadeUp 0.2s ease-out both;
 }

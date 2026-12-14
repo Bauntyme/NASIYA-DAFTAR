@@ -192,7 +192,7 @@ export default function AuthForm({ mode = 'login' }) {
   }
 
   return (
-    <section className="mx-auto w-full max-w-md rounded-lg border border-slate-200 bg-surfaceLight p-6 dark:border-slate-800 dark:bg-surfaceDark sm:p-7">
+    <section className="fade-up mx-auto w-full max-w-md rounded-lg border border-slate-200 bg-surfaceLight p-6 dark:border-slate-800 dark:bg-surfaceDark sm:p-7">
       <h1 className="text-xl font-bold text-slate-900 dark:text-white">{title}</h1>
       <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
 

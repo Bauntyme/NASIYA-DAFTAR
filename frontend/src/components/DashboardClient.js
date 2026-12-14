@@ -153,12 +153,16 @@ export default function DashboardClient({ user, token, initialData, initialError
     setSaving(true);
     try {
       if (editingCustomer) {
-        await apiRequest(`/customers/${editingCustomer.id}`, {
+        const res = await apiRequest(`/customers/${editingCustomer.id}`, {
           method: 'PUT',
           token,
           body: { fullName: fullName.trim(), phone, note },
         });
+        setItems((prev) =>
+          prev.map((item) => (item.id === res.customer.id ? res.customer : item))
+        );
         setSuccess('Mijoz ma’lumotlari saqlandi');
+        setFormOpen(false);
       } else {
         const res = await apiRequest('/customers', {
           method: 'POST',
@@ -166,8 +170,9 @@ export default function DashboardClient({ user, token, initialData, initialError
           body: { fullName: fullName.trim(), phone, note },
         });
 
+        let createdCustomer = res.customer;
         if (firstDebtAmount > 0) {
-          await apiRequest('/debts', {
+          const debtRes = await apiRequest('/debts', {
             method: 'POST',
             token,
             body: {
@@ -178,14 +183,43 @@ export default function DashboardClient({ user, token, initialData, initialError
               dueDate: initialDebtDueDate,
             },
           });
+          createdCustomer = {
+            ...createdCustomer,
+            stats: {
+              totalCount: 1,
+              totalAmount: debtRes.debt.amount,
+              paidAmount: debtRes.debt.paidAmount,
+              remainingAmount: debtRes.debt.remainingAmount,
+              unpaidCount: 1,
+              overdueCount: debtRes.debt.isOverdue ? 1 : 0,
+              nearestDueDate: debtRes.debt.dueDate,
+            },
+          };
           setSuccess(`Mijoz va ${formatMoney(firstDebtAmount)} qarz qo‘shildi`);
         } else {
           setSuccess('Yangi mijoz qo‘shildi');
         }
-      }
 
-      setFormOpen(false);
-      await fetchCustomers({ nextPage: editingCustomer ? pagination.page : 1 });
+        setFormOpen(false);
+        if (statusFilter === 'all' && !search && pagination.page === 1) {
+          setItems((prev) => [createdCustomer, ...prev].slice(0, 8));
+          setSummary((prev) => ({
+            totalCustomers: prev.totalCustomers + 1,
+            totalRemaining: prev.totalRemaining + createdCustomer.stats.remainingAmount,
+            activeDebtors:
+              prev.activeDebtors + (createdCustomer.stats.remainingAmount > 0 ? 1 : 0),
+            overdueCustomers:
+              prev.overdueCustomers + (createdCustomer.stats.overdueCount > 0 ? 1 : 0),
+          }));
+          setPagination((prev) => ({
+            ...prev,
+            total: prev.total + 1,
+            totalPages: Math.max(1, Math.ceil((prev.total + 1) / prev.limit)),
+          }));
+        } else {
+          await fetchCustomers({ nextPage: 1 });
+        }
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -212,7 +246,7 @@ export default function DashboardClient({ user, token, initialData, initialError
 
     setSaving(true);
     try {
-      await apiRequest('/debts', {
+      const res = await apiRequest('/debts', {
         method: 'POST',
         token,
         body: {
@@ -223,9 +257,42 @@ export default function DashboardClient({ user, token, initialData, initialError
           dueDate: quickDueDate,
         },
       });
-      setSuccess(`${quickDebtCustomer.fullName}ga ${formatMoney(numericAmount)} qarz yozildi`);
+      const newDebt = res.debt;
+      const target = quickDebtCustomer;
+
+      setSuccess(`${target.fullName}ga ${formatMoney(numericAmount)} qarz yozildi`);
       setQuickDebtCustomer(null);
-      await fetchCustomers({ nextPage: pagination.page });
+
+      if (statusFilter === 'paid') {
+        await fetchCustomers({ nextPage: pagination.page });
+      } else {
+        setItems((prev) =>
+          prev.map((item) => {
+            if (item.id !== target.id) return item;
+            const prevDue = item.stats.nearestDueDate ? new Date(item.stats.nearestDueDate) : null;
+            const nextDue = new Date(newDebt.dueDate);
+            return {
+              ...item,
+              stats: {
+                ...item.stats,
+                totalCount: item.stats.totalCount + 1,
+                totalAmount: item.stats.totalAmount + newDebt.amount,
+                remainingAmount: item.stats.remainingAmount + newDebt.remainingAmount,
+                unpaidCount: item.stats.unpaidCount + 1,
+                overdueCount: item.stats.overdueCount + (newDebt.isOverdue ? 1 : 0),
+                nearestDueDate: !prevDue || nextDue < prevDue ? newDebt.dueDate : item.stats.nearestDueDate,
+              },
+            };
+          })
+        );
+        setSummary((prev) => ({
+          ...prev,
+          totalRemaining: prev.totalRemaining + newDebt.remainingAmount,
+          activeDebtors: prev.activeDebtors + (target.stats.remainingAmount === 0 ? 1 : 0),
+          overdueCustomers:
+            prev.overdueCustomers + (target.stats.overdueCount === 0 && newDebt.isOverdue ? 1 : 0),
+        }));
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -246,14 +313,35 @@ export default function DashboardClient({ user, token, initialData, initialError
         token,
       });
       setSuccess('Mijoz o‘chirildi');
-      await fetchCustomers({ nextPage: pagination.page });
+      if (items.length === 1 && pagination.page > 1) {
+        await fetchCustomers({ nextPage: pagination.page - 1 });
+      } else {
+        setItems((prev) => prev.filter((item) => item.id !== customer.id));
+        setSummary((prev) => ({
+          totalCustomers: Math.max(0, prev.totalCustomers - 1),
+          totalRemaining: Math.max(0, prev.totalRemaining - customer.stats.remainingAmount),
+          activeDebtors:
+            customer.stats.remainingAmount > 0
+              ? Math.max(0, prev.activeDebtors - 1)
+              : prev.activeDebtors,
+          overdueCustomers:
+            customer.stats.overdueCount > 0
+              ? Math.max(0, prev.overdueCustomers - 1)
+              : prev.overdueCustomers,
+        }));
+        setPagination((prev) => ({
+          ...prev,
+          total: Math.max(0, prev.total - 1),
+          totalPages: Math.max(1, Math.ceil(Math.max(0, prev.total - 1) / prev.limit)),
+        }));
+      }
     } catch (err) {
       setError(err.message);
     }
   }
 
   return (
-    <div className="space-y-5">
+    <div className="fade-up space-y-5">
       <section className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{user.shopName}</h1>
@@ -340,7 +428,7 @@ export default function DashboardClient({ user, token, initialData, initialError
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
 
       {formOpen && (
-        <section className="rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
+        <section className="fade-up rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {editingCustomer ? 'Mijozni tahrirlash' : 'Yangi mijoz qo‘shish'}
@@ -471,7 +559,7 @@ export default function DashboardClient({ user, token, initialData, initialError
       )}
 
       {quickDebtCustomer && (
-        <section className="rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
+        <section className="fade-up rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {quickDebtCustomer.fullName}ga yangi qarz yozish

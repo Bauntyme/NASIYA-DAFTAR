@@ -64,16 +64,20 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
     setError('');
     setSuccess('');
     try {
-      await apiRequest(`/admin/users/${userItem.id}/toggle`, {
+      const res = await apiRequest(`/admin/users/${userItem.id}/toggle`, {
         method: 'PATCH',
         token,
       });
-      setSuccess(
-        userItem.isActive
-          ? `${userItem.shopName} bloklandi`
-          : `${userItem.shopName} faollashtirildi`
+      setUsers((prev) =>
+        prev.map((item) => (item.id === userItem.id ? { ...item, isActive: res.isActive } : item))
       );
-      await loadOverview({ nextPage: pagination.page });
+      setStats((prev) => ({
+        ...prev,
+        activeUsers: prev.activeUsers + (res.isActive ? 1 : -1),
+      }));
+      setSuccess(
+        res.isActive ? `${userItem.shopName} faollashtirildi` : `${userItem.shopName} bloklandi`
+      );
     } catch (err) {
       setError(err.message);
     }
@@ -92,14 +96,26 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
         token,
       });
       setSuccess(`${userItem.shopName} o‘chirildi`);
-      await loadOverview({ nextPage: pagination.page });
+      if (users.length === 1 && pagination.page > 1) {
+        await loadOverview({ nextPage: pagination.page - 1 });
+      } else {
+        setUsers((prev) => prev.filter((item) => item.id !== userItem.id));
+        setStats((prev) => ({
+          ...prev,
+          totalUsers: Math.max(0, prev.totalUsers - 1),
+          activeUsers: userItem.isActive ? Math.max(0, prev.activeUsers - 1) : prev.activeUsers,
+          totalCustomers: Math.max(0, prev.totalCustomers - userItem.customersCount),
+          platformRemainingDebt: Math.max(0, prev.platformRemainingDebt - userItem.remainingDebt),
+        }));
+        setPagination((prev) => ({ ...prev, total: Math.max(0, prev.total - 1) }));
+      }
     } catch (err) {
       setError(err.message);
     }
   }
 
   return (
-    <div className="space-y-5">
+    <div className="fade-up space-y-5">
       <section>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Admin panel</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">

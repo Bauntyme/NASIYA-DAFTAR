@@ -76,8 +76,10 @@ export async function requestRegisterCode({ name, shopName, email, phone, passwo
   }
 
   const code = String(Math.floor(100000 + Math.random() * 900000));
-  const codeHash = await bcrypt.hash(code, 10);
-  const passwordHash = await bcrypt.hash(String(password), 10);
+  const [codeHash, passwordHash] = await Promise.all([
+    bcrypt.hash(code, 8),
+    bcrypt.hash(String(password), 10),
+  ]);
 
   await pool.query(
     `INSERT INTO email_verifications (email, code_hash, name, shop_name, phone, password_hash, attempts, expires_at)

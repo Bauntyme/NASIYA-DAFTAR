@@ -79,10 +79,13 @@ export async function createDebt(
 
   if (notifyTelegram && customer.telegram_chat_id) {
     const left = formatMoney(calcRemaining(parsedAmount, parsedPaid));
-    await sendTelegramMessage(
+    // Foydalanuvchi kutib qolmasligi uchun Telegram xabarini fonda yuboramiz
+    sendTelegramMessage(
       customer.telegram_chat_id,
       `Assalomu alaykum, ${customer.full_name}!\n"${customer.shop_name}"da yangi nasiya yozildi:\n${debt.title} — ${left} so‘m\nQaytarish sanasi: ${parsedDate.toLocaleDateString('uz-UZ')}`
-    );
+    ).catch((err) => {
+      console.error('Telegram xabari yuborilmadi:', err.message);
+    });
   }
 
   return formatDebtDto(debt);

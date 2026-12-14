@@ -16,6 +16,44 @@ import StatusBadge from './StatusBadge';
 const FIELD_CLASS =
   'mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
 
+// Yangi qarz yoki to‘lovdan keyin mijoz statistikasini darhol qayta hisoblaydi (qo‘shimcha server so‘rovisiz)
+function buildCustomerStats(debtsList) {
+  const now = new Date();
+  let totalAmount = 0;
+  let paidAmount = 0;
+  let remainingAmount = 0;
+  let unpaidCount = 0;
+  let overdueCount = 0;
+  let nearestDueDate = null;
+
+  for (const debt of debtsList) {
+    totalAmount += debt.amount;
+    paidAmount += debt.paidAmount;
+    remainingAmount += debt.remainingAmount;
+
+    if (debt.remainingAmount > 0) {
+      unpaidCount += 1;
+      const due = new Date(debt.dueDate);
+      if (due < now) {
+        overdueCount += 1;
+      }
+      if (!nearestDueDate || due < nearestDueDate) {
+        nearestDueDate = due;
+      }
+    }
+  }
+
+  return {
+    totalCount: debtsList.length,
+    totalAmount,
+    paidAmount,
+    remainingAmount,
+    unpaidCount,
+    overdueCount,
+    nearestDueDate,
+  };
+}
+
 export default function CustomerDetailClient({
   token,
   initialCustomer,
@@ -40,6 +78,11 @@ export default function CustomerDetailClient({
   const [payingDebt, setPayingDebt] = useState(null);
   const [paymentText, setPaymentText] = useState('');
   const [reminding, setReminding] = useState(false);
+
+  function syncDebts(nextDebts) {
+    setDebts(nextDebts);
+    setCustomer((prev) => (prev ? { ...prev, stats: buildCustomerStats(nextDebts) } : prev));
+  }
 
   async function reloadCustomer() {
     setLoading(true);
@@ -100,7 +143,7 @@ export default function CustomerDetailClient({
     setSaving(true);
     try {
       if (editingDebt) {
-        await apiRequest(`/debts/${editingDebt.id}`, {
+        const res = await apiRequest(`/debts/${editingDebt.id}`, {
           method: 'PUT',
           token,
           body: {
@@ -110,9 +153,10 @@ export default function CustomerDetailClient({
             dueDate,
           },
         });
+        syncDebts(debts.map((item) => (item.id === res.debt.id ? res.debt : item)));
         setSuccess('Nasiya yangilandi');
       } else {
-        await apiRequest('/debts', {
+        const res = await apiRequest('/debts', {
           method: 'POST',
           token,
           body: {
@@ -124,11 +168,11 @@ export default function CustomerDetailClient({
             notifyTelegram,
           },
         });
+        syncDebts([res.debt, ...debts]);
         setSuccess(`${formatMoney(numAmount)} nasiya yozildi`);
       }
 
       setFormOpen(false);
-      await reloadCustomer();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -150,15 +194,15 @@ export default function CustomerDetailClient({
     setSuccess('');
     setSaving(true);
     try {
-      await apiRequest(`/debts/${payingDebt.id}/pay`, {
+      const res = await apiRequest(`/debts/${payingDebt.id}/pay`, {
         method: 'PATCH',
         token,
         body: { paymentAmount: addAmount },
       });
+      syncDebts(debts.map((item) => (item.id === res.debt.id ? res.debt : item)));
       setSuccess(`${formatMoney(addAmount)} to‘lov kiritildi`);
       setPayingDebt(null);
       setPaymentText('');
-      await reloadCustomer();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -173,8 +217,8 @@ export default function CustomerDetailClient({
     setSuccess('');
     try {
       await apiRequest(`/debts/${debtId}`, { method: 'DELETE', token });
+      syncDebts(debts.filter((item) => item.id !== debtId));
       setSuccess('Nasiya yozuvi o‘chirildi');
-      await reloadCustomer();
     } catch (err) {
       setError(err.message);
     }
@@ -210,7 +254,7 @@ export default function CustomerDetailClient({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="fade-up space-y-5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <Link href="/dashboard" className="text-xs font-semibold text-primary hover:underline dark:text-green-400">
@@ -297,7 +341,7 @@ export default function CustomerDetailClient({
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
 
       {formOpen && (
-        <section className="rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
+        <section className="fade-up rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             {editingDebt ? 'Qarzni tahrirlash' : 'Yangi qarz yozish'}
           </h2>
@@ -396,7 +440,7 @@ export default function CustomerDetailClient({
       )}
 
       {payingDebt && (
-        <section className="rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
+        <section className="fade-up rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             To‘lov: {payingDebt.title}
           </h2>
