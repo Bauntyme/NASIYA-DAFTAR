@@ -14,7 +14,7 @@ import AlertBanner from './AlertBanner';
 import StatusBadge from './StatusBadge';
 
 const FIELD_CLASS =
-  'mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
+  'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-green-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
 
 // Yangi qarz yoki to‘lovdan keyin mijoz statistikasini darhol qayta hisoblaydi (qo‘shimcha server so‘rovisiz)
 function buildCustomerStats(debtsList) {
@@ -271,14 +271,14 @@ export default function CustomerDetailClient({
             type="button"
             onClick={handleSendReminder}
             disabled={reminding || customer.stats.remainingAmount === 0}
-            className="rounded-md border border-primary bg-surfaceLight px-4 py-2 text-sm font-semibold text-primary hover:bg-green-50 disabled:opacity-50 dark:bg-surfaceDark dark:text-green-400 dark:hover:bg-slate-800"
+            className="rounded-lg border border-primary bg-surfaceLight px-4 py-2 text-sm font-semibold text-primary shadow-sm hover:bg-green-50 disabled:opacity-50 dark:bg-surfaceDark dark:text-green-400 dark:hover:bg-slate-800"
           >
             {reminding ? 'Yuborilmoqda...' : 'Telegramdan eslatish'}
           </button>
           <button
             type="button"
             onClick={openCreateDebt}
-            className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primaryDark"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark"
           >
             + Qarz yozish
           </button>
@@ -286,19 +286,19 @@ export default function CustomerDetailClient({
       </div>
 
       <section className="grid gap-3 sm:grid-cols-3">
-        <div className="fade-up stagger-1 card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Qolgan umumiy qarz</p>
+        <div className="fade-up stagger-1 card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Qolgan umumiy qarz</p>
           <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
             {formatMoney(customer.stats.remainingAmount)}
           </p>
         </div>
-        <div className="fade-up stagger-2 card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Jami to‘langan</p>
+        <div className="fade-up stagger-2 card-hover rounded-xl border border-slate-200 border-t-2 border-t-primary bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:border-t-primary dark:bg-surfaceDark">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Jami to‘langan</p>
           <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">
             {formatMoney(customer.stats.paidAmount)}
           </p>
         </div>
-        <div className="fade-up stagger-3 card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
+        <div className="fade-up stagger-3 card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs text-slate-500 dark:text-slate-400">Mijoz Telegrami</p>
             <button
@@ -344,7 +344,7 @@ export default function CustomerDetailClient({
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
 
       {formOpen && (
-        <section className="pop-in rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
+        <section className="pop-in rounded-xl border border-green-300 bg-surfaceLight p-5 shadow-sm dark:border-green-800 dark:bg-surfaceDark">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             {editingDebt ? 'Qarzni tahrirlash' : 'Yangi qarz yozish'}
           </h2>
@@ -426,14 +426,14 @@ export default function CustomerDetailClient({
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium dark:border-slate-700"
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
               >
                 Bekor qilish
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-md bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60"
+                className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark disabled:opacity-60"
               >
                 {saving ? 'Saqlanmoqda...' : 'Saqlash'}
               </button>
@@ -443,7 +443,7 @@ export default function CustomerDetailClient({
       )}
 
       {payingDebt && (
-        <section className="pop-in rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
+        <section className="pop-in rounded-xl border border-green-300 bg-surfaceLight p-5 shadow-sm dark:border-green-800 dark:bg-surfaceDark">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             To‘lov: {payingDebt.title}
           </h2>
@@ -462,27 +462,27 @@ export default function CustomerDetailClient({
               value={paymentText}
               onChange={(e) => setPaymentText(formatMoneyInput(e.target.value))}
               placeholder="To‘lov summasi"
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:max-w-xs"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-green-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:max-w-xs"
             />
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setPaymentText(formatMoneyInput(payingDebt.remainingAmount))}
-                className="rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-primary dark:border-slate-700 dark:text-green-400"
+                className="rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-xs font-semibold text-primaryDark hover:bg-green-100 dark:border-green-900 dark:bg-green-950 dark:text-green-400"
               >
                 To‘liq yopish
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white"
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark disabled:opacity-60"
               >
                 Tasdiqlash
               </button>
               <button
                 type="button"
                 onClick={() => setPayingDebt(null)}
-                className="rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700"
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
               >
                 Yopish
               </button>
@@ -491,13 +491,13 @@ export default function CustomerDetailClient({
         </section>
       )}
 
-      <section className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark sm:p-5">
+      <section className="rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark sm:p-5">
         <h2 className="text-base font-bold text-slate-900 dark:text-white">Qarzlar ro‘yxati</h2>
 
         {loading ? (
           <div className="py-10 text-center text-sm text-slate-500">Yuklanmoqda...</div>
         ) : debts.length === 0 ? (
-          <div className="py-10 text-center">
+          <div className="mt-4 rounded-xl border border-dashed border-slate-200 py-10 text-center dark:border-slate-800">
             <p className="text-sm font-medium text-slate-900 dark:text-white">
               Hozircha qarz yozuvlari yo‘q
             </p>
@@ -511,7 +511,7 @@ export default function CustomerDetailClient({
               <article
                 key={debt.id}
                 style={{ animationDelay: `${Math.min(index, 6) * 35}ms` }}
-                className="fade-up card-hover flex flex-col justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center"
+                className="fade-up card-hover flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -536,7 +536,7 @@ export default function CustomerDetailClient({
                         setPayingDebt(debt);
                         setPaymentText(formatMoneyInput(debt.remainingAmount));
                       }}
-                      className="rounded bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primaryDark"
+                      className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark"
                     >
                       To‘lov
                     </button>
@@ -544,14 +544,14 @@ export default function CustomerDetailClient({
                   <button
                     type="button"
                     onClick={() => openEditDebt(debt)}
-                    className="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   >
                     Tahrir
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDeleteDebt(debt.id)}
-                    className="rounded border border-red-300 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 dark:border-red-800 dark:bg-slate-800 dark:text-red-400"
+                    className="rounded-lg border border-red-300 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800 dark:bg-slate-800 dark:text-red-400"
                   >
                     O‘chirish
                   </button>

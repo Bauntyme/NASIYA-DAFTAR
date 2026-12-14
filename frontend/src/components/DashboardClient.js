@@ -21,7 +21,7 @@ const FILTER_OPTIONS = [
 ];
 
 const FIELD_CLASS =
-  'mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
+  'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-green-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
 
 function getDebtColorClass(stats) {
   if (stats.overdueCount > 0) {
@@ -354,7 +354,7 @@ export default function DashboardClient({ user, token, initialData, initialError
           <button
             type="button"
             onClick={openCreateForm}
-            className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primaryDark"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark"
           >
             + Yangi mijoz
           </button>
@@ -362,33 +362,39 @@ export default function DashboardClient({ user, token, initialData, initialError
       </section>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="fade-up stagger-1 card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Jami qolgan qarz</p>
+        <div className="fade-up stagger-1 card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Jami qolgan qarz</p>
           <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
             {formatMoney(summary.totalRemaining)}
           </p>
         </div>
-        <div className="fade-up stagger-2 card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Qarzdor mijozlar</p>
+        <div className="fade-up stagger-2 card-hover rounded-xl border border-slate-200 border-t-2 border-t-primary bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:border-t-primary dark:bg-surfaceDark">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Qarzdor mijozlar</p>
           <p className="mt-1 text-lg font-bold text-primary dark:text-green-400 sm:text-xl">
             {summary.activeDebtors} ta
           </p>
         </div>
-        <div className="fade-up stagger-3 card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Muddati o‘tgan</p>
+        <div className="fade-up stagger-3 card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Muddati o‘tgan</p>
           <p className="mt-1 text-lg font-bold text-red-600 dark:text-red-400 sm:text-xl">
             {summary.overdueCustomers} ta
           </p>
         </div>
-        <div className="fade-up stagger-4 card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Jami mijozlar</p>
+        <div className="fade-up stagger-4 card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Jami mijozlar</p>
           <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
             {summary.totalCustomers} ta
           </p>
         </div>
       </section>
 
-      <section className="fade-up card-hover rounded-lg border border-slate-200 bg-surfaceLight px-4 py-3 dark:border-slate-800 dark:bg-surfaceDark">
+      <section
+        className={`fade-up card-hover rounded-xl border px-4 py-3 shadow-sm ${
+          user.telegramConnected
+            ? 'border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/30'
+            : 'border-slate-200 bg-surfaceLight dark:border-slate-800 dark:bg-surfaceDark'
+        }`}
+      >
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2 text-sm">
             <span className="font-medium text-slate-800 dark:text-slate-200">Telegram bot:</span>
@@ -431,7 +437,7 @@ export default function DashboardClient({ user, token, initialData, initialError
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
 
       {formOpen && (
-        <section className="pop-in rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
+        <section className="pop-in rounded-xl border border-green-300 bg-surfaceLight p-5 shadow-sm dark:border-green-800 dark:bg-surfaceDark">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {editingCustomer ? 'Mijozni tahrirlash' : 'Yangi mijoz qo‘shish'}
@@ -562,7 +568,7 @@ export default function DashboardClient({ user, token, initialData, initialError
       )}
 
       {quickDebtCustomer && (
-        <section className="pop-in rounded-lg border border-green-300 bg-surfaceLight p-5 dark:border-green-800 dark:bg-surfaceDark">
+        <section className="pop-in rounded-xl border border-green-300 bg-surfaceLight p-5 shadow-sm dark:border-green-800 dark:bg-surfaceDark">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {quickDebtCustomer.fullName}ga yangi qarz yozish
@@ -642,7 +648,7 @@ export default function DashboardClient({ user, token, initialData, initialError
         </section>
       )}
 
-      <section className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark sm:p-5">
+      <section className="rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark sm:p-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <form onSubmit={handleSearchSubmit} className="flex w-full gap-2 md:max-w-sm">
             <label htmlFor="searchCustomers" className="sr-only">
@@ -654,11 +660,11 @@ export default function DashboardClient({ user, token, initialData, initialError
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Ism yoki telefon bo‘yicha qidirish..."
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-green-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />
             <button
               type="submit"
-              className="rounded-md border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 hover:border-green-300 hover:bg-green-50/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               Qidirish
             </button>
@@ -672,10 +678,10 @@ export default function DashboardClient({ user, token, initialData, initialError
                   key={option.key}
                   type="button"
                   onClick={() => handleFilterChange(option.key)}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
                     active
-                      ? 'bg-primary text-white'
-                      : 'border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                      ? 'bg-primary text-white shadow-sm shadow-green-600/20'
+                      : 'border border-slate-300 bg-slate-50 text-slate-700 hover:border-green-300 hover:bg-green-50/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                   }`}
                 >
                   {option.label}
@@ -688,7 +694,7 @@ export default function DashboardClient({ user, token, initialData, initialError
         {loading ? (
           <div className="py-12 text-center text-sm text-slate-500">Yuklanmoqda...</div>
         ) : items.length === 0 ? (
-          <div className="py-12 text-center">
+          <div className="mt-4 rounded-xl border border-dashed border-slate-200 py-12 text-center dark:border-slate-800">
             <p className="text-sm font-medium text-slate-900 dark:text-white">Mijozlar topilmadi</p>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Qidiruv shartini o‘zgartiring yoki yangi mijoz qo‘shing.
@@ -696,15 +702,15 @@ export default function DashboardClient({ user, token, initialData, initialError
           </div>
         ) : (
           <>
-            <div className="mt-4 hidden overflow-x-auto md:block">
+            <div className="mt-4 hidden overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 md:block">
               <table className="w-full text-left text-sm">
-                <thead>
+                <thead className="bg-slate-50 dark:bg-slate-800/60">
                   <tr className="border-b border-slate-200 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                    <th className="py-2.5 pr-4 font-medium">Mijoz</th>
-                    <th className="py-2.5 pr-4 font-medium">Telefon</th>
-                    <th className="py-2.5 pr-4 font-medium">Qolgan qarz</th>
-                    <th className="py-2.5 pr-4 font-medium">Muddat</th>
-                    <th className="py-2.5 text-right font-medium">Amallar</th>
+                    <th className="px-4 py-3 font-semibold">Mijoz</th>
+                    <th className="px-4 py-3 font-semibold">Telefon</th>
+                    <th className="px-4 py-3 font-semibold">Qolgan qarz</th>
+                    <th className="px-4 py-3 font-semibold">Muddat</th>
+                    <th className="px-4 py-3 text-right font-semibold">Amallar</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -713,7 +719,7 @@ export default function DashboardClient({ user, token, initialData, initialError
                       key={customer.id}
                       className="transition-colors duration-150 hover:bg-green-50/50 dark:hover:bg-slate-800/50"
                     >
-                      <td className="py-3 pr-4">
+                      <td className="px-4 py-3">
                         <Link
                           href={`/customers/${customer.id}`}
                           className="font-semibold text-slate-900 hover:text-primary hover:underline dark:text-white dark:hover:text-green-400"
@@ -724,43 +730,43 @@ export default function DashboardClient({ user, token, initialData, initialError
                           <p className="text-xs text-slate-500 dark:text-slate-400">{customer.note}</p>
                         )}
                       </td>
-                      <td className="py-3 pr-4 text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                         {customer.phone}
                       </td>
-                      <td className="py-3 pr-4 font-semibold">
+                      <td className="px-4 py-3 font-semibold">
                         <span className={getDebtColorClass(customer.stats)}>
                           {formatMoney(customer.stats.remainingAmount)}
                         </span>
                       </td>
-                      <td className="py-3 pr-4 text-slate-500 dark:text-slate-400">
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
                         {formatDate(customer.stats.nearestDueDate)}
                       </td>
-                      <td className="py-3 text-right">
+                      <td className="px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => openQuickDebtForm(customer)}
-                            className="rounded bg-primary px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-primaryDark"
+                            className="rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark"
                           >
                             + Qarz
                           </button>
                           <Link
                             href={`/customers/${customer.id}`}
-                            className="rounded border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                           >
                             Ochish ({customer.stats.unpaidCount})
                           </Link>
                           <button
                             type="button"
                             onClick={() => openEditForm(customer)}
-                            className="rounded border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                           >
                             Tahrir
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteCustomer(customer)}
-                            className="rounded border border-red-300 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
+                            className="rounded-lg border border-red-300 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
                           >
                             O‘chirish
                           </button>
@@ -777,7 +783,7 @@ export default function DashboardClient({ user, token, initialData, initialError
                 <article
                   key={customer.id}
                   style={{ animationDelay: `${Math.min(index, 6) * 35}ms` }}
-                  className="fade-up card-hover rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900"
+                  className="fade-up card-hover rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -804,27 +810,27 @@ export default function DashboardClient({ user, token, initialData, initialError
                     <button
                       type="button"
                       onClick={() => openQuickDebtForm(customer)}
-                      className="rounded bg-primary px-3 py-1.5 text-xs font-semibold text-white"
+                      className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm shadow-green-600/20"
                     >
                       + Qarz yozish
                     </button>
                     <Link
                       href={`/customers/${customer.id}`}
-                      className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     >
                       Ochish ({customer.stats.unpaidCount})
                     </Link>
                     <button
                       type="button"
                       onClick={() => openEditForm(customer)}
-                      className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     >
                       Tahrir
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeleteCustomer(customer)}
-                      className="rounded border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-600 dark:border-red-800 dark:bg-slate-800 dark:text-red-400"
+                      className="rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-600 dark:border-red-800 dark:bg-slate-800 dark:text-red-400"
                     >
                       O‘chirish
                     </button>
@@ -842,7 +848,7 @@ export default function DashboardClient({ user, token, initialData, initialError
                   type="button"
                   disabled={pagination.page <= 1 || loading}
                   onClick={() => fetchCustomers({ nextPage: pagination.page - 1 })}
-                  className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Oldingi
                 </button>
@@ -850,7 +856,7 @@ export default function DashboardClient({ user, token, initialData, initialError
                   type="button"
                   disabled={pagination.page >= pagination.totalPages || loading}
                   onClick={() => fetchCustomers({ nextPage: pagination.page + 1 })}
-                  className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Keyingi
                 </button>

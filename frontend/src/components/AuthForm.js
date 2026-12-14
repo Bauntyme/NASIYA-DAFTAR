@@ -8,12 +8,12 @@ import { isValidEmail, onlyDigits } from '../lib/format';
 import AlertBanner from './AlertBanner';
 
 const INPUT_CLASS =
-  'mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-primary dark:border-slate-700 dark:bg-slate-900 dark:text-white';
+  'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-green-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
 
 function PasswordField({ id, autoComplete, value, onChange, placeholder, showPassword, onToggle }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium">
+      <label htmlFor={id} className="block text-sm font-medium text-slate-700 dark:text-slate-200">
         Parol
       </label>
       <div className="relative mt-1">
@@ -26,12 +26,12 @@ function PasswordField({ id, autoComplete, value, onChange, placeholder, showPas
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 pr-20 text-sm text-slate-900 focus:border-primary dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 pr-20 text-sm text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-green-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
         />
         <button
           type="button"
           onClick={onToggle}
-          className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
         >
           {showPassword ? 'Yashirish' : 'Ko‘rish'}
         </button>
@@ -192,7 +192,31 @@ export default function AuthForm({ mode = 'login' }) {
   }
 
   return (
-    <section className="fade-up mx-auto w-full max-w-md rounded-lg border border-slate-200 bg-surfaceLight p-6 dark:border-slate-800 dark:bg-surfaceDark sm:p-7">
+    <section className="fade-up mx-auto w-full max-w-md rounded-xl border border-slate-200 bg-surfaceLight p-6 shadow-sm dark:border-slate-800 dark:bg-surfaceDark sm:p-8">
+      {isRegister && (
+        <div className="mb-4 flex items-center gap-2 text-xs font-semibold">
+          <span
+            className={`rounded-full px-2.5 py-0.5 ${
+              step === 'details'
+                ? 'bg-green-50 text-primaryDark dark:bg-green-950 dark:text-green-400'
+                : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+            }`}
+          >
+            1. Ma’lumotlar
+          </span>
+          <span className="text-slate-300 dark:text-slate-700">→</span>
+          <span
+            className={`rounded-full px-2.5 py-0.5 ${
+              step === 'verify'
+                ? 'bg-green-50 text-primaryDark dark:bg-green-950 dark:text-green-400'
+                : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+            }`}
+          >
+            2. Email tasdiqlash
+          </span>
+        </div>
+      )}
+
       <h1 className="text-xl font-bold text-slate-900 dark:text-white">{title}</h1>
       <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
 
@@ -233,7 +257,7 @@ export default function AuthForm({ mode = 'login' }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60"
+            className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark disabled:opacity-60"
           >
             {loading ? 'Kirilmoqda...' : 'Kirish'}
           </button>
@@ -322,7 +346,7 @@ export default function AuthForm({ mode = 'login' }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60"
+            className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark disabled:opacity-60"
           >
             {loading ? 'Yuborilmoqda...' : 'Davom etish'}
           </button>
@@ -349,14 +373,14 @@ export default function AuthForm({ mode = 'login' }) {
               value={code}
               onChange={(e) => setCode(onlyDigits(e.target.value))}
               placeholder="123456"
-              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-green-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primaryDark disabled:opacity-60"
+            className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-green-600/20 hover:bg-primaryDark disabled:opacity-60"
           >
             {loading ? 'Tekshirilmoqda...' : 'Tasdiqlash'}
           </button>

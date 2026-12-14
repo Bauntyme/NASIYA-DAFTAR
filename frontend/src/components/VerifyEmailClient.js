@@ -55,7 +55,7 @@ export default function VerifyEmailClient({ email = '', code = '' }) {
   }, [email, code, router]);
 
   return (
-    <section className="mx-auto w-full max-w-md rounded-lg border border-slate-200 bg-surfaceLight p-6 text-center dark:border-slate-800 dark:bg-surfaceDark sm:p-7">
+    <section className="fade-up mx-auto w-full max-w-md rounded-xl border border-slate-200 bg-surfaceLight p-6 text-center shadow-sm dark:border-slate-800 dark:bg-surfaceDark sm:p-8">
       <h1 className="text-xl font-bold text-slate-900 dark:text-white">Emailni tasdiqlash</h1>
       {status === 'verifying' && (
         <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">

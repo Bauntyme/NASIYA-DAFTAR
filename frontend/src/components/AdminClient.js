@@ -8,9 +8,11 @@ import AlertBanner from './AlertBanner';
 function StatCard({ label, value, highlight = false, delayClass = '' }) {
   return (
     <div
-      className={`fade-up ${delayClass} card-hover rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark`}
+      className={`fade-up ${delayClass} card-hover rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark ${
+        highlight ? 'border-t-2 border-t-primary' : ''
+      }`}
     >
-      <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
       <p
         className={`mt-1 text-xl font-bold ${
           highlight ? 'text-primary dark:text-green-400' : 'text-slate-900 dark:text-white'
@@ -139,7 +141,7 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
       <AlertBanner type="error" message={error} onClose={() => setError('')} />
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
 
-      <section className="rounded-lg border border-slate-200 bg-surfaceLight p-4 dark:border-slate-800 dark:bg-surfaceDark sm:p-5">
+      <section className="rounded-xl border border-slate-200 bg-surfaceLight p-4 shadow-sm dark:border-slate-800 dark:bg-surfaceDark sm:p-5">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -156,11 +158,11 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Ism, email, do‘kon yoki telefon..."
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-green-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
           />
           <button
             type="submit"
-            className="rounded-md border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 hover:border-green-300 hover:bg-green-50/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             Qidirish
           </button>
@@ -169,19 +171,21 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
         {loading ? (
           <div className="py-10 text-center text-sm text-slate-500">Yuklanmoqda...</div>
         ) : users.length === 0 ? (
-          <div className="py-10 text-center text-sm text-slate-500">Foydalanuvchi topilmadi</div>
+          <div className="mt-4 rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500 dark:border-slate-800">
+            Foydalanuvchi topilmadi
+          </div>
         ) : (
-          <div className="mt-4 overflow-x-auto">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
             <table className="w-full text-left text-sm">
-              <thead>
+              <thead className="bg-slate-50 dark:bg-slate-800/60">
                 <tr className="border-b border-slate-200 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                  <th className="py-3 pr-4 font-medium">Do‘kon / Egasi</th>
-                  <th className="py-3 pr-4 font-medium">Aloqa</th>
-                  <th className="py-3 pr-4 font-medium">Rol</th>
-                  <th className="py-3 pr-4 font-medium">Mijozlar</th>
-                  <th className="py-3 pr-4 font-medium">Qolgan qarz</th>
-                  <th className="py-3 pr-4 font-medium">Qo‘shilgan</th>
-                  <th className="py-3 text-right font-medium">Boshqaruv</th>
+                  <th className="px-4 py-3 font-semibold">Do‘kon / Egasi</th>
+                  <th className="px-4 py-3 font-semibold">Aloqa</th>
+                  <th className="px-4 py-3 font-semibold">Rol</th>
+                  <th className="px-4 py-3 font-semibold">Mijozlar</th>
+                  <th className="px-4 py-3 font-semibold">Qolgan qarz</th>
+                  <th className="px-4 py-3 font-semibold">Qo‘shilgan</th>
+                  <th className="px-4 py-3 text-right font-semibold">Boshqaruv</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -190,31 +194,37 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
                     key={item.id}
                     className="transition-colors duration-150 hover:bg-green-50/50 dark:hover:bg-slate-800/50"
                   >
-                    <td className="py-3 pr-4">
+                    <td className="px-4 py-3">
                       <p className="font-semibold text-slate-900 dark:text-white">{item.shopName}</p>
                       <p className="text-xs text-slate-500 dark:text-slate-400">{item.name}</p>
                     </td>
-                    <td className="py-3 pr-4 text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                       <p>{item.phone}</p>
                       {item.email && <p className="text-xs text-slate-500 dark:text-slate-400">{item.email}</p>}
                     </td>
-                    <td className="py-3 pr-4">
-                      <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium dark:border-slate-700 dark:bg-slate-800">
+                    <td className="px-4 py-3">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          item.role === 'admin'
+                            ? 'border border-green-200 bg-green-50 text-primaryDark dark:border-green-900 dark:bg-green-950 dark:text-green-400'
+                            : 'border border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                        }`}
+                      >
                         {item.role}
                       </span>
                     </td>
-                    <td className="py-3 pr-4">{item.customersCount}</td>
-                    <td className="py-3 pr-4">{formatMoney(item.remainingDebt)}</td>
-                    <td className="py-3 pr-4 text-slate-500 dark:text-slate-400">
+                    <td className="px-4 py-3">{item.customersCount}</td>
+                    <td className="px-4 py-3 font-medium">{formatMoney(item.remainingDebt)}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
                       {formatDate(item.createdAt)}
                     </td>
-                    <td className="py-3 text-right">
+                    <td className="px-4 py-3 text-right">
                       {item.role !== 'admin' ? (
                         <div className="inline-flex gap-2">
                           <button
                             type="button"
                             onClick={() => handleToggleUser(item)}
-                            className={`rounded px-2.5 py-1.5 text-xs font-medium ${
+                            className={`rounded-lg px-2.5 py-1.5 text-xs font-medium ${
                               item.isActive
                                 ? 'border border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300'
                                 : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-300'
@@ -225,7 +235,7 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
                           <button
                             type="button"
                             onClick={() => handleDeleteUser(item)}
-                            className="rounded border border-red-300 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400"
+                            className="rounded-lg border border-red-300 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
                           >
                             O‘chirish
                           </button>
@@ -250,7 +260,7 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
               type="button"
               disabled={pagination.page <= 1 || loading}
               onClick={() => loadOverview({ nextPage: pagination.page - 1 })}
-              className="rounded border border-slate-300 px-3 py-1.5 font-medium text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
+              className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Oldingi
             </button>
@@ -258,7 +268,7 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
               type="button"
               disabled={pagination.page >= pagination.totalPages || loading}
               onClick={() => loadOverview({ nextPage: pagination.page + 1 })}
-              className="rounded border border-slate-300 px-3 py-1.5 font-medium text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
+              className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Keyingi
             </button>
