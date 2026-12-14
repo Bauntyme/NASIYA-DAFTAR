@@ -1,5 +1,5 @@
 import { pool } from '../config/db.js';
-import { AppError } from '../utils/appError.js';
+import { createError } from '../utils/appError.js';
 import { calcRemaining, parsePositiveId } from '../utils/format.js';
 
 export async function getAdminOverview({ search = '', page = 1, limit = 10 }) {
@@ -94,10 +94,10 @@ export async function getAdminOverview({ search = '', page = 1, limit = 10 }) {
 function validateTargetUserId(adminId, rawTargetId, selfErrorText) {
   const targetUserId = parsePositiveId(rawTargetId);
   if (!targetUserId) {
-    throw new AppError('Noto‘g‘ri foydalanuvchi ID formati', 400);
+    throw createError('Noto‘g‘ri foydalanuvchi ID formati', 400);
   }
   if (Number(adminId) === targetUserId) {
-    throw new AppError(selfErrorText, 400);
+    throw createError(selfErrorText, 400);
   }
   return targetUserId;
 }
@@ -118,7 +118,7 @@ export async function toggleUserStatus(adminId, rawTargetId) {
   );
 
   if (rows.length === 0) {
-    throw new AppError('Foydalanuvchi topilmadi', 404);
+    throw createError('Foydalanuvchi topilmadi', 404);
   }
 
   return {
@@ -138,7 +138,7 @@ export async function deleteUserByAdmin(adminId, rawTargetId) {
     targetUserId,
   ]);
   if (rows.length === 0) {
-    throw new AppError('Foydalanuvchi topilmadi', 404);
+    throw createError('Foydalanuvchi topilmadi', 404);
   }
 
   return { deletedId: String(targetUserId) };

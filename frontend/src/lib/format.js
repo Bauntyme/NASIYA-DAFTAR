@@ -1,10 +1,31 @@
-export function formatMoney(amount) {
-  return `${new Intl.NumberFormat('uz-UZ').format(Number(amount || 0))} so‘m`;
+// Matn ichidan faqat raqamlarni ajratib oladi
+export function onlyDigits(rawValue) {
+  let result = '';
+  for (const ch of String(rawValue || '')) {
+    if (ch >= '0' && ch <= '9') {
+      result += ch;
+    }
+  }
+  return result;
+}
+
+export function isValidEmail(email) {
+  const value = String(email || '').trim();
+  if (!value || value.includes(' ')) return false;
+  const parts = value.split('@');
+  if (parts.length !== 2) return false;
+  const [localPart, domainPart] = parts;
+  return (
+    localPart.length > 0 &&
+    domainPart.includes('.') &&
+    !domainPart.startsWith('.') &&
+    !domainPart.endsWith('.')
+  );
 }
 
 // Kiritilayotgan raqamlarni har 3 xonadan bo‘sh joy bilan ajratadi (masalan: 150000 -> 150 000)
 export function formatMoneyInput(rawValue) {
-  const digits = String(rawValue || '').replace(/\D/g, '');
+  const digits = onlyDigits(rawValue);
   if (!digits) return '';
 
   let result = '';
@@ -19,8 +40,14 @@ export function formatMoneyInput(rawValue) {
   return result;
 }
 
+export function formatMoney(amount) {
+  const num = Math.round(Number(amount || 0));
+  const formatted = formatMoneyInput(Math.abs(num)) || '0';
+  return num < 0 ? `-${formatted} so‘m` : `${formatted} so‘m`;
+}
+
 export function parseMoneyInput(rawValue) {
-  const digits = String(rawValue || '').replace(/\D/g, '');
+  const digits = onlyDigits(rawValue);
   return digits ? Number(digits) : 0;
 }
 

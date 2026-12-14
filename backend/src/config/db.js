@@ -3,21 +3,12 @@ import { env } from './env.js';
 
 const { Pool } = pg;
 
-function needsSsl(connectionString) {
-  if (!connectionString) return false;
-  const isLocal =
-    connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
-  return !isLocal || connectionString.includes('sslmode=require');
-}
+const isLocalDb =
+  env.databaseUrl.includes('localhost') || env.databaseUrl.includes('127.0.0.1');
 
 export const pool = new Pool({
   connectionString: env.databaseUrl,
-  ssl: needsSsl(env.databaseUrl) ? { rejectUnauthorized: false } : false,
-  max: 10,
-  min: 2,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 8000,
-  keepAlive: true,
+  ssl: isLocalDb ? false : { rejectUnauthorized: false },
 });
 
 export async function initSchema() {
@@ -37,9 +28,6 @@ export async function initSchema() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
-
-    ALTER TABLE users ADD COLUMN IF NOT EXISTS email VARCHAR(120) UNIQUE;
-    ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE;
 
     CREATE TABLE IF NOT EXISTS email_verifications (
       email VARCHAR(120) PRIMARY KEY,

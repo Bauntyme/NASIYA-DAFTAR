@@ -1,12 +1,11 @@
-import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { pool } from '../config/db.js';
 import { env } from '../config/env.js';
-import { AppError } from '../utils/appError.js';
+import { createError } from '../utils/appError.js';
 import {
   generateLinkCode,
-  hashCode,
+  isSixDigitCode,
   isValidEmail,
   isValidPhone,
   normalizeEmail,
@@ -48,19 +47,19 @@ export async function requestRegisterCode({ name, shopName, email, phone, passwo
   const normalizedPhone = normalizePhone(phone);
 
   if (!name || name.trim().length < 2) {
-    throw new AppError('Ism kamida 2 ta harfdan iborat bo‘lishi kerak', 400);
+    throw createError('Ism kamida 2 ta harfdan iborat bo‘lishi kerak', 400);
   }
   if (!shopName || shopName.trim().length < 2) {
-    throw new AppError('Do‘kon nomi kamida 2 ta harfdan iborat bo‘lishi kerak', 400);
+    throw createError('Do‘kon nomi kamida 2 ta harfdan iborat bo‘lishi kerak', 400);
   }
   if (!isValidEmail(cleanEmail)) {
-    throw new AppError('Email manzil noto‘g‘ri formatda', 400);
+    throw createError('Email manzil noto‘g‘ri formatda', 400);
   }
   if (!isValidPhone(normalizedPhone)) {
-    throw new AppError('Telefon raqam noto‘g‘ri formatda (masalan: +998901234567)', 400);
+    throw createError('Telefon raqam noto‘g‘ri formatda (masalan: +998901234567)', 400);
   }
   if (!password || String(password).length < 6) {
-    throw new AppError('Parol kamida 6 ta belgidan iborat bo‘lishi kerak', 400);
+    throw createError('Parol kamida 6 ta belgidan iborat bo‘lishi kerak', 400);
   }
 
   const existing = await pool.query(
@@ -71,13 +70,13 @@ export async function requestRegisterCode({ name, shopName, email, phone, passwo
   if (existing.rows.length > 0) {
     const match = existing.rows[0];
     if (match.email?.toLowerCase() === cleanEmail) {
-      throw new AppError('Bu email allaqachon ro‘yxatdan o‘tgan', 409);
+      throw createError('Bu email allaqachon ro‘yxatdan o‘tgan', 409);
     }
-    throw new AppError('Bu telefon raqam allaqachon ro‘yxatdan o‘tgan', 409);
+    throw createError('Bu telefon raqam allaqachon ro‘yxatdan o‘tgan', 409);
   }
 
-  const code = String(crypto.randomInt(100000, 1000000));
-  const codeHash = hashCode(code);
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const codeHash = await bcrypt.hash(code, 10);
   const passwordHash = await bcrypt.hash(String(password), 10);
 
   await pool.query(
@@ -106,7 +105,7 @@ export async function requestRegisterCode({ name, shopName, email, phone, passwo
     emailSent: delivery.sent,
     message: delivery.sent
       ? 'Tasdiqlash kodi va havolasi emailingizga yuborildi'
-      : 'Haqiqiy email borishi uchun backend/.env ga Gmail App Password yoki RESEND_API_KEY yozing (hozircha test kod chiqarildi)',
+      : 'Haqiqiy email borishi uchun backend/.env ga Gmail App Password yozing (hozircha test kod chiqarildi)',
   };
   if (delivery.devCode) {
     result.devCode = delivery.devCode;
@@ -118,8 +117,8 @@ export async function verifyAndRegister({ email, code }) {
   const cleanEmail = normalizeEmail(email);
   const cleanCode = String(code || '').trim();
 
-  if (!isValidEmail(cleanEmail) || !/^\d{6}$/.test(cleanCode)) {
-    throw new AppError('Email va 6 xonali tasdiqlash kodini kiriting', 400);
+  if (!isValidEmail(cleanEmail) || !isSixDigitCode(cleanCode)) {
+    throw createError('Email va 6 xonali tasdiqlash kodini kiriting', 400);
   }
 
   const { rows } = await pool.query('SELECT * FROM email_verifications WHERE email = $1', [
@@ -128,23 +127,24 @@ export async function verifyAndRegister({ email, code }) {
   const pending = rows[0];
 
   if (!pending) {
-    throw new AppError('Tasdiqlash so‘rovi topilmadi. Qaytadan kod so‘rang', 400);
+    throw createError('Tasdiqlash so‘rovi topilmadi. Qaytadan kod so‘rang', 400);
   }
 
   if (new Date(pending.expires_at) < new Date()) {
-    throw new AppError('Kodning amal qilish muddati tugagan. Yangi kod so‘rang', 400);
+    throw createError('Kodning amal qilish muddati tugagan. Yangi kod so‘rang', 400);
   }
 
   if (pending.attempts >= 5) {
-    throw new AppError('Noto‘g‘ri urinishlar soni oshib ketdi. Yangi kod so‘rang', 429);
+    throw createError('Noto‘g‘ri urinishlar soni oshib ketdi. Yangi kod so‘rang', 429);
   }
 
-  if (hashCode(cleanCode) !== pending.code_hash) {
+  const isCodeValid = await bcrypt.compare(cleanCode, pending.code_hash);
+  if (!isCodeValid) {
     await pool.query(
       'UPDATE email_verifications SET attempts = attempts + 1 WHERE email = $1',
       [cleanEmail]
     );
-    throw new AppError('Tasdiqlash kodi noto‘g‘ri', 400);
+    throw createError('Tasdiqlash kodi noto‘g‘ri', 400);
   }
 
   const duplicate = await pool.query(
@@ -152,7 +152,7 @@ export async function verifyAndRegister({ email, code }) {
     [cleanEmail, pending.phone]
   );
   if (duplicate.rows.length > 0) {
-    throw new AppError('Bu email yoki telefon raqam allaqachon ro‘yxatdan o‘tgan', 409);
+    throw createError('Bu email yoki telefon raqam allaqachon ro‘yxatdan o‘tgan', 409);
   }
 
   const linkCode = generateLinkCode('u');
@@ -173,36 +173,36 @@ export async function verifyAndRegister({ email, code }) {
 export async function loginUser({ identifier, phone, password }) {
   const rawLogin = String(identifier || phone || '').trim();
   if (!rawLogin || !password) {
-    throw new AppError('Email yoki telefon raqam hamda parolni kiriting', 400);
+    throw createError('Email yoki telefon raqam hamda parolni kiriting', 400);
   }
 
   let queryResult;
   if (rawLogin.includes('@')) {
     const cleanEmail = normalizeEmail(rawLogin);
     if (!isValidEmail(cleanEmail)) {
-      throw new AppError('Email formati noto‘g‘ri', 400);
+      throw createError('Email formati noto‘g‘ri', 400);
     }
     queryResult = await pool.query('SELECT * FROM users WHERE LOWER(email) = $1', [cleanEmail]);
   } else {
     const normalizedPhone = normalizePhone(rawLogin);
     if (!isValidPhone(normalizedPhone)) {
-      throw new AppError('Telefon raqam formati noto‘g‘ri', 400);
+      throw createError('Telefon raqam formati noto‘g‘ri', 400);
     }
     queryResult = await pool.query('SELECT * FROM users WHERE phone = $1', [normalizedPhone]);
   }
 
   const user = queryResult.rows[0];
   if (!user) {
-    throw new AppError('Login yoki parol noto‘g‘ri', 401);
+    throw createError('Login yoki parol noto‘g‘ri', 401);
   }
 
   if (!user.is_active) {
-    throw new AppError('Akkaunt bloklangan. Administratorga murojaat qiling', 403);
+    throw createError('Akkaunt bloklangan. Administratorga murojaat qiling', 403);
   }
 
   const isMatch = await bcrypt.compare(String(password), user.password_hash);
   if (!isMatch) {
-    throw new AppError('Login yoki parol noto‘g‘ri', 401);
+    throw createError('Login yoki parol noto‘g‘ri', 401);
   }
 
   if (!user.telegram_link_code) {

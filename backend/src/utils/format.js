@@ -1,7 +1,16 @@
-import crypto from 'node:crypto';
+// Matn ichidan faqat raqamlarni ajratib oladi
+export function onlyDigits(text) {
+  let result = '';
+  for (const ch of String(text || '')) {
+    if (ch >= '0' && ch <= '9') {
+      result += ch;
+    }
+  }
+  return result;
+}
 
 export function normalizePhone(rawPhone) {
-  const digits = String(rawPhone || '').replace(/\D/g, '');
+  const digits = onlyDigits(rawPhone);
   if (digits.length === 9) {
     return `+998${digits}`;
   }
@@ -12,7 +21,9 @@ export function normalizePhone(rawPhone) {
 }
 
 export function isValidPhone(phone) {
-  return /^\+\d{9,15}$/.test(phone);
+  if (!phone || !phone.startsWith('+')) return false;
+  const digits = onlyDigits(phone);
+  return phone.length === digits.length + 1 && digits.length >= 9 && digits.length <= 15;
 }
 
 export function normalizeEmail(rawEmail) {
@@ -20,11 +31,22 @@ export function normalizeEmail(rawEmail) {
 }
 
 export function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const value = String(email || '').trim();
+  if (!value || value.includes(' ')) return false;
+  const parts = value.split('@');
+  if (parts.length !== 2) return false;
+  const [localPart, domainPart] = parts;
+  return (
+    localPart.length > 0 &&
+    domainPart.includes('.') &&
+    !domainPart.startsWith('.') &&
+    !domainPart.endsWith('.')
+  );
 }
 
-export function hashCode(code) {
-  return crypto.createHash('sha256').update(String(code).trim()).digest('hex');
+export function isSixDigitCode(code) {
+  const text = String(code || '').trim();
+  return text.length === 6 && onlyDigits(text).length === 6;
 }
 
 export function parsePositiveId(value) {
@@ -37,7 +59,7 @@ export function parseSomAmount(rawValue, fallback = 0) {
   if (rawValue === undefined || rawValue === null || rawValue === '') {
     return fallback;
   }
-  const cleaned = String(rawValue).replace(/[\s,]/g, '');
+  const cleaned = String(rawValue).split(' ').join('').split(',').join('');
   return Math.round(Number(cleaned));
 }
 
@@ -51,11 +73,22 @@ export function calcRemaining(amount, paidAmount) {
   return Math.max(0, Number(amount || 0) - Number(paidAmount || 0));
 }
 
+// Sonni har 3 xonada bo‘sh joy bilan ajratadi (masalan: 150000 -> "150 000")
 export function formatMoney(value) {
-  return new Intl.NumberFormat('uz-UZ').format(Number(value || 0));
+  const str = String(Math.round(Number(value || 0)));
+  let result = '';
+  let count = 0;
+  for (let i = str.length - 1; i >= 0; i -= 1) {
+    result = str[i] + result;
+    count += 1;
+    if (count % 3 === 0 && i !== 0 && str[i - 1] !== '-') {
+      result = ' ' + result;
+    }
+  }
+  return result;
 }
 
 export function generateLinkCode(prefix) {
-  const random = crypto.randomBytes(4).toString('hex');
-  return `${prefix}_${random}`;
+  const randomText = Math.random().toString(36).slice(2, 10);
+  return `${prefix}_${randomText}`;
 }

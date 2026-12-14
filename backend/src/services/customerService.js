@@ -1,5 +1,5 @@
 import { pool } from '../config/db.js';
-import { AppError } from '../utils/appError.js';
+import { createError } from '../utils/appError.js';
 import {
   calcRemaining,
   generateLinkCode,
@@ -145,7 +145,7 @@ export async function listCustomers(ownerId, { search = '', status = 'all', page
 export async function getCustomerById(ownerId, rawCustomerId) {
   const customerId = parsePositiveId(rawCustomerId);
   if (!customerId) {
-    throw new AppError('Noto‘g‘ri mijoz ID formati', 400);
+    throw createError('Noto‘g‘ri mijoz ID formati', 400);
   }
 
   const [customerRes, debtsRes] = await Promise.all([
@@ -158,7 +158,7 @@ export async function getCustomerById(ownerId, rawCustomerId) {
 
   const customer = customerRes.rows[0];
   if (!customer) {
-    throw new AppError('Mijoz topilmadi', 404);
+    throw createError('Mijoz topilmadi', 404);
   }
 
   const debts = debtsRes.rows;
@@ -188,10 +188,10 @@ export async function createCustomer(ownerId, { fullName, phone, note = '' }) {
   const normalizedPhone = normalizePhone(phone);
 
   if (!fullName || fullName.trim().length < 2) {
-    throw new AppError('Mijoz ismi kamida 2 ta harfdan iborat bo‘lishi kerak', 400);
+    throw createError('Mijoz ismi kamida 2 ta harfdan iborat bo‘lishi kerak', 400);
   }
   if (!isValidPhone(normalizedPhone)) {
-    throw new AppError('Mijoz telefon raqami noto‘g‘ri (masalan: +998901234567)', 400);
+    throw createError('Mijoz telefon raqami noto‘g‘ri (masalan: +998901234567)', 400);
   }
 
   const existing = await pool.query(
@@ -199,7 +199,7 @@ export async function createCustomer(ownerId, { fullName, phone, note = '' }) {
     [ownerId, normalizedPhone]
   );
   if (existing.rows.length > 0) {
-    throw new AppError('Bu telefon raqamli mijoz ro‘yxatingizda allaqachon bor', 409);
+    throw createError('Bu telefon raqamli mijoz ro‘yxatingizda allaqachon bor', 409);
   }
 
   const linkCode = generateLinkCode('c');
@@ -216,7 +216,7 @@ export async function createCustomer(ownerId, { fullName, phone, note = '' }) {
 export async function updateCustomer(ownerId, rawCustomerId, { fullName, phone, note }) {
   const customerId = parsePositiveId(rawCustomerId);
   if (!customerId) {
-    throw new AppError('Noto‘g‘ri mijoz ID formati', 400);
+    throw createError('Noto‘g‘ri mijoz ID formati', 400);
   }
 
   const { rows: existingRows } = await pool.query(
@@ -225,7 +225,7 @@ export async function updateCustomer(ownerId, rawCustomerId, { fullName, phone, 
   );
   const current = existingRows[0];
   if (!current) {
-    throw new AppError('Mijoz topilmadi', 404);
+    throw createError('Mijoz topilmadi', 404);
   }
 
   let nextName = current.full_name;
@@ -234,7 +234,7 @@ export async function updateCustomer(ownerId, rawCustomerId, { fullName, phone, 
 
   if (fullName !== undefined) {
     if (String(fullName).trim().length < 2) {
-      throw new AppError('Mijoz ismi kamida 2 ta harf bo‘lishi kerak', 400);
+      throw createError('Mijoz ismi kamida 2 ta harf bo‘lishi kerak', 400);
     }
     nextName = String(fullName).trim();
   }
@@ -242,14 +242,14 @@ export async function updateCustomer(ownerId, rawCustomerId, { fullName, phone, 
   if (phone !== undefined) {
     const normalizedPhone = normalizePhone(phone);
     if (!isValidPhone(normalizedPhone)) {
-      throw new AppError('Telefon raqam noto‘g‘ri', 400);
+      throw createError('Telefon raqam noto‘g‘ri', 400);
     }
     const duplicate = await pool.query(
       'SELECT id FROM customers WHERE owner_id = $1 AND phone = $2 AND id <> $3',
       [ownerId, normalizedPhone, customerId]
     );
     if (duplicate.rows.length > 0) {
-      throw new AppError('Boshqa mijozda bu telefon raqam mavjud', 409);
+      throw createError('Boshqa mijozda bu telefon raqam mavjud', 409);
     }
     nextPhone = normalizedPhone;
   }
@@ -278,7 +278,7 @@ export async function updateCustomer(ownerId, rawCustomerId, { fullName, phone, 
 export async function deleteCustomer(ownerId, rawCustomerId) {
   const customerId = parsePositiveId(rawCustomerId);
   if (!customerId) {
-    throw new AppError('Noto‘g‘ri mijoz ID formati', 400);
+    throw createError('Noto‘g‘ri mijoz ID formati', 400);
   }
 
   const { rows } = await pool.query(
@@ -286,7 +286,7 @@ export async function deleteCustomer(ownerId, rawCustomerId) {
     [customerId, ownerId]
   );
   if (rows.length === 0) {
-    throw new AppError('Mijoz topilmadi', 404);
+    throw createError('Mijoz topilmadi', 404);
   }
 
   return { deletedId: String(customerId) };
@@ -295,7 +295,7 @@ export async function deleteCustomer(ownerId, rawCustomerId) {
 export async function sendCustomerReminder(ownerId, rawCustomerId, { mode = 'auto' } = {}) {
   const customerId = parsePositiveId(rawCustomerId);
   if (!customerId) {
-    throw new AppError('Noto‘g‘ri mijoz ID formati', 400);
+    throw createError('Noto‘g‘ri mijoz ID formati', 400);
   }
 
   const [infoRes, debtsRes] = await Promise.all([
@@ -318,12 +318,12 @@ export async function sendCustomerReminder(ownerId, rawCustomerId, { mode = 'aut
 
   const info = infoRes.rows[0];
   if (!info) {
-    throw new AppError('Mijoz yoki do‘kon topilmadi', 404);
+    throw createError('Mijoz yoki do‘kon topilmadi', 404);
   }
 
   const activeDebts = debtsRes.rows;
   if (activeDebts.length === 0) {
-    throw new AppError('Bu mijozda faol qarz mavjud emas', 400);
+    throw createError('Bu mijozda faol qarz mavjud emas', 400);
   }
 
   let targetChatId = info.customer_chat_id;
@@ -334,7 +334,7 @@ export async function sendCustomerReminder(ownerId, rawCustomerId, { mode = 'aut
   }
 
   if (!targetChatId) {
-    throw new AppError(
+    throw createError(
       'Telegram ulanmagan. Avval mijoz yoki o‘zingizning Telegramingizni bot orqali bog‘lang',
       400
     );
@@ -360,7 +360,7 @@ export async function sendCustomerReminder(ownerId, rawCustomerId, { mode = 'aut
 
   const result = await sendTelegramMessage(targetChatId, finalMessage);
   if (!result.sent) {
-    throw new AppError(result.reason, 400);
+    throw createError(result.reason, 400);
   }
 
   return {

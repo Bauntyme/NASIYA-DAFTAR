@@ -42,6 +42,6 @@ Brauzerda oldindan tayyor sahifada ko‘rsating:
 ## Ustoz so‘rashi mumkin bo‘lgan savollar va javoblar
 
 - **Nega parollarni ochiq saqlamadingiz?** — `bcryptjs` bilan xeshlanadi, JWT token bilan tekshiriladi, barcha maxfiy kalitlar `.env` da.
-- **Ro‘yxatdan o‘tishda email tasdiqlash qanday ishlaydi?** — Avval `email_verifications` jadvaliga 6 xonali kodning SHA-256 xeshi 10 daqiqaga yoziladi va `nodemailer` (Gmail SMTP) orqali xat boradi. Faqat kod tasdiqlangandan keyin `users` jadvaliga akkaunt qo‘shiladi.
+- **Ro‘yxatdan o‘tishda email tasdiqlash qanday ishlaydi?** — Avval `email_verifications` jadvaliga 6 xonali kodning `bcryptjs` xeshi 10 daqiqaga yoziladi va `nodemailer` (Gmail SMTP) orqali xat boradi. Faqat kod tasdiqlangandan keyin `users` jadvaliga akkaunt qo‘shiladi.
 - **Oddiy foydalanuvchi `/admin` ga kira oladimi?** — Yo‘q, ham backendda `requireRole('admin')`, ham Next.js server sahifasida `res.status === 403` tekshiruvi `/dashboard` ga qaytarib yuboradi.
 - **Tun/Kun rejimi qanday yasalgan?** — `tailwind.config.js` da `darkMode: 'class'` yoqilgan, `ThemeToggle.js` esa `<html>` tegiga `dark` klassini qo‘shadi va `localStorage` da saqlaydi.

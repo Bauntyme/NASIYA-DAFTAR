@@ -1,5 +1,5 @@
 import { pool } from '../config/db.js';
-import { AppError } from '../utils/appError.js';
+import { createError } from '../utils/appError.js';
 import {
   calcRemaining,
   computeDebtStatus,
@@ -32,26 +32,26 @@ export async function createDebt(
 ) {
   const customerId = parsePositiveId(rawCustomerId);
   if (!customerId) {
-    throw new AppError('Noto‘g‘ri mijoz ID formati', 400);
+    throw createError('Noto‘g‘ri mijoz ID formati', 400);
   }
 
   if (!title || String(title).trim().length < 2) {
-    throw new AppError('Nasiya izohi kamida 2 ta belgi bo‘lishi kerak', 400);
+    throw createError('Nasiya izohi kamida 2 ta belgi bo‘lishi kerak', 400);
   }
 
   const parsedAmount = parseSomAmount(amount);
   const parsedPaid = parseSomAmount(paidAmount, 0);
 
   if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-    throw new AppError('Qarz summasi 0 dan katta bo‘lishi kerak', 400);
+    throw createError('Qarz summasi 0 dan katta bo‘lishi kerak', 400);
   }
   if (!Number.isFinite(parsedPaid) || parsedPaid < 0 || parsedPaid > parsedAmount) {
-    throw new AppError('To‘langan summa noto‘g‘ri kiritildi', 400);
+    throw createError('To‘langan summa noto‘g‘ri kiritildi', 400);
   }
 
   const parsedDate = new Date(dueDate);
   if (!dueDate || Number.isNaN(parsedDate.getTime())) {
-    throw new AppError('Qaytarish sanasi noto‘g‘ri', 400);
+    throw createError('Qaytarish sanasi noto‘g‘ri', 400);
   }
 
   const { rows: customerRows } = await pool.query(
@@ -63,7 +63,7 @@ export async function createDebt(
   );
   const customer = customerRows[0];
   if (!customer) {
-    throw new AppError('Mijoz topilmadi', 404);
+    throw createError('Mijoz topilmadi', 404);
   }
 
   const status = computeDebtStatus(parsedAmount, parsedPaid);
@@ -91,7 +91,7 @@ export async function createDebt(
 export async function updateDebt(ownerId, rawDebtId, { title, amount, paidAmount, dueDate }) {
   const debtId = parsePositiveId(rawDebtId);
   if (!debtId) {
-    throw new AppError('Noto‘g‘ri nasiya ID formati', 400);
+    throw createError('Noto‘g‘ri nasiya ID formati', 400);
   }
 
   const { rows: existingRows } = await pool.query(
@@ -100,13 +100,13 @@ export async function updateDebt(ownerId, rawDebtId, { title, amount, paidAmount
   );
   const current = existingRows[0];
   if (!current) {
-    throw new AppError('Nasiya yozuvi topilmadi', 404);
+    throw createError('Nasiya yozuvi topilmadi', 404);
   }
 
   let nextTitle = current.title;
   if (title !== undefined) {
     if (String(title).trim().length < 2) {
-      throw new AppError('Izoh kamida 2 ta belgi bo‘lishi kerak', 400);
+      throw createError('Izoh kamida 2 ta belgi bo‘lishi kerak', 400);
     }
     nextTitle = String(title).trim();
   }
@@ -115,10 +115,10 @@ export async function updateDebt(ownerId, rawDebtId, { title, amount, paidAmount
   const nextPaid = paidAmount !== undefined ? parseSomAmount(paidAmount) : Number(current.paid_amount);
 
   if (!Number.isFinite(nextAmount) || nextAmount <= 0) {
-    throw new AppError('Summa 0 dan katta bo‘lishi kerak', 400);
+    throw createError('Summa 0 dan katta bo‘lishi kerak', 400);
   }
   if (!Number.isFinite(nextPaid) || nextPaid < 0 || nextPaid > nextAmount) {
-    throw new AppError('To‘langan summa umumiy summadan oshmasligi kerak', 400);
+    throw createError('To‘langan summa umumiy summadan oshmasligi kerak', 400);
   }
 
   const nextStatus = computeDebtStatus(nextAmount, nextPaid);
@@ -126,7 +126,7 @@ export async function updateDebt(ownerId, rawDebtId, { title, amount, paidAmount
   if (dueDate !== undefined) {
     const parsedDate = new Date(dueDate);
     if (Number.isNaN(parsedDate.getTime())) {
-      throw new AppError('Sana noto‘g‘ri', 400);
+      throw createError('Sana noto‘g‘ri', 400);
     }
     nextDueDate = parsedDate;
   }
@@ -145,7 +145,7 @@ export async function updateDebt(ownerId, rawDebtId, { title, amount, paidAmount
 export async function recordDebtPayment(ownerId, rawDebtId, { paymentAmount }) {
   const debtId = parsePositiveId(rawDebtId);
   if (!debtId) {
-    throw new AppError('Noto‘g‘ri nasiya ID formati', 400);
+    throw createError('Noto‘g‘ri nasiya ID formati', 400);
   }
 
   const { rows: existingRows } = await pool.query(
@@ -154,7 +154,7 @@ export async function recordDebtPayment(ownerId, rawDebtId, { paymentAmount }) {
   );
   const current = existingRows[0];
   if (!current) {
-    throw new AppError('Nasiya yozuvi topilmadi', 404);
+    throw createError('Nasiya yozuvi topilmadi', 404);
   }
 
   const amount = Number(current.amount);
@@ -163,10 +163,10 @@ export async function recordDebtPayment(ownerId, rawDebtId, { paymentAmount }) {
   const add = parseSomAmount(paymentAmount);
 
   if (!Number.isFinite(add) || add <= 0) {
-    throw new AppError('To‘lov summasi 0 dan katta bo‘lishi kerak', 400);
+    throw createError('To‘lov summasi 0 dan katta bo‘lishi kerak', 400);
   }
   if (add > remaining) {
-    throw new AppError(
+    throw createError(
       `To‘lov qoldiq qarzdan (${formatMoney(remaining)} so‘m) oshmasligi kerak`,
       400
     );
@@ -189,7 +189,7 @@ export async function recordDebtPayment(ownerId, rawDebtId, { paymentAmount }) {
 export async function deleteDebt(ownerId, rawDebtId) {
   const debtId = parsePositiveId(rawDebtId);
   if (!debtId) {
-    throw new AppError('Noto‘g‘ri nasiya ID formati', 400);
+    throw createError('Noto‘g‘ri nasiya ID formati', 400);
   }
 
   const { rows } = await pool.query(
@@ -197,7 +197,7 @@ export async function deleteDebt(ownerId, rawDebtId) {
     [debtId, ownerId]
   );
   if (rows.length === 0) {
-    throw new AppError('Nasiya yozuvi topilmadi', 404);
+    throw createError('Nasiya yozuvi topilmadi', 404);
   }
 
   return { deletedId: String(debtId) };

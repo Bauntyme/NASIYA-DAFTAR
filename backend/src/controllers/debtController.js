@@ -1,22 +1,37 @@
 import * as debtService from '../services/debtService.js';
-import { asyncHandler } from '../utils/asyncHandler.js';
 
-export const create = asyncHandler(async (req, res) => {
-  const debt = await debtService.createDebt(req.user.id, req.body);
-  res.status(201).json({ debt });
-});
+export async function create(req, res, next) {
+  try {
+    const debt = await debtService.createDebt(req.user.id, req.body);
+    res.status(201).json({ debt });
+  } catch (err) {
+    next(err);
+  }
+}
 
-export const update = asyncHandler(async (req, res) => {
-  const debt = await debtService.updateDebt(req.user.id, req.params.id, req.body);
-  res.status(200).json({ debt });
-});
+export async function update(req, res, next) {
+  try {
+    const debt = await debtService.updateDebt(req.user.id, req.params.id, req.body);
+    res.status(200).json({ debt });
+  } catch (err) {
+    next(err);
+  }
+}
 
-export const pay = asyncHandler(async (req, res) => {
-  const debt = await debtService.recordDebtPayment(req.user.id, req.params.id, req.body);
-  res.status(200).json({ debt });
-});
+export async function pay(req, res, next) {
+  try {
+    const debt = await debtService.recordDebtPayment(req.user.id, req.params.id, req.body);
+    res.status(200).json({ debt });
+  } catch (err) {
+    next(err);
+  }
+}
 
-export const remove = asyncHandler(async (req, res) => {
-  const result = await debtService.deleteDebt(req.user.id, req.params.id);
-  res.status(200).json(result);
-});
+export async function remove(req, res, next) {
+  try {
+    const result = await debtService.deleteDebt(req.user.id, req.params.id);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}

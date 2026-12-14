@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { apiRequest } from '../lib/api';
+import { isValidEmail, onlyDigits } from '../lib/format';
 import AlertBanner from './AlertBanner';
 
 const INPUT_CLASS =
@@ -109,7 +110,7 @@ export default function AuthForm({ mode = 'login' }) {
       setError('Ismingiz va do‘kon nomini to‘liq kiriting');
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!isValidEmail(email)) {
       setError('To‘g‘ri email manzil kiriting (masalan: ali@gmail.com)');
       return;
     }
@@ -117,7 +118,7 @@ export default function AuthForm({ mode = 'login' }) {
       setError('Telefon katagiga raqam kiriting (masalan: +998901234567)');
       return;
     }
-    if (phone.replace(/\D/g, '').length < 9) {
+    if (onlyDigits(phone).length < 9) {
       setError('Telefon raqamingizni to‘liq kiriting (masalan: +998901234567)');
       return;
     }
@@ -157,7 +158,8 @@ export default function AuthForm({ mode = 'login' }) {
     event.preventDefault();
     setError('');
 
-    if (!/^\d{6}$/.test(code.trim())) {
+    const cleanCode = code.trim();
+    if (cleanCode.length !== 6 || onlyDigits(cleanCode).length !== 6) {
       setError('6 xonali tasdiqlash kodini kiriting');
       return;
     }
@@ -345,7 +347,7 @@ export default function AuthForm({ mode = 'login' }) {
               maxLength={6}
               required
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+              onChange={(e) => setCode(onlyDigits(e.target.value))}
               placeholder="123456"
               className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />

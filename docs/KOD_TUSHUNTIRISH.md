@@ -41,7 +41,7 @@ Backend Express (`backend/src/app.js`)
 - `services/customerService.js` — mijozlar ro‘yxati + qidiruv + filtr + pagination (`listCustomers`), mijozni yaratish/tahrirlash/o‘chirish va Telegram eslatma yuborish (`sendCustomerReminder`).
 - `services/debtService.js` — qarz qo‘shish (`createDebt`), tahrirlash (`updateDebt`), to‘lov kiritish (`recordDebtPayment`) va o‘chirish (`deleteDebt`).
 - `services/adminService.js` — admin statistikasi (`getAdminOverview`), do‘konchini bloklash/faollashtirish (`toggleUserStatus`) va o‘chirish (`deleteUserByAdmin`).
-- `services/emailService.js` — `RESEND_API_KEY` yoki Nodemailer SMTP orqali emailga 6 xonali kod va havola yuboradi.
+- `services/emailService.js` — Nodemailer (Gmail SMTP) orqali emailga 6 xonali kod va havola yuboradi.
 - `bot/telegramBot.js` va `services/telegramService.js` — Telegram’dan kelgan `/start`, `/qarzdorlar`, `/qarzim` buyruqlarini o‘qiydi (`pollUpdates`) va `sendTelegramMessage` orqali xabar yuboradi.
 
 ### Frontend (`frontend/src/`)

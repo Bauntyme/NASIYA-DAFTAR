@@ -1,29 +1,6 @@
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
-import { AppError } from '../utils/appError.js';
-
-let cachedTransporter = null;
-
-function getTransporter() {
-  if (!env.smtpUser || !env.smtpPass) {
-    return null;
-  }
-  if (!cachedTransporter) {
-    cachedTransporter = nodemailer.createTransport({
-      pool: true,
-      host: env.smtpHost,
-      port: env.smtpPort,
-      secure: env.smtpPort === 465,
-      connectionTimeout: 6000,
-      greetingTimeout: 6000,
-      auth: {
-        user: env.smtpUser,
-        pass: env.smtpPass,
-      },
-    });
-  }
-  return cachedTransporter;
-}
+import { createError } from '../utils/appError.js';
 
 function buildEmailContent({ name, code, verifyLink }) {
   const text = [
@@ -57,43 +34,35 @@ function buildEmailContent({ name, code, verifyLink }) {
 }
 
 export async function sendVerificationEmail({ toEmail, name, code }) {
-  const baseUrl = env.frontendUrl.replace(/\/$/, '');
+  const baseUrl = env.frontendUrl.endsWith('/')
+    ? env.frontendUrl.slice(0, -1)
+    : env.frontendUrl;
   const verifyLink = `${baseUrl}/verify-email?email=${encodeURIComponent(toEmail)}&code=${encodeURIComponent(code)}`;
   const { text, html } = buildEmailContent({ name, code, verifyLink });
   const subject = 'Nasiya Daftar — Emailni tasdiqlash kodi';
 
-  if (env.resendApiKey) {
-    const from = env.smtpFrom || 'Nasiya Daftar <onboarding@resend.dev>';
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.resendApiKey}`,
-        'Content-Type': 'application/json',
+  if (env.smtpUser && env.smtpPass) {
+    const transporter = nodemailer.createTransport({
+      host: env.smtpHost,
+      port: env.smtpPort,
+      secure: env.smtpPort === 465,
+      auth: {
+        user: env.smtpUser,
+        pass: env.smtpPass,
       },
-      body: JSON.stringify({ from, to: [toEmail], subject, text, html }),
     });
 
-    if (!response.ok) {
-      const errData = await response.json().catch(() => ({}));
-      throw new AppError(errData.message || 'Email yuborishda xatolik (Resend)', 502);
-    }
-
-    return { sent: true };
-  }
-
-  const transporter = getTransporter();
-  if (transporter) {
     const from = env.smtpFrom || `Nasiya Daftar <${env.smtpUser}>`;
     try {
       await transporter.sendMail({ from, to: toEmail, subject, text, html });
       return { sent: true };
     } catch (err) {
-      throw new AppError(`Email yuborib bo‘lmadi: ${err.message}`, 502);
+      throw createError(`Email yuborib bo‘lmadi: ${err.message}`, 502);
     }
   }
 
   if (env.nodeEnv === 'production') {
-    throw new AppError('Email yuborish xizmati (SMTP yoki RESEND_API_KEY) sozlanmagan', 500);
+    throw createError('Email yuborish uchun SMTP_USER va SMTP_PASS sozlanmagan', 500);
   }
 
   console.log(`\n[EMAIL TEST] ${toEmail} -> Kod: ${code} | Havola: ${verifyLink}\n`);
