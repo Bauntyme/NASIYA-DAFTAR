@@ -1,11 +1,24 @@
 import { pool } from '../config/db.js';
 import { env } from '../config/env.js';
 import { clearUserCache } from '../middlewares/authMiddleware.js';
-import { sendTelegramMessage } from '../services/telegramService.js';
+import { registerBotCommands, sendTelegramMessage } from '../services/telegramService.js';
 import { calcRemaining, formatMoney } from '../utils/format.js';
 
 let isRunning = false;
 let lastUpdateId = 0;
+let activePollController = null;
+
+function buildHelpMessage() {
+  return [
+    'Nasiya Daftar bot buyruqlari:',
+    '',
+    '/qarzdorlar — do‘kon egasi uchun faol qarzdorlar ro‘yxati',
+    '/qarzim — mijoz uchun do‘konlardagi joriy qarzlar',
+    '/help — yordam va buyruqlar',
+    '',
+    'Hisobingizni ulash uchun saytdagi kabinetdan "Telegramga ulash" tugmasini bosing.',
+  ].join('\n');
+}
 
 async function handleStart(chatId, code) {
   if (!code) {
@@ -14,10 +27,7 @@ async function handleStart(chatId, code) {
       [
         'Assalomu alaykum! Nasiya Daftar botiga xush kelibsiz.',
         '',
-        'Akkauntingizni ulash uchun saytdagi shaxsiy havola orqali /start bosing.',
-        'Buyruqlar:',
-        '/qarzdorlar — do‘konchilar uchun faol qarzlar ro‘yxati',
-        '/qarzim — mijozlar uchun qolgan qarzlar',
+        buildHelpMessage(),
       ].join('\n')
     );
     return;
@@ -114,12 +124,15 @@ async function handleShopDebts(chatId) {
     return;
   }
 
+  const now = new Date();
   let total = 0;
   const lines = debts.map((debt, index) => {
     const left = calcRemaining(Number(debt.amount), Number(debt.paid_amount));
     total += left;
-    const due = new Date(debt.due_date).toLocaleDateString('uz-UZ');
-    return `${index + 1}. ${debt.full_name} (${debt.title}) — ${formatMoney(left)} so‘m (muddat: ${due})`;
+    const dueDate = new Date(debt.due_date);
+    const dueText = dueDate.toLocaleDateString('uz-UZ');
+    const overdueTag = dueDate < now ? ' ⚠️' : '';
+    return `${index + 1}. ${debt.full_name} (${debt.title}) — ${formatMoney(left)} so‘m (muddat: ${dueText}${overdueTag})`;
   });
 
   await sendTelegramMessage(
@@ -151,12 +164,15 @@ async function handleMyDebts(chatId) {
     return;
   }
 
+  const now = new Date();
   let total = 0;
   const lines = debts.map((debt, index) => {
     const left = calcRemaining(Number(debt.amount), Number(debt.paid_amount));
     total += left;
-    const due = new Date(debt.due_date).toLocaleDateString('uz-UZ');
-    return `${index + 1}. ${debt.shop_name}: ${debt.title} — ${formatMoney(left)} so‘m (muddat: ${due})`;
+    const dueDate = new Date(debt.due_date);
+    const dueText = dueDate.toLocaleDateString('uz-UZ');
+    const overdueTag = dueDate < now ? ' ⚠️ Muddati o‘tgan' : '';
+    return `${index + 1}. ${debt.shop_name}: ${debt.title} — ${formatMoney(left)} so‘m (muddat: ${dueText}${overdueTag})`;
   });
 
   await sendTelegramMessage(
@@ -165,42 +181,64 @@ async function handleMyDebts(chatId) {
   );
 }
 
+function extractCommand(rawText) {
+  const firstWord = String(rawText || '').trim().split(/\s+/)[0] || '';
+  return firstWord.split('@')[0].toLowerCase();
+}
+
 async function processMessage(message) {
   if (!message?.text || !message?.chat?.id) return;
 
   const chatId = message.chat.id;
   const text = message.text.trim();
+  const command = extractCommand(text);
 
-  if (text.startsWith('/start')) {
-    // Masalan: "/start u_12ab34cd" -> bo‘sh joydan bo‘lib ikkinchi so‘zni (kodni) olamiz
-    const parts = text.split(' ').filter(Boolean);
+  if (command === '/start') {
+    const parts = text.split(/\s+/).filter(Boolean);
     const code = parts[1] || '';
     await handleStart(chatId, code);
     return;
   }
 
-  if (text === '/qarzdorlar') {
+  if (command === '/qarzdorlar') {
     await handleShopDebts(chatId);
     return;
   }
 
-  if (text === '/qarzim') {
+  if (command === '/qarzim') {
     await handleMyDebts(chatId);
     return;
   }
 
-  await sendTelegramMessage(
-    chatId,
-    'Buyruqlar: /start, /qarzdorlar (do‘konchilar uchun), /qarzim (mijozlar uchun).'
-  );
+  if (command === '/help') {
+    await sendTelegramMessage(chatId, buildHelpMessage());
+    return;
+  }
+
+  await sendTelegramMessage(chatId, buildHelpMessage());
 }
 
 // Long polling: har 25 soniyada Telegram serveridan yangi xabarlarni kutib oladi
 async function pollUpdates() {
   while (isRunning) {
     try {
+      activePollController = new AbortController();
+      const timeoutTimer = setTimeout(() => activePollController?.abort(), 35000);
       const url = `https://api.telegram.org/bot${env.telegramBotToken}/getUpdates?offset=${lastUpdateId + 1}&timeout=25`;
-      const response = await fetch(url, { signal: AbortSignal.timeout(35000) });
+
+      let response;
+      try {
+        response = await fetch(url, { signal: activePollController.signal });
+      } finally {
+        clearTimeout(timeoutTimer);
+      }
+
+      if (response.status === 409) {
+        // Render yangilanayotganda eski nusxa bilan to'qnashmaslik uchun biroz kutamiz
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        continue;
+      }
+
       const data = await response.json();
 
       if (data.ok && Array.isArray(data.result)) {
@@ -214,6 +252,10 @@ async function pollUpdates() {
         }
       }
     } catch (err) {
+      if (!isRunning || err.name === 'AbortError') {
+        if (!isRunning) break;
+        continue;
+      }
       console.error('Telegram polling error:', err.message);
       await new Promise((resolve) => setTimeout(resolve, 4000));
     }
@@ -229,5 +271,16 @@ export function startTelegramBot() {
 
   isRunning = true;
   console.log('Telegram bot polling ishga tushdi');
+  registerBotCommands().catch((err) => {
+    console.error('Telegram commands error:', err.message);
+  });
   pollUpdates();
+}
+
+export function stopTelegramBot() {
+  isRunning = false;
+  if (activePollController) {
+    activePollController.abort();
+    activePollController = null;
+  }
 }

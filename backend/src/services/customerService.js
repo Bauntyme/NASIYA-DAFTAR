@@ -186,9 +186,14 @@ export async function getCustomerById(ownerId, rawCustomerId) {
 
 export async function createCustomer(ownerId, { fullName, phone, note = '' }) {
   const normalizedPhone = normalizePhone(phone);
+  const cleanName = String(fullName || '').trim();
+  const cleanNote = String(note || '').trim();
 
-  if (!fullName || fullName.trim().length < 2) {
-    throw createError('Mijoz ismi kamida 2 ta harfdan iborat bo‘lishi kerak', 400);
+  if (cleanName.length < 2 || cleanName.length > 100) {
+    throw createError('Mijoz ismi 2 dan 100 tagacha belgidan iborat bo‘lishi kerak', 400);
+  }
+  if (cleanNote.length > 300) {
+    throw createError('Izoh 300 ta belgidan oshmasligi kerak', 400);
   }
   if (!isValidPhone(normalizedPhone)) {
     throw createError('Mijoz telefon raqami noto‘g‘ri (masalan: +998901234567)', 400);
@@ -241,10 +246,11 @@ export async function updateCustomer(ownerId, rawCustomerId, { fullName, phone, 
   let nextNote = current.note;
 
   if (fullName !== undefined) {
-    if (String(fullName).trim().length < 2) {
-      throw createError('Mijoz ismi kamida 2 ta harf bo‘lishi kerak', 400);
+    const trimmedName = String(fullName).trim();
+    if (trimmedName.length < 2 || trimmedName.length > 100) {
+      throw createError('Mijoz ismi 2 dan 100 tagacha belgidan iborat bo‘lishi kerak', 400);
     }
-    nextName = String(fullName).trim();
+    nextName = trimmedName;
   }
 
   if (phone !== undefined) {
@@ -263,13 +269,24 @@ export async function updateCustomer(ownerId, rawCustomerId, { fullName, phone, 
   }
 
   if (note !== undefined) {
-    nextNote = String(note).trim();
+    const trimmedNote = String(note).trim();
+    if (trimmedNote.length > 300) {
+      throw createError('Izoh 300 ta belgidan oshmasligi kerak', 400);
+    }
+    nextNote = trimmedNote;
   }
 
   const [updatedRes, debtsRes] = await Promise.all([
     pool.query(
       `UPDATE customers
-       SET full_name = $1, phone = $2, note = $3, updated_at = NOW()
+       SET full_name = $1,
+           phone = $2,
+           note = $3,
+           telegram_chat_id = COALESCE(
+             telegram_chat_id,
+             (SELECT telegram_chat_id FROM users WHERE phone = $2 AND role = 'customer' LIMIT 1)
+           ),
+           updated_at = NOW()
        WHERE id = $4 AND owner_id = $5
        RETURNING *`,
       [nextName, nextPhone, nextNote, customerId, ownerId]

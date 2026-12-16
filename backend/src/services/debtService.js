@@ -9,6 +9,8 @@ import {
 } from '../utils/format.js';
 import { sendTelegramMessage } from './telegramService.js';
 
+const MAX_SOM_AMOUNT = 1_000_000_000_000;
+
 function formatDebtDto(row) {
   const amount = Number(row.amount);
   const paidAmount = Number(row.paid_amount);
@@ -35,15 +37,16 @@ export async function createDebt(
     throw createError('Noto‘g‘ri mijoz ID formati', 400);
   }
 
-  if (!title || String(title).trim().length < 2) {
-    throw createError('Nasiya izohi kamida 2 ta belgi bo‘lishi kerak', 400);
+  const cleanTitle = String(title || '').trim();
+  if (cleanTitle.length < 2 || cleanTitle.length > 150) {
+    throw createError('Nasiya izohi 2 dan 150 tagacha belgidan iborat bo‘lishi kerak', 400);
   }
 
   const parsedAmount = parseSomAmount(amount);
   const parsedPaid = parseSomAmount(paidAmount, 0);
 
-  if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-    throw createError('Qarz summasi 0 dan katta bo‘lishi kerak', 400);
+  if (!Number.isFinite(parsedAmount) || parsedAmount <= 0 || parsedAmount > MAX_SOM_AMOUNT) {
+    throw createError('Qarz summasi 0 dan katta va ruxsat etilgan chegarada bo‘lishi kerak', 400);
   }
   if (!Number.isFinite(parsedPaid) || parsedPaid < 0 || parsedPaid > parsedAmount) {
     throw createError('To‘langan summa noto‘g‘ri kiritildi', 400);
@@ -111,17 +114,18 @@ export async function updateDebt(ownerId, rawDebtId, { title, amount, paidAmount
 
   let nextTitle = current.title;
   if (title !== undefined) {
-    if (String(title).trim().length < 2) {
-      throw createError('Izoh kamida 2 ta belgi bo‘lishi kerak', 400);
+    const cleanTitle = String(title).trim();
+    if (cleanTitle.length < 2 || cleanTitle.length > 150) {
+      throw createError('Izoh 2 dan 150 tagacha belgidan iborat bo‘lishi kerak', 400);
     }
-    nextTitle = String(title).trim();
+    nextTitle = cleanTitle;
   }
 
   const nextAmount = amount !== undefined ? parseSomAmount(amount) : Number(current.amount);
   const nextPaid = paidAmount !== undefined ? parseSomAmount(paidAmount) : Number(current.paid_amount);
 
-  if (!Number.isFinite(nextAmount) || nextAmount <= 0) {
-    throw createError('Summa 0 dan katta bo‘lishi kerak', 400);
+  if (!Number.isFinite(nextAmount) || nextAmount <= 0 || nextAmount > MAX_SOM_AMOUNT) {
+    throw createError('Summa 0 dan katta va ruxsat etilgan chegarada bo‘lishi kerak', 400);
   }
   if (!Number.isFinite(nextPaid) || nextPaid < 0 || nextPaid > nextAmount) {
     throw createError('To‘langan summa umumiy summadan oshmasligi kerak', 400);
@@ -154,42 +158,94 @@ export async function recordDebtPayment(ownerId, rawDebtId, { paymentAmount }) {
     throw createError('Noto‘g‘ri nasiya ID formati', 400);
   }
 
-  const { rows: existingRows } = await pool.query(
-    'SELECT * FROM debts WHERE id = $1 AND owner_id = $2',
-    [debtId, ownerId]
-  );
-  const current = existingRows[0];
-  if (!current) {
-    throw createError('Nasiya yozuvi topilmadi', 404);
-  }
-
-  const amount = Number(current.amount);
-  const paid = Number(current.paid_amount);
-  const remaining = calcRemaining(amount, paid);
   const add = parseSomAmount(paymentAmount);
-
-  if (!Number.isFinite(add) || add <= 0) {
+  if (!Number.isFinite(add) || add <= 0 || add > MAX_SOM_AMOUNT) {
     throw createError('To‘lov summasi 0 dan katta bo‘lishi kerak', 400);
   }
-  if (add > remaining) {
-    throw createError(
-      `To‘lov qoldiq qarzdan (${formatMoney(remaining)} so‘m) oshmasligi kerak`,
-      400
+
+  const client = await pool.connect();
+  let updatedDebt;
+  let notifyInfo = null;
+
+  try {
+    await client.query('BEGIN');
+
+    // Bir vaqtda ikki marta bosilganda balans buzilmasligi uchun qatorni bloklaymiz
+    const { rows: existingRows } = await client.query(
+      `SELECT d.*, c.full_name,
+              COALESCE(c.telegram_chat_id, cu.telegram_chat_id) AS customer_chat_id,
+              u.shop_name
+       FROM debts d
+       JOIN customers c ON c.id = d.customer_id
+       JOIN users u ON u.id = d.owner_id
+       LEFT JOIN users cu ON cu.phone = c.phone AND cu.role = 'customer'
+       WHERE d.id = $1 AND d.owner_id = $2
+       FOR UPDATE OF d`,
+      [debtId, ownerId]
     );
+
+    const current = existingRows[0];
+    if (!current) {
+      throw createError('Nasiya yozuvi topilmadi', 404);
+    }
+
+    const amount = Number(current.amount);
+    const paid = Number(current.paid_amount);
+    const remaining = calcRemaining(amount, paid);
+
+    if (add > remaining) {
+      throw createError(
+        `To‘lov qoldiq qarzdan (${formatMoney(remaining)} so‘m) oshmasligi kerak`,
+        400
+      );
+    }
+
+    const nextPaid = paid + add;
+    const nextStatus = computeDebtStatus(amount, nextPaid);
+
+    const { rows } = await client.query(
+      `UPDATE debts
+       SET paid_amount = $1, status = $2, updated_at = NOW()
+       WHERE id = $3 AND owner_id = $4
+       RETURNING *`,
+      [nextPaid, nextStatus, debtId, ownerId]
+    );
+
+    await client.query('COMMIT');
+    updatedDebt = rows[0];
+
+    if (current.customer_chat_id) {
+      notifyInfo = {
+        chatId: current.customer_chat_id,
+        customerName: current.full_name,
+        shopName: current.shop_name,
+        title: current.title,
+        paidNow: add,
+        remainingAfter: calcRemaining(amount, nextPaid),
+        status: nextStatus,
+      };
+    }
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
   }
 
-  const nextPaid = paid + add;
-  const nextStatus = computeDebtStatus(amount, nextPaid);
+  if (notifyInfo) {
+    const statusLine =
+      notifyInfo.status === 'paid'
+        ? 'Holat: To‘liq yopildi ✓'
+        : `Qolgan qarz: ${formatMoney(notifyInfo.remainingAfter)} so‘m`;
+    sendTelegramMessage(
+      notifyInfo.chatId,
+      `Assalomu alaykum, ${notifyInfo.customerName}!\n"${notifyInfo.shopName}" do‘konida to‘lov qabul qilindi:\n${notifyInfo.title} — +${formatMoney(notifyInfo.paidNow)} so‘m\n${statusLine}`
+    ).catch((err) => {
+      console.error('Telegram to‘lov xabari yuborilmadi:', err.message);
+    });
+  }
 
-  const { rows } = await pool.query(
-    `UPDATE debts
-     SET paid_amount = $1, status = $2, updated_at = NOW()
-     WHERE id = $3 AND owner_id = $4
-     RETURNING *`,
-    [nextPaid, nextStatus, debtId, ownerId]
-  );
-
-  return formatDebtDto(rows[0]);
+  return formatDebtDto(updatedDebt);
 }
 
 export async function deleteDebt(ownerId, rawDebtId) {

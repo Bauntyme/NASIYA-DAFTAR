@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 import { createError } from '../utils/appError.js';
+import { escapeHtml } from '../utils/format.js';
 
 let cachedTransport = null;
 let cachedTransportKey = '';
@@ -52,18 +53,22 @@ function buildEmailContent({ name, code, verifyLink }) {
     'Kod 10 daqiqa davomida amal qiladi. Agar bu so‘rovni siz yubormagan bo‘lsangiz, ushbu xabarga e’tibor bermang.'
   );
 
+  const safeName = escapeHtml(name);
+  const safeCode = escapeHtml(code);
+  const safeVerifyLink = escapeHtml(verifyLink);
+
   const linkBlock = verifyLink
-    ? `<p style="margin: 16px 0 0; font-size: 13px; color: #52525B;">Yoki havola orqali tasdiqlang: <a href="${verifyLink}" style="color: #15803D; font-weight: 600;">Emailni tasdiqlash</a></p>`
+    ? `<p style="margin: 16px 0 0; font-size: 13px; color: #52525B;">Yoki havola orqali tasdiqlang: <a href="${safeVerifyLink}" style="color: #15803D; font-weight: 600;">Emailni tasdiqlash</a></p>`
     : '';
 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; max-width: 460px; margin: 0 auto; padding: 24px; color: #18181B; background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 12px;">
-      <p style="margin: 0 0 12px; font-size: 15px; font-weight: 600; color: #18181B;">Assalomu alaykum, ${name}</p>
+      <p style="margin: 0 0 12px; font-size: 15px; font-weight: 600; color: #18181B;">Assalomu alaykum, ${safeName}</p>
       <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: #3F3F46;">
         Nasiya Daftar hisobingizni tasdiqlash uchun quyidagi 6 xonali kodni saytga kiriting:
       </p>
       <div style="padding: 14px 18px; background: #F4F4F5; border: 1px solid #E4E4E7; border-radius: 8px; text-align: center; font-family: monospace; font-size: 24px; font-weight: 700; letter-spacing: 4px; color: #0B2219;">
-        ${code}
+        ${safeCode}
       </div>
       ${linkBlock}
       <p style="margin: 18px 0 0; font-size: 12px; line-height: 1.5; color: #71717A;">

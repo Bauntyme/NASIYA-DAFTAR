@@ -12,7 +12,12 @@ export const pool = new Pool({
   max: 10,
   min: 2,
   idleTimeoutMillis: 60000,
+  connectionTimeoutMillis: 8000,
   keepAlive: true,
+});
+
+pool.on('error', (err) => {
+  console.error('PostgreSQL pool error:', err.message);
 });
 
 export async function initSchema() {
@@ -85,6 +90,8 @@ export async function initSchema() {
     CREATE INDEX IF NOT EXISTS idx_customers_owner_created ON customers(owner_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_debts_owner_created ON debts(owner_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_users_role_phone ON users(role, phone);
+
+    DELETE FROM email_verifications WHERE expires_at < NOW() - INTERVAL '1 hour';
   `);
 }
 

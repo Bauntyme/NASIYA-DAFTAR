@@ -92,3 +92,12 @@ export function generateLinkCode(prefix) {
   const randomText = Math.random().toString(36).slice(2, 10);
   return `${prefix}_${randomText}`;
 }
+
+export function escapeHtml(rawValue) {
+  return String(rawValue || '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}

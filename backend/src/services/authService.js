@@ -48,20 +48,20 @@ export async function requestRegisterCode({ role = 'user', name, shopName = '', 
   const normalizedPhone = normalizePhone(phone);
   const cleanShopName = accountRole === 'customer' ? '' : String(shopName || '').trim();
 
-  if (!name || name.trim().length < 2) {
-    throw createError('Ism kamida 2 ta harfdan iborat bo‘lishi kerak', 400);
+  if (!name || name.trim().length < 2 || name.trim().length > 80) {
+    throw createError('Ism 2 dan 80 tagacha belgidan iborat bo‘lishi kerak', 400);
   }
-  if (accountRole === 'user' && cleanShopName.length < 2) {
-    throw createError('Do‘kon nomi kamida 2 ta harfdan iborat bo‘lishi kerak', 400);
+  if (accountRole === 'user' && (cleanShopName.length < 2 || cleanShopName.length > 100)) {
+    throw createError('Do‘kon nomi 2 dan 100 tagacha belgidan iborat bo‘lishi kerak', 400);
   }
-  if (!isValidEmail(cleanEmail)) {
-    throw createError('Email manzil noto‘g‘ri formatda', 400);
+  if (!isValidEmail(cleanEmail) || cleanEmail.length > 120) {
+    throw createError('Email manzil noto‘g‘ri yoki juda uzun', 400);
   }
   if (!isValidPhone(normalizedPhone)) {
     throw createError('Telefon raqam noto‘g‘ri formatda (masalan: +998901234567)', 400);
   }
-  if (!password || String(password).length < 6) {
-    throw createError('Parol kamida 6 ta belgidan iborat bo‘lishi kerak', 400);
+  if (!password || String(password).length < 6 || String(password).length > 128) {
+    throw createError('Parol 6 dan 128 tagacha belgidan iborat bo‘lishi kerak', 400);
   }
 
   const code = String(Math.floor(100000 + Math.random() * 900000));
