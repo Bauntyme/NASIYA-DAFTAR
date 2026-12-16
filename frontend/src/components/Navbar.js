@@ -27,6 +27,7 @@ export default function Navbar({ user = null }) {
   const mainActive = pathname.startsWith(mainNavHref) || pathname.startsWith('/customers/');
   const adminActive = pathname.startsWith('/admin');
   const loginActive = pathname === '/login';
+  const isHomePublic = !user && pathname === '/';
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -124,8 +125,11 @@ export default function Navbar({ user = null }) {
 
               <div className="ml-2 flex items-center gap-2.5 border-l border-zinc-200 pl-4 dark:border-zinc-800">
                 <ThemeToggle />
-                <span className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-                  {user.name} · {getRoleLabel(user.role)}
+                <span className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                  <span>
+                    {user.name} · {getRoleLabel(user.role)}
+                  </span>
                 </span>
                 <motion.button
                   whileTap={{ scale: 0.94 }}
@@ -139,7 +143,23 @@ export default function Navbar({ user = null }) {
               </div>
             </>
           ) : (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
+              {isHomePublic && (
+                <div className="hidden items-center gap-5 border-r border-zinc-200 pr-5 text-xs font-semibold text-zinc-500 dark:border-zinc-800 dark:text-zinc-400 md:flex">
+                  <a href="#muammo-yechim" className="hover:text-zinc-900 dark:hover:text-white">
+                    Solishtirish
+                  </a>
+                  <a href="#scroll-story" className="hover:text-zinc-900 dark:hover:text-white">
+                    Bosqichlar
+                  </a>
+                  <a href="#telegram-bot" className="hover:text-zinc-900 dark:hover:text-white">
+                    Telegram bot
+                  </a>
+                  <a href="#savollar" className="hover:text-zinc-900 dark:hover:text-white">
+                    Savollar
+                  </a>
+                </div>
+              )}
               <ThemeToggle />
               <Link
                 href="/login"
@@ -214,6 +234,31 @@ export default function Navbar({ user = null }) {
               </>
             ) : (
               <>
+                {isHomePublic && (
+                  <div className="mb-1 flex flex-col gap-1 border-b border-zinc-100 pb-2 dark:border-zinc-800">
+                    <a
+                      href="#scroll-story"
+                      onClick={() => setMenuOpen(false)}
+                      className="rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400"
+                    >
+                      Qanday ishlaydi
+                    </a>
+                    <a
+                      href="#telegram-bot"
+                      onClick={() => setMenuOpen(false)}
+                      className="rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400"
+                    >
+                      Telegram bot
+                    </a>
+                    <a
+                      href="#savollar"
+                      onClick={() => setMenuOpen(false)}
+                      className="rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400"
+                    >
+                      Savollar
+                    </a>
+                  </div>
+                )}
                 <Link
                   href="/login"
                   onClick={() => setMenuOpen(false)}

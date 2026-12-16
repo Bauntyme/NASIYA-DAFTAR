@@ -64,12 +64,26 @@ export function formatDate(dateValue) {
 
 export function toInputDate(dateValue) {
   if (!dateValue) {
-    const nextWeek = new Date();
-    nextWeek.setDate(nextWeek.getDate() + 7);
-    return nextWeek.toISOString().slice(0, 10);
+    return addDaysToInputDate(7);
   }
   const date = new Date(dateValue);
   return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
+}
+
+export function addDaysToInputDate(days = 7) {
+  const target = new Date();
+  target.setDate(target.getDate() + days);
+  return target.toISOString().slice(0, 10);
+}
+
+export function getDebtBadgeStatus(stats) {
+  if (!stats || stats.totalCount === 0) {
+    return null;
+  }
+  if (stats.remainingAmount === 0) {
+    return 'paid';
+  }
+  return stats.paidAmount > 0 ? 'partial' : 'unpaid';
 }
 
 export function getInitials(rawName) {

@@ -400,7 +400,7 @@ export default function LandingShowcase({ user }) {
               <div className="flex items-center gap-2.5">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-white">
                   <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M21.9 4.6L18.4 20.1c-.3 1.2-1 1.5-2 .9l-5.5-4.1-2.6 2.6c-.3.3-.5.5-1.1.5l.4-5.6L17.9 5.1c.4-.4-.1-.6-.7-.2L4.5 12.9l-5.4-1.7c-1.2-.4-1.2-1.2.3-1.8L20.5 3.3c1-.4 1.8.2 1.4 1.3z" />
+                    <path d="M21.8 4.4L18.5 19.8c-.2 1.1-.9 1.4-1.8.9l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5L17.8 6.6c.4-.3-.1-.5-.6-.2L6 13.5l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.2 3.2c.9-.3 1.7.2 1.6 1.2z" />
                   </svg>
                 </span>
                 <div>

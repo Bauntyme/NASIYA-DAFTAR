@@ -8,6 +8,7 @@ import { getRoleLabel } from '../lib/routes';
 import AlertBanner from './AlertBanner';
 import AnimatedNumber from './AnimatedNumber';
 import ConfirmDialog from './ConfirmDialog';
+import SearchBar from './SearchBar';
 
 export default function AdminClient({ token, initialData, initialError = '' }) {
   const [stats, setStats] = useState(
@@ -110,36 +111,60 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
       transition={{ duration: 0.24 }}
       className="space-y-5"
     >
-      <section>
-        <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
-          Admin panel
-        </h1>
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          Do‘konlar ro‘yxati va umumiy qarz ko‘rsatkichlari.
-        </p>
+      <section className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
+            Admin panel
+          </h1>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            Do‘konlar, foydalanuvchilar holati va umumiy qarz ko‘rsatkichlari.
+          </p>
+        </div>
+
+        <motion.button
+          whileTap={{ scale: 0.96 }}
+          type="button"
+          disabled={loading}
+          onClick={() => loadOverview({ nextPage: pagination.page })}
+          className="self-start rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-800 dark:bg-surfaceDark dark:text-zinc-200"
+        >
+          {loading ? 'Yangilanmoqda...' : 'Yangilash'}
+        </motion.button>
       </section>
 
-      <section className="grid grid-cols-2 divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-surfaceDark lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+      <section className="grid grid-cols-2 divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white shadow-sm dark:divide-zinc-800 dark:border-zinc-800 dark:bg-surfaceDark lg:grid-cols-4 lg:divide-x lg:divide-y-0">
         <div className="p-4 sm:p-5">
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Jami do‘konlar</p>
+          <p className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-zinc-400" />
+            Jami akkauntlar
+          </p>
           <p className="tabular-nums mt-1.5 text-xl font-extrabold text-zinc-900 dark:text-white">
             <AnimatedNumber value={stats.totalUsers} mode="count" />
           </p>
         </div>
         <div className="border-l border-zinc-100 p-4 dark:border-zinc-800 sm:p-5 lg:border-l-0">
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Faol akkauntlar</p>
+          <p className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+            Faol akkauntlar
+          </p>
           <p className="tabular-nums mt-1.5 text-xl font-extrabold text-primary dark:text-emerald-400">
             <AnimatedNumber value={stats.activeUsers} mode="count" />
           </p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Jami mijozlar</p>
+          <p className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            Jami mijozlar
+          </p>
           <p className="tabular-nums mt-1.5 text-xl font-extrabold text-zinc-900 dark:text-white">
             <AnimatedNumber value={stats.totalCustomers} mode="count" />
           </p>
         </div>
         <div className="border-l border-zinc-100 p-4 dark:border-zinc-800 sm:p-5 lg:border-l-0">
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Umumiy qolgan qarz</p>
+          <p className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+            Umumiy qolgan qarz
+          </p>
           <p className="tabular-nums mt-1.5 text-xl font-extrabold text-zinc-900 dark:text-white">
             <AnimatedNumber value={stats.platformRemainingDebt} />
           </p>
@@ -150,32 +175,22 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
 
       <section className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-surfaceDark sm:p-5">
-        <form
+        <SearchBar
+          id="adminSearch"
+          label="Do‘kon yoki foydalanuvchi qidirish"
+          value={search}
+          onChange={setSearch}
           onSubmit={(e) => {
             e.preventDefault();
             loadOverview({ nextSearch: search, nextPage: 1 });
           }}
-          className="flex max-w-md gap-2"
-        >
-          <label htmlFor="adminSearch" className="sr-only">
-            Do‘kon yoki foydalanuvchi qidirish
-          </label>
-          <input
-            id="adminSearch"
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Ism, email, do‘kon yoki telefon..."
-            className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm text-zinc-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
-          />
-          <motion.button
-            whileTap={{ scale: 0.96 }}
-            type="submit"
-            className="rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
-          >
-            Qidirish
-          </motion.button>
-        </form>
+          onClear={() => {
+            setSearch('');
+            loadOverview({ nextSearch: '', nextPage: 1 });
+          }}
+          placeholder="Ism, email, do‘kon yoki telefon..."
+          loading={loading}
+        />
 
         {loading && users.length > 0 && (
           <div className="mt-3 h-0.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
@@ -194,14 +209,27 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
           </div>
         ) : users.length === 0 ? (
           <div className="mt-4 rounded-xl border border-dashed border-zinc-200 py-10 text-center text-sm text-zinc-500 dark:border-zinc-800">
-            Foydalanuvchi topilmadi
+            <p>Foydalanuvchi topilmadi</p>
+            {search && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  loadOverview({ nextSearch: '', nextPage: 1 });
+                }}
+                className="mt-3 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-200"
+              >
+                Barcha foydalanuvchilarni ko‘rsatish
+              </button>
+            )}
           </div>
         ) : (
-          <div
-            className={`mt-4 overflow-x-auto transition-opacity ${
-              loading ? 'opacity-60' : 'opacity-100'
-            }`}
-          >
+          <>
+            <div
+              className={`mt-4 hidden overflow-x-auto transition-opacity md:block ${
+                loading ? 'opacity-60' : 'opacity-100'
+              }`}
+            >
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-zinc-100 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
@@ -243,17 +271,38 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
                         {item.email && <p className="text-xs text-zinc-500 dark:text-zinc-500">{item.email}</p>}
                       </td>
                       <td className="px-3 py-3.5">
-                        <span
-                          className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
-                            item.role === 'admin'
-                              ? 'bg-emerald-50 text-primaryDark dark:bg-emerald-950/60 dark:text-emerald-300'
-                              : item.role === 'customer'
-                              ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
-                              : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
-                          }`}
-                        >
-                          {getRoleLabel(item.role)}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
+                              item.role === 'admin'
+                                ? 'bg-emerald-50 text-primaryDark dark:bg-emerald-950/60 dark:text-emerald-300'
+                                : item.role === 'customer'
+                                ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
+                                : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
+                            }`}
+                          >
+                            {getRoleLabel(item.role)}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                              item.isActive
+                                ? 'bg-emerald-50/70 text-primaryDark dark:bg-emerald-950/40 dark:text-emerald-300'
+                                : 'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300'
+                            }`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                item.isActive ? 'bg-primary' : 'bg-red-500'
+                              }`}
+                            />
+                            {item.isActive ? 'Faol' : 'Bloklangan'}
+                          </span>
+                          {item.telegramConnected && (
+                            <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                              Bot ✓
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="tabular-nums px-3 py-3.5">{item.customersCount}</td>
                       <td className="tabular-nums px-3 py-3.5 font-semibold">
@@ -295,7 +344,83 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
                 </AnimatePresence>
               </tbody>
             </table>
-          </div>
+            </div>
+
+            <div
+              className={`mt-4 space-y-3 transition-opacity md:hidden ${
+                loading ? 'opacity-60' : 'opacity-100'
+              }`}
+            >
+              <AnimatePresence initial={false}>
+                {users.map((item, index) => (
+                  <motion.article
+                    layout
+                    key={item.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.2, delay: Math.min(index, 5) * 0.03 }}
+                    className="rounded-xl border border-zinc-200 bg-canvasLight p-4 dark:border-zinc-800 dark:bg-canvasDark"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-200/80 text-xs font-bold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                          {getInitials(item.shopName || item.name)}
+                        </span>
+                        <div>
+                          <p className="text-sm font-bold text-zinc-900 dark:text-white">
+                            {item.shopName || 'Shaxsiy kabinet'}
+                          </p>
+                          <p className="text-xs text-zinc-500 dark:text-zinc-400">{item.name}</p>
+                        </div>
+                      </div>
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                          item.isActive
+                            ? 'bg-emerald-50 text-primaryDark dark:bg-emerald-950/60 dark:text-emerald-300'
+                            : 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300'
+                        }`}
+                      >
+                        {item.isActive ? 'Faol' : 'Bloklangan'}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <span>{item.phone}</span>
+                      <span>• {getRoleLabel(item.role)}</span>
+                      <span>• {item.customersCount} ta mijoz</span>
+                      <span className="font-semibold text-zinc-900 dark:text-white">
+                        • {formatMoney(item.remainingDebt)}
+                      </span>
+                    </div>
+
+                    {item.role !== 'admin' && (
+                      <div className="mt-3 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleUser(item)}
+                          className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
+                            item.isActive
+                              ? 'border border-amber-300 text-amber-700 dark:border-amber-800 dark:text-amber-300'
+                              : 'bg-emerald-50 text-primaryDark dark:bg-emerald-950 dark:text-emerald-300'
+                          }`}
+                        >
+                          {item.isActive ? 'Bloklash' : 'Faollashtirish'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmUser(item)}
+                          className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 dark:border-red-900 dark:text-red-400"
+                        >
+                          O‘chirish
+                        </button>
+                      </div>
+                    )}
+                  </motion.article>
+                ))}
+              </AnimatePresence>
+            </div>
+          </>
         )}
 
         <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-4 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">

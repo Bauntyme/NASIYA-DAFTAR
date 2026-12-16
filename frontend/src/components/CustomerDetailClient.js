@@ -8,6 +8,7 @@ import {
   formatDate,
   formatMoney,
   formatMoneyInput,
+  getDebtBadgeStatus,
   getInitials,
   parseMoneyInput,
   toInputDate,
@@ -15,6 +16,7 @@ import {
 import AlertBanner from './AlertBanner';
 import AnimatedNumber from './AnimatedNumber';
 import ConfirmDialog from './ConfirmDialog';
+import { AmountPresets, DueDatePresets } from './QuickDebtPresets';
 import StatusBadge from './StatusBadge';
 
 const FIELD_CLASS =
@@ -289,9 +291,17 @@ export default function CustomerDetailClient({
               {getInitials(customer.fullName)}
             </span>
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
-                {customer.fullName}
-              </h1>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
+                  {customer.fullName}
+                </h1>
+                {customer.stats.totalCount > 0 && (
+                  <StatusBadge
+                    status={getDebtBadgeStatus(customer.stats)}
+                    isOverdue={customer.stats.overdueCount > 0}
+                  />
+                )}
+              </div>
               <p className="text-sm text-zinc-500 dark:text-zinc-400">
                 {customer.phone} {customer.note ? `• ${customer.note}` : ''}
               </p>
@@ -313,7 +323,7 @@ export default function CustomerDetailClient({
               viewBox="0 0 24 24"
               fill="currentColor"
             >
-              <path d="M21.9 4.6L18.4 20.1c-.3 1.2-1 1.5-2 .9l-5.5-4.1-2.6 2.6c-.3.3-.5.5-1.1.5l.4-5.6L17.9 5.1c.4-.4-.1-.6-.7-.2L4.5 12.9l-5.4-1.7c-1.2-.4-1.2-1.2.3-1.8L20.5 3.3c1-.4 1.8.2 1.4 1.3z" />
+              <path d="M21.8 4.4L18.5 19.8c-.2 1.1-.9 1.4-1.8.9l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5L17.8 6.6c.4-.3-.1-.5-.6-.2L6 13.5l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.2 3.2c.9-.3 1.7.2 1.6 1.2z" />
             </svg>
             <span>{reminding ? 'Yuborilmoqda...' : 'Telegramdan eslatish'}</span>
           </motion.button>
@@ -433,6 +443,7 @@ export default function CustomerDetailClient({
                   placeholder="150 000"
                   className={FIELD_CLASS}
                 />
+                {!editingDebt && <AmountPresets onSelect={setAmountText} />}
               </div>
 
               <div>
@@ -462,6 +473,7 @@ export default function CustomerDetailClient({
                   onChange={(e) => setDueDate(e.target.value)}
                   className={FIELD_CLASS}
                 />
+                {!editingDebt && <DueDatePresets onSelect={setDueDate} />}
               </div>
 
               {editingDebt && (
@@ -542,11 +554,24 @@ export default function CustomerDetailClient({
                 placeholder="To‘lov summasi"
                 className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm text-zinc-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white sm:max-w-xs"
               />
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                {[0.25, 0.5].map((ratio) => {
+                  const part = Math.max(1, Math.round(payingDebt.remainingAmount * ratio));
+                  return (
+                    <button
+                      key={ratio}
+                      type="button"
+                      onClick={() => setPaymentText(formatMoneyInput(part))}
+                      className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+                    >
+                      {Math.round(ratio * 100)}% ({formatMoneyInput(part)})
+                    </button>
+                  );
+                })}
                 <button
                   type="button"
                   onClick={() => setPaymentText(formatMoneyInput(payingDebt.remainingAmount))}
-                  className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+                  className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-primaryDark hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300"
                 >
                   To‘liq yopish
                 </button>
@@ -573,8 +598,21 @@ export default function CustomerDetailClient({
       <section className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-surfaceDark sm:p-5">
         <h2 className="text-base font-bold text-zinc-900 dark:text-white">Qarzlar ro‘yxati</h2>
 
-        {loading ? (
-          <div className="py-10 text-center text-sm text-zinc-500">Yuklanmoqda...</div>
+        {loading && debts.length > 0 && (
+          <div className="mt-3 h-0.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+            <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
+          </div>
+        )}
+
+        {loading && debts.length === 0 ? (
+          <div className="mt-4 space-y-2.5">
+            {[1, 2, 3].map((row) => (
+              <div
+                key={row}
+                className="shimmer-box h-20 rounded-xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900"
+              />
+            ))}
+          </div>
         ) : debts.length === 0 ? (
           <div className="mt-4 rounded-xl border border-dashed border-zinc-200 py-10 text-center dark:border-zinc-800">
             <p className="text-sm font-semibold text-zinc-900 dark:text-white">
@@ -585,7 +623,11 @@ export default function CustomerDetailClient({
             </p>
           </div>
         ) : (
-          <div className="mt-4 space-y-2.5">
+          <div
+            className={`mt-4 space-y-2.5 transition-opacity ${
+              loading ? 'opacity-60' : 'opacity-100'
+            }`}
+          >
             <AnimatePresence initial={false}>
               {debts.map((debt, index) => {
                 const percent = debt.amount > 0 ? Math.round((debt.paidAmount / debt.amount) * 100) : 0;
