@@ -8,7 +8,6 @@ import { getRoleLabel } from '../lib/routes';
 import AlertBanner from './AlertBanner';
 import AnimatedNumber from './AnimatedNumber';
 import ConfirmDialog from './ConfirmDialog';
-import SpotlightCard from './SpotlightCard';
 
 export default function AdminClient({ token, initialData, initialError = '' }) {
   const [stats, setStats] = useState(
@@ -120,37 +119,32 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
         </p>
       </section>
 
-      <SpotlightCard
-        hoverLift={0}
-        className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-surfaceDark"
-      >
-        <section className="grid grid-cols-2 divide-y divide-zinc-100 dark:divide-zinc-800 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-          <div className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Jami do‘konlar</p>
-            <p className="tabular-nums mt-1.5 text-xl font-extrabold text-zinc-900 dark:text-white">
-              <AnimatedNumber value={stats.totalUsers} mode="count" />
-            </p>
-          </div>
-          <div className="border-l border-zinc-100 p-4 dark:border-zinc-800 sm:p-5 lg:border-l-0">
-            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Faol akkauntlar</p>
-            <p className="tabular-nums mt-1.5 text-xl font-extrabold text-primary dark:text-emerald-400">
-              <AnimatedNumber value={stats.activeUsers} mode="count" />
-            </p>
-          </div>
-          <div className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Jami mijozlar</p>
-            <p className="tabular-nums mt-1.5 text-xl font-extrabold text-zinc-900 dark:text-white">
-              <AnimatedNumber value={stats.totalCustomers} mode="count" />
-            </p>
-          </div>
-          <div className="border-l border-zinc-100 p-4 dark:border-zinc-800 sm:p-5 lg:border-l-0">
-            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Umumiy qolgan qarz</p>
-            <p className="tabular-nums mt-1.5 text-xl font-extrabold text-zinc-900 dark:text-white">
-              <AnimatedNumber value={stats.platformRemainingDebt} />
-            </p>
-          </div>
-        </section>
-      </SpotlightCard>
+      <section className="grid grid-cols-2 divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-surfaceDark lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Jami do‘konlar</p>
+          <p className="tabular-nums mt-1.5 text-xl font-extrabold text-zinc-900 dark:text-white">
+            <AnimatedNumber value={stats.totalUsers} mode="count" />
+          </p>
+        </div>
+        <div className="border-l border-zinc-100 p-4 dark:border-zinc-800 sm:p-5 lg:border-l-0">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Faol akkauntlar</p>
+          <p className="tabular-nums mt-1.5 text-xl font-extrabold text-primary dark:text-emerald-400">
+            <AnimatedNumber value={stats.activeUsers} mode="count" />
+          </p>
+        </div>
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Jami mijozlar</p>
+          <p className="tabular-nums mt-1.5 text-xl font-extrabold text-zinc-900 dark:text-white">
+            <AnimatedNumber value={stats.totalCustomers} mode="count" />
+          </p>
+        </div>
+        <div className="border-l border-zinc-100 p-4 dark:border-zinc-800 sm:p-5 lg:border-l-0">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Umumiy qolgan qarz</p>
+          <p className="tabular-nums mt-1.5 text-xl font-extrabold text-zinc-900 dark:text-white">
+            <AnimatedNumber value={stats.platformRemainingDebt} />
+          </p>
+        </div>
+      </section>
 
       <AlertBanner type="error" message={error} onClose={() => setError('')} />
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />

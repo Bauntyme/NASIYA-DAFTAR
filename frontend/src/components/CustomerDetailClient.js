@@ -15,7 +15,6 @@ import {
 import AlertBanner from './AlertBanner';
 import AnimatedNumber from './AnimatedNumber';
 import ConfirmDialog from './ConfirmDialog';
-import SpotlightCard from './SpotlightCard';
 import StatusBadge from './StatusBadge';
 
 const FIELD_CLASS =
@@ -330,11 +329,7 @@ export default function CustomerDetailClient({
       </div>
 
       {/* Yagona 3 ustunli statistika paneli */}
-      <SpotlightCard
-        hoverLift={0}
-        className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-surfaceDark"
-      >
-        <section className="grid divide-y divide-zinc-100 dark:divide-zinc-800 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <section className="grid divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-surfaceDark sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="p-5">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Qolgan umumiy qarz</p>
           <p className="tabular-nums mt-1.5 text-xl font-extrabold text-zinc-900 dark:text-white">
@@ -407,7 +402,6 @@ export default function CustomerDetailClient({
           )}
         </div>
       </section>
-      </SpotlightCard>
 
       <AlertBanner type="error" message={error} onClose={() => setError('')} />
       <AlertBanner type="success" message={success} onClose={() => setSuccess('')} />
