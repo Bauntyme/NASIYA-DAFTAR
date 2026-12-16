@@ -16,6 +16,7 @@ import {
 import AlertBanner from './AlertBanner';
 import AnimatedNumber from './AnimatedNumber';
 import ConfirmDialog from './ConfirmDialog';
+import StatusBadge from './StatusBadge';
 
 const FILTER_OPTIONS = [
   { key: 'all', label: 'Hammasi' },
@@ -26,6 +27,16 @@ const FILTER_OPTIONS = [
 
 const FIELD_CLASS =
   'mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm text-zinc-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white';
+
+function getCustomerBadgeStatus(stats) {
+  if (!stats || stats.totalCount === 0) {
+    return null;
+  }
+  if (stats.remainingAmount === 0) {
+    return 'paid';
+  }
+  return stats.paidAmount > 0 ? 'partial' : 'unpaid';
+}
 
 function getDebtColorClass(stats) {
   if (stats.overdueCount > 0) {
@@ -739,7 +750,13 @@ export default function DashboardClient({ user, token, initialData, initialError
           </div>
         </div>
 
-        {loading ? (
+        {loading && items.length > 0 && (
+          <div className="mt-3 h-0.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+            <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
+          </div>
+        )}
+
+        {loading && items.length === 0 ? (
           <div className="mt-4 space-y-2.5">
             {[1, 2, 3].map((row) => (
               <div
@@ -757,7 +774,11 @@ export default function DashboardClient({ user, token, initialData, initialError
           </div>
         ) : (
           <>
-            <div className="mt-4 hidden overflow-x-auto md:block">
+            <div
+              className={`mt-4 hidden overflow-x-auto transition-opacity md:block ${
+                loading ? 'opacity-60' : 'opacity-100'
+              }`}
+            >
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-zinc-100 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
@@ -798,9 +819,17 @@ export default function DashboardClient({ user, token, initialData, initialError
                           {customer.phone}
                         </td>
                         <td className="tabular-nums px-3 py-3.5 font-bold">
-                          <span className={getDebtColorClass(customer.stats)}>
-                            <AnimatedNumber value={customer.stats.remainingAmount} />
-                          </span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={getDebtColorClass(customer.stats)}>
+                              <AnimatedNumber value={customer.stats.remainingAmount} />
+                            </span>
+                            {customer.stats.totalCount > 0 && (
+                              <StatusBadge
+                                status={getCustomerBadgeStatus(customer.stats)}
+                                isOverdue={customer.stats.overdueCount > 0}
+                              />
+                            )}
+                          </div>
                         </td>
                         <td className="px-3 py-3.5 text-zinc-500 dark:text-zinc-400">
                           {formatDate(customer.stats.nearestDueDate)}
@@ -844,7 +873,11 @@ export default function DashboardClient({ user, token, initialData, initialError
               </table>
             </div>
 
-            <div className="mt-4 space-y-3 md:hidden">
+            <div
+              className={`mt-4 space-y-3 transition-opacity md:hidden ${
+                loading ? 'opacity-60' : 'opacity-100'
+              }`}
+            >
               <AnimatePresence initial={false}>
                 {items.map((customer, index) => (
                   <motion.article
@@ -871,9 +904,19 @@ export default function DashboardClient({ user, token, initialData, initialError
                           <p className="text-xs text-zinc-500 dark:text-zinc-400">{customer.phone}</p>
                         </div>
                       </div>
-                      <span className={`tabular-nums text-sm font-bold ${getDebtColorClass(customer.stats)}`}>
-                        <AnimatedNumber value={customer.stats.remainingAmount} />
-                      </span>
+                      <div className="text-right">
+                        <span className={`tabular-nums text-sm font-bold ${getDebtColorClass(customer.stats)}`}>
+                          <AnimatedNumber value={customer.stats.remainingAmount} />
+                        </span>
+                        {customer.stats.totalCount > 0 && (
+                          <div className="mt-1">
+                            <StatusBadge
+                              status={getCustomerBadgeStatus(customer.stats)}
+                              isOverdue={customer.stats.overdueCount > 0}
+                            />
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     {customer.note && (

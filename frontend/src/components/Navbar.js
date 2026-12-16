@@ -2,13 +2,12 @@
 
 import { AnimatePresence, motion, useScroll } from 'framer-motion';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { getHomeRouteForRole, getRoleLabel } from '../lib/routes';
 import ThemeToggle from './ThemeToggle';
 
 export default function Navbar({ user = null }) {
-  const router = useRouter();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -33,8 +32,7 @@ export default function Navbar({ user = null }) {
     setLoggingOut(true);
     try {
       await fetch('/api/session', { method: 'DELETE' });
-      router.push('/login');
-      router.refresh();
+      window.location.assign('/login');
     } finally {
       setLoggingOut(false);
     }

@@ -4,8 +4,48 @@ import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'fra
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { warmBackend } from '../lib/api';
+import { formatMoney } from '../lib/format';
 import { getHomeRouteForRole } from '../lib/routes';
 import AnimatedNumber from './AnimatedNumber';
+
+const HERO_CUSTOMERS = [
+  {
+    id: 'c1',
+    init: 'OT',
+    name: 'Otabek Tursunov',
+    item: 'Un, yog‘, shakar',
+    amount: 250000,
+    group: 'active',
+    tag: 'Faol',
+    tagClass: 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+  },
+  {
+    id: 'c2',
+    init: 'DK',
+    name: 'Dilnoza Karimova',
+    item: 'Sut, non, choy',
+    amount: 85000,
+    group: 'active',
+    tag: 'Qisman',
+    tagClass: 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
+  },
+  {
+    id: 'c3',
+    init: 'SA',
+    name: 'Sardor Alimov',
+    item: 'Xo‘jalik mollari',
+    amount: 0,
+    group: 'paid',
+    tag: 'To‘langan',
+    tagClass: 'bg-emerald-50 text-primaryDark dark:bg-emerald-950/60 dark:text-emerald-300',
+  },
+];
+
+const HERO_FILTERS = [
+  { id: 'all', label: 'Hammasi' },
+  { id: 'active', label: 'Qarzi borlar' },
+  { id: 'paid', label: 'To‘langan' },
+];
 
 const STORY_STEPS = [
   {
@@ -30,7 +70,7 @@ const STORY_STEPS = [
   },
 ];
 
-const SCROLL_ROW_TOP = [
+const MARQUEE_TOP = [
   'Oziq-ovqat do‘konlari',
   'Mini-marketlar',
   'Xo‘jalik mollari',
@@ -39,56 +79,58 @@ const SCROLL_ROW_TOP = [
   'Savdo nuqtalari',
 ];
 
-const SCROLL_ROW_BOTTOM = [
-  'Tezkor qidiruv va filtr',
-  'Sotuvchi va Mijoz kabineti',
+const MARQUEE_BOTTOM = [
   'Qisman to‘lov hisobi',
-  'Telegram /qarzim buyrug‘i',
-  'Muddati o‘tganlar ro‘yxati',
+  'Mijoz shaxsiy kabineti',
+  'Telegram eslatmalar',
+  'Tezkor qidiruv va filtr',
+  'Aniq qoldiq tarixi',
   'Telefon va kompyuterga mos',
 ];
 
+const SAMPLE_CLIENTS = [
+  { name: 'Otabek Tursunov', phone: '+998 90 123 45 67', note: 'Doimiy xaridor' },
+  { name: 'Dilnoza Karimova', phone: '+998 93 456 78 90', note: '14-uy, qo‘shni' },
+];
+
+const PRESET_AMOUNTS = [150000, 250000, 500000];
+
 export default function LandingShowcase({ user }) {
+  const [heroFilter, setHeroFilter] = useState('all');
+  const [selectedHeroId, setSelectedHeroId] = useState('c1');
+
   const [activeStage, setActiveStage] = useState(0);
+  const [sampleClientIdx, setSampleClientIdx] = useState(0);
+  const [sampleDebtSum, setSampleDebtSum] = useState(250000);
   const [simPaid, setSimPaid] = useState(100000);
+  const [botSentDemo, setBotSentDemo] = useState(false);
+
   const [roleView, setRoleView] = useState('seller');
   const [showTopBtn, setShowTopBtn] = useState(false);
 
-  const simTotal = 250000;
-  const simRemaining = Math.max(0, simTotal - simPaid);
-  const simPercent = Math.round((simPaid / simTotal) * 100);
+  const simTotal = sampleDebtSum;
+  const clampedPaid = Math.min(simPaid, simTotal);
+  const simRemaining = Math.max(0, simTotal - clampedPaid);
+  const simPercent = simTotal > 0 ? Math.round((clampedPaid / simTotal) * 100) : 0;
 
-  const heroCardsRef = useRef(null);
+  const heroPanelRef = useRef(null);
   const storyRef = useRef(null);
-  const trackRef = useRef(null);
 
   const { scrollY, scrollYProgress } = useScroll();
   const topProgress = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
 
-  // Hero ikkita oynasi scroll qilganda yonlarga silliq siljishi
   const { scrollYProgress: heroScroll } = useScroll({
-    target: heroCardsRef,
+    target: heroPanelRef,
     offset: ['start end', 'end start'],
   });
-  const leftCardY = useTransform(heroScroll, [0, 0.5, 1], [24, 0, -18]);
-  const leftCardX = useTransform(heroScroll, [0, 0.5, 1], [12, 0, -12]);
-  const rightCardY = useTransform(heroScroll, [0, 0.5, 1], [36, 0, -28]);
-  const rightCardX = useTransform(heroScroll, [0, 0.5, 1], [-12, 0, 12]);
+  const heroPanelY = useTransform(heroScroll, [0, 0.5, 1], [16, 0, -24]);
+  const heroPanelScale = useTransform(heroScroll, [0, 0.5, 1], [0.98, 1.01, 0.99]);
 
-  // Sticky scroll hikoyasi (4 bosqichni scroll foiziga bog'lash)
   const { scrollYProgress: storyProgress } = useScroll({
     target: storyRef,
     offset: ['start center', 'end center'],
   });
   const storyScaleY = useSpring(storyProgress, { stiffness: 200, damping: 30 });
-
-  // G'ildirak bilan chap-o'ngga yuruvchi ikki qator
-  const { scrollYProgress: trackProgress } = useScroll({
-    target: trackRef,
-    offset: ['start end', 'end start'],
-  });
-  const trackLeftX = useTransform(trackProgress, [0, 1], [50, -150]);
-  const trackRightX = useTransform(trackProgress, [0, 1], [-150, 50]);
 
   useEffect(() => {
     warmBackend();
@@ -121,6 +163,15 @@ export default function LandingShowcase({ user }) {
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   }
 
+  const visibleHeroCustomers = HERO_CUSTOMERS.filter((item) => {
+    if (heroFilter === 'all') return true;
+    return item.group === heroFilter;
+  });
+
+  const heroTotalLeft = visibleHeroCustomers.reduce((acc, item) => acc + item.amount, 0);
+  const activeHeroCustomer =
+    HERO_CUSTOMERS.find((item) => item.id === selectedHeroId) || HERO_CUSTOMERS[0];
+
   return (
     <div className="overflow-x-clip">
       {/* Yuqoridagi scroll chizig'i */}
@@ -130,174 +181,266 @@ export default function LandingShowcase({ user }) {
         className="fixed left-0 right-0 top-0 z-50 h-0.5 origin-left bg-primary"
       />
 
-      {/* 1. Bosh ekran — Kirish va ro'yxatdan o'tish kartalari pastda */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] text-zinc-900 dark:text-white sm:text-5xl lg:text-6xl"
-          >
-            Do‘kon nasiyasi uchun tartibli daftar.
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
-            className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-lg"
-          >
-            Qarz yozish, bo‘lib to‘lash va Telegramda eslatish — ortiqcha murakkabliksiz, telefonda
-            ham, kompyuterda ham tez ishlaydi.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.14 }}
-            className="mt-8 flex flex-wrap items-center justify-center gap-4"
-          >
-            <motion.button
-              whileTap={{ scale: 0.96 }}
-              type="button"
-              onClick={() => scrollToSection('scroll-story')}
-              className="inline-flex items-center gap-2 rounded-xl bg-forest px-6 py-3.5 text-sm font-semibold text-white hover:bg-primaryDark dark:bg-primary"
+      {/* 1. Assimetrik Interaktiv Hero (chapda sarlavha, o'ngda jonli filtrlanadigan daftar + tortiladigan karta) */}
+      <section className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pb-24 sm:pt-16">
+        <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <motion.h1
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] text-zinc-900 dark:text-white sm:text-5xl lg:text-6xl"
             >
-              <span>Qanday ishlashini ko‘ring</span>
-              <span aria-hidden="true" className="scroll-cue inline-block">
-                ↓
-              </span>
-            </motion.button>
+              Do‘kon nasiyasi uchun tartibli daftar.
+            </motion.h1>
 
-            {user ? (
-              <Link
-                href={getHomeRouteForRole(user.role)}
-                className="text-sm font-semibold text-zinc-900 underline decoration-zinc-300 underline-offset-4 hover:decoration-primary dark:text-white"
-              >
-                Kabinetga o‘tish →
-              </Link>
-            ) : (
-              <button
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.08 }}
+              className="mt-5 max-w-lg text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-lg"
+            >
+              Qarz yozish, bo‘lib to‘lash va Telegramda eslatish — telefonda ham, kompyuterda ham
+              tez va aniq ishlaydi.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.14 }}
+              className="mt-8 flex flex-wrap items-center gap-4"
+            >
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.96 }}
                 type="button"
-                onClick={() => scrollToSection('boshlash')}
-                className="text-sm font-semibold text-zinc-600 underline decoration-zinc-300 underline-offset-4 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
+                onClick={() => scrollToSection('scroll-story')}
+                className="inline-flex items-center gap-2 rounded-xl bg-forest px-6 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-primaryDark dark:bg-primary"
               >
-                Kirish yoki ro‘yxatdan o‘tish
-              </button>
-            )}
-          </motion.div>
-        </div>
+                <span>Qanday ishlashini ko‘ring</span>
+                <span aria-hidden="true" className="scroll-cue inline-block">
+                  ↓
+                </span>
+              </motion.button>
 
-        {/* Scroll qilganda yonlarga ochiladigan ikkita ekran namunasi */}
-        <div
-          ref={heroCardsRef}
-          className="mx-auto mt-14 grid max-w-5xl items-start gap-6 md:grid-cols-12"
-        >
-          <motion.div
-            style={{ y: leftCardY, x: leftCardX }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.18 }}
-            className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-surfaceDark md:col-span-7"
-          >
-            <div className="flex items-center justify-between border-b border-zinc-100 bg-canvasLight px-5 py-3 dark:border-zinc-800 dark:bg-zinc-900/60">
-              <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
-                Sotuvchi daftari
-              </span>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">Namuna ko‘rinish</span>
-            </div>
-            <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
-              {[
-                { name: 'Otabek Tursunov', item: 'Un, yog‘, shakar', sum: '250 000 so‘m', tag: 'Faol' },
-                { name: 'Dilnoza Karimova', item: 'Sut, non, choy', sum: '85 000 so‘m', tag: 'Qisman' },
-                { name: 'Sardor Alimov', item: 'Xo‘jalik mollari', sum: '0 so‘m', tag: 'Yopilgan' },
-              ].map((row) => (
-                <div key={row.name} className="flex items-center justify-between px-5 py-3.5">
-                  <div>
-                    <p className="text-sm font-semibold text-zinc-900 dark:text-white">{row.name}</p>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">{row.item}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="tabular-nums text-sm font-bold text-zinc-900 dark:text-white">
-                      {row.sum}
-                    </p>
-                    <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                      {row.tag}
-                    </span>
-                  </div>
+              {user ? (
+                <Link
+                  href={getHomeRouteForRole(user.role)}
+                  className="text-sm font-semibold text-zinc-900 underline decoration-zinc-300 underline-offset-4 hover:decoration-primary dark:text-white"
+                >
+                  Kabinetga o‘tish →
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('boshlash')}
+                  className="text-sm font-semibold text-zinc-700 underline decoration-zinc-300 underline-offset-4 hover:text-primary hover:decoration-primary dark:text-zinc-300"
+                >
+                  Kirish yoki ro‘yxatdan o‘tish
+                </button>
+              )}
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, delay: 0.22 }}
+              className="mt-10 grid grid-cols-3 gap-4 border-t border-zinc-200 pt-6 dark:border-zinc-800"
+            >
+              <div>
+                <p className="text-sm font-bold text-zinc-900 dark:text-white">Tez qidiruv</p>
+                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Ism va raqamdan</p>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-zinc-900 dark:text-white">Aniq qoldiq</p>
+                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">O‘zi ayiriladi</p>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-zinc-900 dark:text-white">Telegram bot</p>
+                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Bir tugmada xabar</p>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* O'ng ustun: Interaktiv filtrlanadigan daftar oynasi + tortib qo'yiladigan Telegram karta */}
+          <div ref={heroPanelRef} className="relative lg:col-span-6">
+            <motion.div
+              style={{ y: heroPanelY, scale: heroPanelScale }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.16 }}
+              className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-lg shadow-zinc-200/50 dark:border-zinc-800 dark:bg-surfaceDark dark:shadow-none"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 bg-canvasLight px-5 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/60">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-forest text-[11px] font-bold text-white dark:bg-primary">
+                    ND
+                  </span>
+                  <span className="text-xs font-bold text-zinc-900 dark:text-white">
+                    Sotuvchi daftari
+                  </span>
                 </div>
-              ))}
-            </div>
-          </motion.div>
+                <span className="tabular-nums text-xs font-semibold text-zinc-600 dark:text-zinc-300">
+                  Jami: <AnimatedNumber value={heroTotalLeft} />
+                </span>
+              </div>
 
-          <motion.div
-            style={{ y: rightCardY, x: rightCardX }}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.24 }}
-            className="rounded-2xl border border-zinc-200 bg-forest p-5 text-white dark:border-emerald-900/60 dark:bg-[#0D1E17] md:col-span-5"
-          >
-            <p className="text-xs font-semibold text-emerald-400">Mijoz kabineti va Telegram</p>
-            <p className="mt-2 text-lg font-bold leading-snug">
-              Xaridor ham o‘z telefonidan qancha qarzi qolganini ko‘rib turadi.
-            </p>
-            <div className="mt-4 rounded-xl bg-white/10 p-3.5 text-xs leading-relaxed text-zinc-200">
-              “Assalomu alaykum! Do‘kondagi joriy nasiya qoldig‘ingiz: 85 000 so‘m.”
-            </div>
-          </motion.div>
+              {/* Interaktiv filtr tugmalari */}
+              <div className="flex gap-1.5 border-b border-zinc-100 px-5 py-2.5 dark:border-zinc-800">
+                {HERO_FILTERS.map((tab) => {
+                  const active = heroFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setHeroFilter(tab.id)}
+                      className={`relative rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                        active
+                          ? 'text-white'
+                          : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="heroFilterPill"
+                          transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                          className="absolute inset-0 rounded-lg bg-forest dark:bg-primary"
+                        />
+                      )}
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                <AnimatePresence mode="popLayout">
+                  {visibleHeroCustomers.map((row) => {
+                    const selected = row.id === selectedHeroId;
+                    return (
+                      <motion.button
+                        layout
+                        key={row.id}
+                        type="button"
+                        onClick={() => setSelectedHeroId(row.id)}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={{ duration: 0.18 }}
+                        className={`flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors ${
+                          selected
+                            ? 'bg-emerald-50/60 dark:bg-emerald-950/25'
+                            : 'hover:bg-zinc-50 dark:hover:bg-zinc-900/40'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xs font-bold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                            {row.init}
+                          </span>
+                          <div>
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-white">
+                              {row.name}
+                            </p>
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400">{row.item}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="tabular-nums text-sm font-bold text-zinc-900 dark:text-white">
+                            {formatMoney(row.amount)}
+                          </p>
+                          <span
+                            className={`mt-0.5 inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold ${row.tagClass}`}
+                          >
+                            {row.tag}
+                          </span>
+                        </div>
+                      </motion.button>
+                    );
+                  })}
+                </AnimatePresence>
+              </div>
+            </motion.div>
+
+            {/* Tortib ko'rish mumkin bo'lgan (drag) suzuvchi Telegram kartochkasi */}
+            <motion.div
+              drag
+              dragConstraints={{ left: -12, right: 12, top: -12, bottom: 12 }}
+              dragElastic={0.25}
+              whileHover={{ scale: 1.02 }}
+              whileDrag={{ scale: 1.04, cursor: 'grabbing' }}
+              title="Ushlab tortib ko‘rishingiz mumkin"
+              className="mt-3 flex cursor-grab items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 shadow-lg shadow-zinc-200/60 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-none sm:ml-auto sm:max-w-xs lg:-mt-4 lg:mr-3"
+            >
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-white">
+                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M21.9 4.6L18.4 20.1c-.3 1.2-1 1.5-2 .9l-5.5-4.1-2.6 2.6c-.3.3-.5.5-1.1.5l.4-5.6L17.9 5.1c.4-.4-.1-.6-.7-.2L4.5 12.9l-5.4-1.7c-1.2-.4-1.2-1.2.3-1.8L20.5 3.3c1-.4 1.8.2 1.4 1.3z" />
+                  </svg>
+                </span>
+                <div>
+                  <p className="text-xs font-bold text-zinc-900 dark:text-white">
+                    {activeHeroCustomer.name}
+                  </p>
+                  <p className="tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400">
+                    Qoldiq: {formatMoney(activeHeroCustomer.amount)}
+                  </p>
+                </div>
+              </div>
+              <span className="text-[10px] font-semibold text-primary">Tortib ko‘ring</span>
+            </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* 2. Scroll g'ildiragiga bog'liq siljiydigan ikki qator */}
+      {/* 2. Doimiy aylanib turuvchi ikki tomonlama lenta */}
       <section
-        ref={trackRef}
-        aria-label="Qulayliklar"
+        aria-label="Qulayliklar lentasi"
         className="border-y border-zinc-200 bg-white py-5 dark:border-zinc-800 dark:bg-surfaceDark"
       >
-        <div className="overflow-hidden">
-          <motion.div style={{ x: trackLeftX }} className="flex w-max items-center gap-6 px-4">
-            {[...SCROLL_ROW_TOP, ...SCROLL_ROW_TOP].map((label, idx) => (
-              <span
+        <div className="marquee-wrap">
+          <div className="marquee-track items-center gap-8 px-4">
+            {[...MARQUEE_TOP, ...MARQUEE_TOP].map((label, idx) => (
+              <div
                 key={`${label}-${idx}`}
-                className="flex shrink-0 items-center gap-6 text-sm font-bold tracking-tight text-zinc-800 dark:text-zinc-200 sm:text-base"
+                aria-hidden={idx >= MARQUEE_TOP.length}
+                className="flex shrink-0 items-center gap-8 text-sm font-bold tracking-tight text-zinc-800 dark:text-zinc-200 sm:text-base"
               >
                 <span>{label}</span>
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              </span>
+              </div>
             ))}
-          </motion.div>
+          </div>
         </div>
 
-        <div className="mt-3 overflow-hidden">
-          <motion.div style={{ x: trackRightX }} className="flex w-max items-center gap-6 px-4">
-            {[...SCROLL_ROW_BOTTOM, ...SCROLL_ROW_BOTTOM].map((label, idx) => (
-              <span
+        <div className="marquee-wrap mt-3">
+          <div className="marquee-track-reverse items-center gap-8 px-4">
+            {[...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM].map((label, idx) => (
+              <div
                 key={`${label}-${idx}`}
-                className="flex shrink-0 items-center gap-6 text-xs font-medium text-zinc-500 dark:text-zinc-400 sm:text-sm"
+                aria-hidden={idx >= MARQUEE_BOTTOM.length}
+                className="flex shrink-0 items-center gap-8 text-xs font-medium text-zinc-500 dark:text-zinc-400 sm:text-sm"
               >
                 <span>{label}</span>
                 <span className="h-1 w-1 rounded-full bg-zinc-400 dark:bg-zinc-600" />
-              </span>
+              </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* 3. Sticky Interaktiv Scroll Hikoyasi (pastga aylantirganda o'ng oyna o'zgaradi) */}
+      {/* 3. Sticky Interaktiv Scroll Hikoyasi (4 bosqichning barchasi interaktiv) */}
       <section id="scroll-story" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-16 sm:px-6 sm:py-24">
         <div className="max-w-xl">
           <h2 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-4xl">
-            Qanday ishlashini pastga aylantirib ko‘ring
+            Pastga aylantiring va har bir bosqichni sinab ko‘ring
           </h2>
           <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 sm:text-base">
-            Har bir bosqichga tushganingizda o‘ngdagi ekran o‘sha holatga o‘tadi (yoki bosqichni
-            o‘zingiz bosing).
+            Scroll qilganingiz sari o‘ngdagi ekran yangilanadi — ichidagi tugmalar ham jonli ishlaydi.
           </p>
         </div>
 
         <div ref={storyRef} className="mt-10 grid items-start gap-10 lg:grid-cols-12">
-          {/* Chap ustun: Scroll bosqichlari */}
+          {/* Chap ustun */}
           <div className="space-y-4 lg:col-span-5 lg:space-y-20 lg:py-8">
             {STORY_STEPS.map((item, idx) => {
               const isActive = activeStage === idx;
@@ -327,7 +470,6 @@ export default function LandingShowcase({ user }) {
           {/* O'ng ustun: Sticky qotirilgan interaktiv ekran */}
           <div className="lg:sticky lg:top-24 lg:col-span-7">
             <div className="flex gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-surfaceDark sm:p-7">
-              {/* Chapda vertical scroll progress chizig'i */}
               <div
                 aria-hidden="true"
                 className="hidden w-1 shrink-0 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800 sm:block"
@@ -338,7 +480,7 @@ export default function LandingShowcase({ user }) {
                 />
               </div>
 
-              <div className="min-h-[260px] flex-1">
+              <div className="min-h-[280px] flex-1">
                 <AnimatePresence mode="wait">
                   {activeStage === 0 && (
                     <motion.div
@@ -349,28 +491,54 @@ export default function LandingShowcase({ user }) {
                       transition={{ duration: 0.22 }}
                       className="space-y-4"
                     >
-                      <span className="text-xs font-bold text-primary">01 · Yangi mijoz</span>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-primary">01 · Mijoz kartasi</span>
+                        <div className="flex gap-1.5">
+                          {SAMPLE_CLIENTS.map((client, cIdx) => (
+                            <button
+                              key={client.name}
+                              type="button"
+                              onClick={() => setSampleClientIdx(cIdx)}
+                              className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                                sampleClientIdx === cIdx
+                                  ? 'bg-forest text-white dark:bg-primary'
+                                  : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
+                              }`}
+                            >
+                              {client.name.split(' ')[0]}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                       <h4 className="text-lg font-bold text-zinc-900 dark:text-white">
-                        Mijoz ma’lumoti bazaga saqlanadi
+                        Mijoz ma’lumotini tanlab ko‘ring
                       </h4>
-                      <div className="space-y-2.5 rounded-xl border border-zinc-200 bg-canvasLight p-4 dark:border-zinc-800 dark:bg-canvasDark">
+                      <motion.div
+                        key={sampleClientIdx}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.18 }}
+                        className="space-y-2.5 rounded-xl border border-zinc-200 bg-canvasLight p-4 dark:border-zinc-800 dark:bg-canvasDark"
+                      >
                         <div className="flex justify-between text-sm">
                           <span className="text-zinc-500 dark:text-zinc-400">Ism:</span>
                           <span className="font-semibold text-zinc-900 dark:text-white">
-                            Otabek Tursunov
+                            {SAMPLE_CLIENTS[sampleClientIdx].name}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
                           <span className="text-zinc-500 dark:text-zinc-400">Telefon:</span>
                           <span className="font-semibold text-zinc-900 dark:text-white">
-                            +998 90 123 45 67
+                            {SAMPLE_CLIENTS[sampleClientIdx].phone}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
                           <span className="text-zinc-500 dark:text-zinc-400">Izoh:</span>
-                          <span className="text-zinc-700 dark:text-zinc-300">Doimiy xaridor</span>
+                          <span className="text-zinc-700 dark:text-zinc-300">
+                            {SAMPLE_CLIENTS[sampleClientIdx].note}
+                          </span>
                         </div>
-                      </div>
+                      </motion.div>
                     </motion.div>
                   )}
 
@@ -383,22 +551,42 @@ export default function LandingShowcase({ user }) {
                       transition={{ duration: 0.22 }}
                       className="space-y-4"
                     >
-                      <span className="text-xs font-bold text-primary">02 · Nasiya yozish</span>
+                      <span className="text-xs font-bold text-primary">02 · Nasiya summasi</span>
                       <h4 className="text-lg font-bold text-zinc-900 dark:text-white">
-                        Summa va qaytarish muddati kiritiladi
+                        Qarz summasini tanlab ko‘ring
                       </h4>
+                      <div className="flex flex-wrap gap-2">
+                        {PRESET_AMOUNTS.map((sum) => (
+                          <motion.button
+                            key={sum}
+                            whileTap={{ scale: 0.95 }}
+                            type="button"
+                            onClick={() => {
+                              setSampleDebtSum(sum);
+                              setSimPaid((prev) => Math.min(prev, sum));
+                            }}
+                            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                              sampleDebtSum === sum
+                                ? 'bg-forest text-white dark:bg-primary'
+                                : 'border border-zinc-200 bg-white text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300'
+                            }`}
+                          >
+                            {formatMoney(sum)}
+                          </motion.button>
+                        ))}
+                      </div>
                       <div className="rounded-xl border border-zinc-200 bg-canvasLight p-4 dark:border-zinc-800 dark:bg-canvasDark">
                         <div className="flex items-center justify-between">
                           <div>
                             <p className="font-semibold text-zinc-900 dark:text-white">
-                              Un, yog‘, choy
+                              {SAMPLE_CLIENTS[sampleClientIdx].name}
                             </p>
                             <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                              Qaytarish sanasi: 25-dekabr
+                              Un, yog‘, choy · Muddat: 25-dekabr
                             </p>
                           </div>
                           <span className="tabular-nums text-lg font-extrabold text-zinc-900 dark:text-white">
-                            250 000 so‘m
+                            <AnimatedNumber value={sampleDebtSum} />
                           </span>
                         </div>
                       </div>
@@ -415,25 +603,25 @@ export default function LandingShowcase({ user }) {
                       className="space-y-4"
                     >
                       <span className="text-xs font-bold text-primary">
-                        03 · Bo‘lib to‘lash (sinab ko‘ring)
+                        03 · Bo‘lib to‘lash (surib yoki bosib sinang)
                       </span>
                       <div className="rounded-xl border border-zinc-200 bg-canvasLight p-4 dark:border-zinc-800 dark:bg-canvasDark">
                         <div className="flex items-center justify-between">
                           <span className="text-sm font-bold text-zinc-900 dark:text-white">
-                            Otabek Tursunov
+                            {SAMPLE_CLIENTS[sampleClientIdx].name}
                           </span>
                           <span
                             className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
                               simRemaining === 0
                                 ? 'bg-emerald-100 text-primaryDark dark:bg-emerald-950 dark:text-emerald-300'
-                                : simPaid > 0
+                                : clampedPaid > 0
                                 ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
                                 : 'bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                             }`}
                           >
                             {simRemaining === 0
                               ? 'To‘langan'
-                              : simPaid > 0
+                              : clampedPaid > 0
                               ? 'Qisman to‘langan'
                               : 'To‘lanmagan'}
                           </span>
@@ -441,7 +629,7 @@ export default function LandingShowcase({ user }) {
 
                         <div className="tabular-nums mt-3 flex justify-between text-xs text-zinc-600 dark:text-zinc-400">
                           <span>
-                            To‘landi: <AnimatedNumber value={simPaid} />
+                            To‘landi: <AnimatedNumber value={clampedPaid} />
                           </span>
                           <span className="font-bold text-zinc-900 dark:text-white">
                             Qoldi: <AnimatedNumber value={simRemaining} />
@@ -455,6 +643,20 @@ export default function LandingShowcase({ user }) {
                             className="h-full rounded-full bg-primary"
                           />
                         </div>
+
+                        <label htmlFor="demoPayRange" className="sr-only">
+                          To‘lov miqdori slayderi
+                        </label>
+                        <input
+                          id="demoPayRange"
+                          type="range"
+                          min={0}
+                          max={simTotal}
+                          step={25000}
+                          value={clampedPaid}
+                          onChange={(e) => setSimPaid(Number(e.target.value))}
+                          className="mt-3 w-full accent-primary cursor-pointer"
+                        />
                       </div>
 
                       <div className="flex flex-wrap gap-2">
@@ -498,16 +700,43 @@ export default function LandingShowcase({ user }) {
                     >
                       <span className="text-xs font-bold text-primary">04 · Telegram bot</span>
                       <h4 className="text-lg font-bold text-zinc-900 dark:text-white">
-                        Xaridor telefoni botga ulansa, xabar darhol boradi
+                        Eslatma xabarini yuborib ko‘ring
                       </h4>
                       <div className="rounded-xl border border-zinc-200 bg-canvasLight p-4 dark:border-zinc-800 dark:bg-canvasDark">
                         <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
                           Nasiya Daftar Bot
                         </p>
                         <p className="mt-2 rounded-lg bg-white p-3 text-xs leading-relaxed text-zinc-700 shadow-sm dark:bg-surfaceDark dark:text-zinc-200">
-                          Assalomu alaykum, Otabek! Do‘kondagi joriy nasiya qoldig‘ingiz:{' '}
-                          <strong>150 000 so‘m</strong>. Qaytarish sanasi: 25-dekabr.
+                          Assalomu alaykum, {SAMPLE_CLIENTS[sampleClientIdx].name.split(' ')[0]}!
+                          Do‘kondagi joriy nasiya qoldig‘ingiz:{' '}
+                          <strong>{formatMoney(simRemaining || 150000)}</strong>. Qaytarish sanasi:
+                          25-dekabr.
                         </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <motion.button
+                          whileTap={{ scale: 0.95 }}
+                          type="button"
+                          onClick={() => {
+                            setBotSentDemo(true);
+                            setTimeout(() => setBotSentDemo(false), 2600);
+                          }}
+                          className="rounded-lg bg-forest px-4 py-2 text-xs font-semibold text-white hover:bg-primaryDark dark:bg-primary"
+                        >
+                          Test eslatma yuborish
+                        </motion.button>
+                        <AnimatePresence>
+                          {botSentDemo && (
+                            <motion.span
+                              initial={{ opacity: 0, x: -6 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              exit={{ opacity: 0 }}
+                              className="text-xs font-semibold text-primary"
+                            >
+                              Telegramga yetkazildi ✓
+                            </motion.span>
+                          )}
+                        </AnimatePresence>
                       </div>
                     </motion.div>
                   )}
@@ -595,15 +824,17 @@ export default function LandingShowcase({ user }) {
                     },
                   ]
               ).map((card) => (
-                <div
+                <motion.div
                   key={card.title}
+                  whileHover={{ y: -3 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 24 }}
                   className="rounded-xl border border-zinc-200 bg-canvasLight p-4 dark:border-zinc-800 dark:bg-canvasDark"
                 >
                   <h3 className="text-sm font-bold text-zinc-900 dark:text-white">{card.title}</h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                     {card.desc}
                   </p>
-                </div>
+                </motion.div>
               ))}
             </motion.div>
           </AnimatePresence>

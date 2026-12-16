@@ -177,7 +177,13 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
           </motion.button>
         </form>
 
-        {loading ? (
+        {loading && users.length > 0 && (
+          <div className="mt-3 h-0.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+            <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
+          </div>
+        )}
+
+        {loading && users.length === 0 ? (
           <div className="mt-4 space-y-2.5">
             {[1, 2, 3].map((row) => (
               <div
@@ -191,7 +197,11 @@ export default function AdminClient({ token, initialData, initialError = '' }) {
             Foydalanuvchi topilmadi
           </div>
         ) : (
-          <div className="mt-4 overflow-x-auto">
+          <div
+            className={`mt-4 overflow-x-auto transition-opacity ${
+              loading ? 'opacity-60' : 'opacity-100'
+            }`}
+          >
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-zinc-100 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">

@@ -239,7 +239,13 @@ export default function CustomerPortalClient({ user, token, initialData, initial
           </div>
         </div>
 
-        {loading ? (
+        {loading && items.length > 0 && (
+          <div className="mt-3 h-0.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+            <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
+          </div>
+        )}
+
+        {loading && items.length === 0 ? (
           <div className="mt-4 space-y-3">
             {[1, 2, 3].map((row) => (
               <div
@@ -259,7 +265,11 @@ export default function CustomerPortalClient({ user, token, initialData, initial
             </p>
           </div>
         ) : (
-          <div className="mt-4 space-y-3">
+          <div
+            className={`mt-4 space-y-3 transition-opacity ${
+              loading ? 'opacity-60' : 'opacity-100'
+            }`}
+          >
             <AnimatePresence initial={false}>
               {items.map((debt, index) => {
                 const percent = debt.amount > 0 ? Math.round((debt.paidAmount / debt.amount) * 100) : 0;
