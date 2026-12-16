@@ -121,6 +121,40 @@
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
 }
 
+.bg-ledger-grid {
+  background-image:
+    linear-gradient(to right, rgba(22, 163, 74, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 163, 74, 0.065) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.dark .bg-ledger-grid {
+  background-image:
+    linear-gradient(to right, rgba(16, 185, 129, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 185, 129, 0.06) 1px, transparent 1px);
+}
+
+.bg-ledger-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.bg-dot-matrix {
+  background-image: radial-gradient(rgba(22, 163, 74, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.dark .bg-dot-matrix {
+  background-image: radial-gradient(rgba(16, 185, 129, 0.16) 1px, transparent 1px);
+}
+
+.mask-fade-edges {
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000000 50%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000000 50%, transparent 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
   .marquee-track-reverse,

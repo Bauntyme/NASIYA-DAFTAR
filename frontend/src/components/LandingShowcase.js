@@ -7,6 +7,12 @@ import { warmBackend } from '../lib/api';
 import { formatMoney } from '../lib/format';
 import { getHomeRouteForRole } from '../lib/routes';
 import AnimatedNumber from './AnimatedNumber';
+import {
+  ComparisonSection,
+  FaqSection,
+  LandingFooter,
+  TelegramInteractiveSection,
+} from './LandingSections';
 
 const HERO_CUSTOMERS = [
   {
@@ -125,6 +131,7 @@ export default function LandingShowcase({ user }) {
   });
   const heroPanelY = useTransform(heroScroll, [0, 0.5, 1], [16, 0, -24]);
   const heroPanelScale = useTransform(heroScroll, [0, 0.5, 1], [0.98, 1.01, 0.99]);
+  const heroGlowY = useTransform(heroScroll, [0, 1], [-24, 44]);
 
   const { scrollYProgress: storyProgress } = useScroll({
     target: storyRef,
@@ -181,9 +188,24 @@ export default function LandingShowcase({ user }) {
         className="fixed left-0 right-0 top-0 z-50 h-0.5 origin-left bg-primary"
       />
 
-      {/* 1. Assimetrik Interaktiv Hero (chapda sarlavha, o'ngda jonli filtrlanadigan daftar + tortiladigan karta) */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pb-24 sm:pt-16">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
+      {/* 1. Assimetrik Interaktiv Hero (fon naqshlari, yonuvchi yorug'lik va tortiladigan karta) */}
+      <section className="relative overflow-hidden py-10 sm:py-20">
+        <div
+          aria-hidden="true"
+          className="bg-ledger-grid mask-fade-edges pointer-events-none absolute inset-0"
+        />
+        <motion.div
+          aria-hidden="true"
+          style={{ y: heroGlowY }}
+          className="pointer-events-none absolute right-[6%] top-6 h-72 w-72 rounded-full bg-primary/10 blur-3xl dark:bg-primary/15 sm:h-96 sm:w-96"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-emerald-200/35 blur-3xl dark:bg-emerald-950/30"
+        />
+
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <motion.h1
               initial={{ opacity: 0, y: 16 }}
@@ -264,12 +286,16 @@ export default function LandingShowcase({ user }) {
 
           {/* O'ng ustun: Interaktiv filtrlanadigan daftar oynasi + tortib qo'yiladigan Telegram karta */}
           <div ref={heroPanelRef} className="relative lg:col-span-6">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-2.5 z-0 rotate-[-1.5deg] rounded-3xl border border-emerald-200/70 bg-emerald-50/50 dark:border-emerald-900/40 dark:bg-emerald-950/15"
+            />
             <motion.div
               style={{ y: heroPanelY, scale: heroPanelScale }}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.16 }}
-              className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-lg shadow-zinc-200/50 dark:border-zinc-800 dark:bg-surfaceDark dark:shadow-none"
+              className="relative z-10 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-lg shadow-zinc-200/50 dark:border-zinc-800 dark:bg-surfaceDark dark:shadow-none"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 bg-canvasLight px-5 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/60">
                 <div className="flex items-center gap-2">
@@ -369,7 +395,7 @@ export default function LandingShowcase({ user }) {
               whileHover={{ scale: 1.02 }}
               whileDrag={{ scale: 1.04, cursor: 'grabbing' }}
               title="Ushlab tortib ko‘rishingiz mumkin"
-              className="mt-3 flex cursor-grab items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 shadow-lg shadow-zinc-200/60 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-none sm:ml-auto sm:max-w-xs lg:-mt-4 lg:mr-3"
+              className="relative z-10 mt-3 flex cursor-grab items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 shadow-lg shadow-zinc-200/60 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-none sm:ml-auto sm:max-w-xs lg:-mt-4 lg:mr-3"
             >
               <div className="flex items-center gap-2.5">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-white">
@@ -389,6 +415,7 @@ export default function LandingShowcase({ user }) {
               <span className="text-[10px] font-semibold text-primary">Tortib ko‘ring</span>
             </motion.div>
           </div>
+        </div>
         </div>
       </section>
 
@@ -428,20 +455,36 @@ export default function LandingShowcase({ user }) {
         </div>
       </section>
 
-      {/* 3. Sticky Interaktiv Scroll Hikoyasi (4 bosqichning barchasi interaktiv) */}
-      <section id="scroll-story" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-16 sm:px-6 sm:py-24">
-        <div className="max-w-xl">
-          <h2 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-4xl">
-            Pastga aylantiring va har bir bosqichni sinab ko‘ring
-          </h2>
-          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 sm:text-base">
-            Scroll qilganingiz sari o‘ngdagi ekran yangilanadi — ichidagi tugmalar ham jonli ishlaydi.
-          </p>
-        </div>
+      {/* 3. Qog'oz daftar va Nasiya Daftar solishtirmasi */}
+      <ComparisonSection />
 
-        <div ref={storyRef} className="mt-10 grid items-start gap-10 lg:grid-cols-12">
-          {/* Chap ustun */}
-          <div className="space-y-4 lg:col-span-5 lg:space-y-20 lg:py-8">
+      {/* 4. Sticky Interaktiv Scroll Hikoyasi (4 bosqichning barchasi interaktiv) */}
+      <section id="scroll-story" className="relative scroll-mt-16 overflow-hidden py-20 sm:py-28">
+        <div
+          aria-hidden="true"
+          className="bg-ledger-grid mask-fade-edges pointer-events-none absolute inset-0 opacity-75"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[10%] top-24 h-80 w-80 rounded-full bg-primary/10 blur-3xl dark:bg-primary/15"
+        />
+
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="max-w-xl">
+            <span className="inline-flex rounded-full border border-zinc-200 bg-canvasLight px-3 py-1 text-xs font-semibold text-zinc-700 dark:border-zinc-800 dark:bg-surfaceDark dark:text-zinc-300">
+              Bosqichma-bosqich
+            </span>
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-4xl">
+              Pastga aylantiring va har bir bosqichni sinab ko‘ring
+            </h2>
+            <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 sm:text-base">
+              Scroll qilganingiz sari o‘ngdagi ekran yangilanadi — ichidagi tugmalar ham jonli ishlaydi.
+            </p>
+          </div>
+
+          <div ref={storyRef} className="mt-12 grid items-start gap-10 lg:grid-cols-12">
+            {/* Chap ustun */}
+            <div className="space-y-4 lg:col-span-5 lg:space-y-28 lg:py-10">
             {STORY_STEPS.map((item, idx) => {
               const isActive = activeStage === idx;
               return (
@@ -744,12 +787,18 @@ export default function LandingShowcase({ user }) {
               </div>
             </div>
           </div>
+          </div>
         </div>
       </section>
 
-      {/* 4. Ikkala rol uchun qulay ko'rinish */}
-      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-surfaceDark sm:p-8">
+      {/* 5. Telegram Bot bilan jonli ishlash */}
+      <TelegramInteractiveSection />
+
+      {/* 6. Ikkala rol uchun qulay ko'rinish */}
+      <section className="relative overflow-hidden border-t border-zinc-200 bg-canvasLight py-14 dark:border-zinc-800/80 dark:bg-[#080B0A] sm:py-20">
+        <div aria-hidden="true" className="bg-dot-matrix mask-fade-edges pointer-events-none absolute inset-0" />
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-surfaceDark sm:p-8">
           <div className="flex flex-col justify-between gap-4 border-b border-zinc-100 pb-4 dark:border-zinc-800 sm:flex-row sm:items-center">
             <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
               Sotuvchi va Mijoz uchun alohida kabinet
@@ -838,18 +887,35 @@ export default function LandingShowcase({ user }) {
               ))}
             </motion.div>
           </AnimatePresence>
+          </div>
         </div>
       </section>
 
-      {/* 5. Yakuniy Kirish / Ro'yxatdan o'tish bo'limi */}
-      <section id="boshlash" className="mx-auto max-w-6xl scroll-mt-16 px-4 pb-20 pt-10 sm:px-6">
+      {/* 7. Ko'p so'raladigan savollar */}
+      <FaqSection />
+
+      {/* 8. Yakuniy Kirish / Ro'yxatdan o'tish bo'limi */}
+      <section id="boshlash" className="mx-auto max-w-6xl scroll-mt-16 px-4 pb-20 pt-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.35 }}
-          className="rounded-3xl bg-forest p-6 text-white dark:border dark:border-emerald-900/70 dark:bg-[#0D1E17] sm:p-10"
+          className="relative overflow-hidden rounded-3xl bg-forest p-6 text-white dark:border dark:border-emerald-900/70 dark:bg-[#0D1E17] sm:p-12"
         >
+          <div
+            aria-hidden="true"
+            className="bg-ledger-grid-dark mask-fade-edges pointer-events-none absolute inset-0"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full border border-white/10"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-8 -top-8 h-48 w-48 rounded-full border border-emerald-400/15"
+          />
+          <div className="relative z-10">
           {user ? (
             <div className="mx-auto max-w-xl py-4 text-center">
               <h2 className="text-2xl font-extrabold sm:text-3xl">
@@ -935,8 +1001,12 @@ export default function LandingShowcase({ user }) {
               </div>
             </div>
           )}
+          </div>
         </motion.div>
       </section>
+
+      {/* 9. Pastki qism (Footer) */}
+      <LandingFooter user={user} />
 
       {/* Tepaga qaytish tugmasi */}
       <AnimatePresence>
