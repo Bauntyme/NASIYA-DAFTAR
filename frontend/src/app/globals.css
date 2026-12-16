@@ -3,6 +3,20 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  ::selection {
+    background-color: rgba(22, 163, 74, 0.18);
+    color: #0b2219;
+  }
+
+  .dark ::selection {
+    background-color: rgba(16, 185, 129, 0.28);
+    color: #ffffff;
+  }
+
   body {
     @apply bg-canvasLight text-zinc-900 antialiased transition-colors duration-200 dark:bg-canvasDark dark:text-zinc-100;
   }

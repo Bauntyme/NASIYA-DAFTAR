@@ -207,10 +207,20 @@ export default function LandingShowcase({ user }) {
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+              className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3.5 py-1 text-xs font-semibold text-primaryDark shadow-sm dark:border-emerald-900/60 dark:bg-surfaceDark dark:text-emerald-300"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+              <span>Do‘konlar va xaridorlar uchun • Telegram bot bilan</span>
+            </motion.div>
+
             <motion.h1
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
+              transition={{ duration: 0.4, delay: 0.04 }}
               className="text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] text-zinc-900 dark:text-white sm:text-5xl lg:text-6xl"
             >
               Do‘kon nasiyasi uchun tartibli daftar.

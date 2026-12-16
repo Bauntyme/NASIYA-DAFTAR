@@ -114,7 +114,7 @@ export function ComparisonSection() {
   return (
     <section
       id="muammo-yechim"
-      className="relative overflow-hidden border-b border-zinc-200 bg-canvasLight py-16 dark:border-zinc-800/80 dark:bg-[#080B0A] sm:py-24"
+      className="relative scroll-mt-16 overflow-hidden border-b border-zinc-200 bg-canvasLight py-16 dark:border-zinc-800/80 dark:bg-[#080B0A] sm:py-24"
     >
       <div aria-hidden="true" className="bg-dot-matrix mask-fade-edges pointer-events-none absolute inset-0" />
 
@@ -191,7 +191,12 @@ export function ComparisonSection() {
                   key={item.topic}
                   className="rounded-xl border border-zinc-100 bg-canvasLight/80 p-4 dark:border-zinc-800/80 dark:bg-canvasDark/70"
                 >
-                  <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400">{item.topic}</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400">{item.topic}</p>
+                    <span className="text-xs font-bold text-zinc-400" aria-hidden="true">
+                      ×
+                    </span>
+                  </div>
                   <p className="mt-1 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
                     {item.paper}
                   </p>
@@ -225,9 +230,14 @@ export function ComparisonSection() {
                   key={item.topic}
                   className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4 dark:border-emerald-900/40 dark:bg-emerald-950/15"
                 >
-                  <p className="text-xs font-bold text-primaryDark dark:text-emerald-400">
-                    {item.topic}
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-primaryDark dark:text-emerald-400">
+                      {item.topic}
+                    </p>
+                    <span className="text-xs font-bold text-primary" aria-hidden="true">
+                      ✓
+                    </span>
+                  </div>
                   <p className="mt-1 text-sm font-medium leading-relaxed text-zinc-800 dark:text-zinc-200">
                     {item.digital}
                   </p>
@@ -249,7 +259,7 @@ export function TelegramInteractiveSection() {
   return (
     <section
       id="telegram-bot"
-      className="relative overflow-hidden bg-forest py-16 text-white dark:bg-[#0D1E17] sm:py-24"
+      className="relative scroll-mt-16 overflow-hidden bg-forest py-16 text-white dark:bg-[#0D1E17] sm:py-24"
     >
       <div
         aria-hidden="true"
@@ -359,7 +369,7 @@ export function FaqSection() {
   return (
     <section
       id="savollar"
-      className="relative overflow-hidden py-16 sm:py-24"
+      className="relative scroll-mt-16 overflow-hidden py-16 sm:py-24"
     >
       <div
         aria-hidden="true"

@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import CustomerDetailClient from '../../../components/CustomerDetailClient';
 import Navbar from '../../../components/Navbar';
 import { getHomeRouteForRole } from '../../../lib/routes';
@@ -27,6 +27,10 @@ export default async function CustomerDetailPage({ params }) {
       redirect('/login');
     }
     redirect(getHomeRouteForRole(currentUser.role));
+  }
+
+  if (res.status === 404) {
+    notFound();
   }
 
   const user = res.ok ? res.data.user : await tryGetCurrentUser(token);
