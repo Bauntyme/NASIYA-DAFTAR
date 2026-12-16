@@ -18,7 +18,7 @@ export default async function LoginPage() {
   return (
     <>
       <Navbar />
-      <main className="flex flex-1 items-center px-4 py-12 sm:px-6">
+      <main className="flex flex-1 items-center px-4 py-6 sm:px-6 sm:py-12">
         <AuthForm mode="login" />
       </main>
     </>
