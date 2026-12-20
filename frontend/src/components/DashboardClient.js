@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { apiRequest } from '../lib/api';
 import {
   formatDate,
@@ -18,8 +18,16 @@ import AlertBanner from './AlertBanner';
 import AnimatedNumber from './AnimatedNumber';
 import ConfirmDialog from './ConfirmDialog';
 import { AmountPresets, DueDatePresets } from './QuickDebtPresets';
+import { Calendar, Reports } from './ShopInsights';
+import './shop.css';
 import SearchBar from './SearchBar';
 import StatusBadge from './StatusBadge';
+
+const sections = [
+  ['mijozlar','Mijozlar','M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M13 7a4 4 0 11-8 0 4 4 0 018 0M17 4a4 4 0 010 7M22 21v-2a4 4 0 00-3-4'],
+  ['taqvim','Taqvim','M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2'],
+  ['hisobot','Hisobotlar','M3 3v18h18M8 16v-5m5 5V5m5 11V8'],
+];
 
 const FILTER_OPTIONS = [
   { key: 'all', label: 'Hammasi' },
@@ -43,6 +51,19 @@ function getDebtColorClass(stats) {
 
 export default function DashboardClient({ user, token, initialData, initialError = '' }) {
   const router = useRouter();
+  const [section, setSection] = useState('mijozlar');
+  const request = useRef(0);
+
+  useEffect(() => {
+    function sync() {
+      const hash = window.location.hash.slice(1);
+      setSection(sections.some(([id]) => id === hash) ? hash : 'mijozlar');
+    }
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+
 
   const [items, setItems] = useState(initialData?.items || []);
   const [summary, setSummary] = useState(
@@ -92,6 +113,7 @@ export default function DashboardClient({ user, token, initialData, initialError
     nextStatus = statusFilter,
     nextPage = 1,
   } = {}) {
+    const current = ++request.current;
     setLoading(true);
     setError('');
     try {
@@ -102,13 +124,14 @@ export default function DashboardClient({ user, token, initialData, initialError
         limit: '8',
       });
       const data = await apiRequest(`/customers?${params.toString()}`, { token });
+      if (request.current !== current) return;
       setItems(data.items);
       setSummary(data.summary);
       setPagination(data.pagination);
     } catch (err) {
-      setError(err.message);
+      if (request.current === current) setError(err.message);
     } finally {
-      setLoading(false);
+      if (request.current === current) setLoading(false);
     }
   }
 
@@ -362,29 +385,50 @@ export default function DashboardClient({ user, token, initialData, initialError
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24 }}
-      className="space-y-5"
+      className="shop-desk"
     >
-      <section className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <nav aria-label="Kabinet bo‘limlari" className="shop-nav">
+        <p>Do‘kon kabineti</p>
+        {sections.map(([id, label, path]) => (
+          <a href={'#' + id} key={id} aria-current={section === id ? 'page' : undefined}>
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d={path} />
+            </svg>
+            {label}
+          </a>
+        ))}
+      </nav>
+      <div className="min-w-0 space-y-5">
+      <section className="flex flex-wrap justify-between items-center gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
             {user.shopName || 'Nasiya daftari'}
           </h1>
           <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-            Mijozlar va nasiya yozuvlari{user.email ? ` (${user.email})` : ''}
+            {section === 'mijozlar' ? 'Mijozlar va nasiya yozuvlari' : 'Toshkent vaqti bo‘yicha'}
           </p>
         </div>
 
         <motion.button
           whileTap={{ scale: 0.96 }}
           type="button"
-          onClick={openCreateForm}
+          onClick={() => {
+            if (section !== 'mijozlar') {
+              window.location.hash = 'mijozlar';
+              setSection('mijozlar');
+            }
+            if (!formOpen && !quickDebtCustomer) openCreateForm();
+            else requestAnimationFrame(() => document.querySelector('.shop-desk form')?.scrollIntoView({block:'center'}));
+          }}
           className="self-start rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primaryDark dark:bg-primary"
         >
-          + Yangi mijoz
+          {formOpen || quickDebtCustomer ? 'Formaga qaytish' : '+ Yangi mijoz'}
         </motion.button>
       </section>
 
-      {/* Yagona arxitektura statistika paneli */}
+      {section === 'taqvim' && <Calendar token={token} />}
+      {section === 'hisobot' && <Reports token={token} />}
+      <div hidden={section !== 'mijozlar'} className="space-y-5">
       <section className="balances grid grid-cols-2 divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white shadow-sm dark:divide-zinc-800 dark:border-zinc-800 dark:bg-surfaceDark lg:grid-cols-4 lg:divide-x lg:divide-y-0">
         <div className="p-4 sm:p-5">
           <p className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
@@ -465,7 +509,7 @@ export default function DashboardClient({ user, token, initialData, initialError
             )}
             <button
               type="button"
-              onClick={() => router.refresh()}
+              onClick={() => { fetchCustomers({ nextPage: pagination.page }); router.refresh(); }}
               className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               Yangilash
@@ -791,7 +835,7 @@ export default function DashboardClient({ user, token, initialData, initialError
         ) : (
           <>
             <div
-              className={`mt-4 hidden overflow-x-auto transition-opacity md:block ${
+              className={`mt-4 hidden overflow-x-auto transition-opacity min-[970px]:block ${
                 loading ? 'opacity-60' : 'opacity-100'
               }`}
             >
@@ -890,7 +934,7 @@ export default function DashboardClient({ user, token, initialData, initialError
             </div>
 
             <div
-              className={`mt-4 space-y-3 transition-opacity md:hidden ${
+              className={`mt-4 space-y-3 transition-opacity min-[970px]:hidden ${
                 loading ? 'opacity-60' : 'opacity-100'
               }`}
             >
@@ -1013,6 +1057,8 @@ export default function DashboardClient({ user, token, initialData, initialError
         onConfirm={confirmDeleteCustomer}
         onCancel={() => setConfirmCustomer(null)}
       />
+      </div>
+      </div>
     </motion.div>
   );
 }

@@ -1,0 +1,71 @@
+.shop-desk { display:grid; grid-template-columns:184px minmax(0,1fr); gap:32px; overflow-wrap:anywhere }
+.shop-nav { align-self:start; position:sticky; top:94px; display:grid; gap:5px; color:var(--ink) }
+.shop-nav p { font:600 11px monospace; text-transform:uppercase; letter-spacing:.11em; margin:12px 12px 20px; color:var(--rust) }
+.shop-nav a { display:flex; align-items:center; gap:12px; font-size:14px; font-weight:600; padding:14px; border-radius:9px }
+.shop-nav a:hover,.calendar-grid button:hover { background:var(--wash) }
+.shop-nav a[aria-current],.calendar-grid button[aria-pressed=true] { background:var(--ink); color:var(--sheet) }
+.desk-panel { color:var(--ink); background:var(--sheet); border:1px solid var(--rule); border-radius:14px; padding:clamp(16px,2vw,32px); font-size:14px; font-variant-numeric:tabular-nums }
+.desk-heading,.period,.month-total,.agenda a,.chart-key { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+.desk-heading h2 { font:normal 29px Georgia,serif; letter-spacing:-.04em }
+.period button,.desk-button { padding:8px 14px; border:1px solid var(--rule); border-radius:8px; font-weight:600; min-height:40px }
+.period button { font:24px/1 Georgia,serif }
+.desk-panel button:disabled { opacity:.38 }
+.desk-button:hover,.period button:hover,.agenda a:hover { background:var(--wash) }
+.desk-hint,.agenda p,.agenda small { font-size:13px; opacity:.82; line-height:1.65; margin:12px 0 24px }
+.schedule { display:grid; grid-template-columns:42% minmax(0,1fr); gap:5% }
+.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; gap:4px; margin:20px 0 }
+.calendar-grid span { font-size:12px; color:var(--rust); padding-bottom:7px }
+.calendar-grid button { position:relative; height:43px; border-radius:8px }
+.calendar-grid button[aria-current] { outline:1px solid var(--rust) }
+.calendar-grid i { position:absolute; bottom:4px; left:calc(50% - 2.5px); border-radius:50%; width:5px; height:5px; background:var(--rust) }
+.calendar-grid [aria-pressed=true] i { background:currentColor }
+.month-total,.agenda a { padding:14px 0; border-top:1px solid var(--rule) }
+.agenda { padding-left:7%; border-left:1px solid var(--rule) }
+.agenda h3 { color:var(--rust); font-weight:600; margin:8px 0 }
+.agenda strong { font-size:26px; letter-spacing:-.04em }
+.agenda a { font-weight:600 }
+.agenda small { display:block; font-weight:400; margin:2px 0 0 }
+.annual { display:flex; flex-wrap:wrap; justify-content:space-between; background:var(--wash); padding:20px; gap:18px; border-radius:9px; font-size:13px }
+.annual b { display:block; margin-top:6px; font-size:clamp(17px,1.5vw,23px); letter-spacing:-.03em }
+.chart { display:grid; grid-template-columns:repeat(12,1fr); gap:4px; height:180px; align-items:end; font-size:12px; text-align:center }
+.chart i { display:flex; align-items:end; width:60%; max-width:42px; margin:0 auto 9px; border-radius:4px 4px 0 0; overflow:hidden }
+.chart i,.chart-key span:before { background:#cb885b }
+.chart span { width:100% }
+.chart span,.chart-key span:first-child:before { background:#42806a }
+.chart-key { justify-content:center; padding:18px 0; font-size:12px }
+.chart-key span:before { content:''; display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:2px }
+.month-table { width:100%; text-align:right }
+.month-table :is(td,th) { padding:14px 4px; border-top:1px solid var(--rule) }
+.month-table th:first-child { text-align:left }
+@media(max-width:1100px){
+ .shop-desk { grid-template-columns:minmax(0,1fr); gap:22px }
+ .shop-nav { position:static; grid-template-columns:repeat(3,1fr) }
+ .shop-nav p { display:none }
+ .shop-nav a { justify-content:center; padding:12px 3px; font-size:13px; gap:6px }
+}
+@media(max-width:760px){
+ .schedule { grid-template-columns:minmax(0,1fr); gap:24px }
+ .agenda { border:0; padding:0 }
+ .annual { display:grid; gap:12px }
+ .annual b { margin-top:2px }
+ .chart { font-size:10px; gap:0 }
+ .month-table thead { display:none }
+ .month-table :is(th,td) { display:flex; justify-content:space-between; padding:6px 0 }
+ .month-table th { margin-top:12px }
+ .month-table td { border:0 }
+ .month-table td:before { content:attr(data-label) }
+ .desk-heading h2 { font-size:24px }
+ .shop-nav a { flex-direction:column; font-size:12px }
+ .shop-desk .balances>div { padding:12px }
+}
+@media(prefers-reduced-motion:no-preference){
+ .desk-panel { animation:enter-paper .23s ease-out }
+ .chart i { transform-origin:bottom; animation:grow-column .36s ease-out }
+}
+@keyframes grow-column { from {transform:scaleY(0)} }
+
+.shop-desk table:not(.month-table) td:not(:first-child) { white-space:nowrap }
+.shop-desk table:not(.month-table) td:first-child { min-width:145px }
+.shop-desk table:not(.month-table) td:nth-child(3)>div { flex-direction:column; align-items:flex-start; gap:4px }
+.shop-desk table:not(.month-table) :is(td,th) { padding-inline:8px }
+.shop-desk table:not(.month-table) td:last-child :is(a,button) { padding-inline:8px }

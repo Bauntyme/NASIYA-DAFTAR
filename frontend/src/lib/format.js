@@ -51,15 +51,16 @@ export function parseMoneyInput(rawValue) {
   return digits ? Number(digits) : 0;
 }
 
+const shopDate = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', year: 'numeric',
+});
+
 export function formatDate(dateValue) {
   if (!dateValue) return '—';
   const date = new Date(dateValue);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleDateString('uz-UZ', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
+  const parts = Object.fromEntries(shopDate.formatToParts(date).map(part => [part.type, part.value]));
+  return [parts.day, parts.month, parts.year].join('.');
 }
 
 export function toInputDate(dateValue) {

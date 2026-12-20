@@ -88,6 +88,7 @@ export async function initSchema() {
     CREATE INDEX IF NOT EXISTS idx_debts_owner_customer ON debts(owner_id, customer_id);
     CREATE INDEX IF NOT EXISTS idx_debts_customer ON debts(customer_id);
     CREATE INDEX IF NOT EXISTS idx_customers_owner_created ON customers(owner_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_debts_open_due ON debts(owner_id, due_date) WHERE amount > paid_amount;
     CREATE INDEX IF NOT EXISTS idx_debts_owner_created ON debts(owner_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_users_role_phone ON users(role, phone);
 

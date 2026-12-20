@@ -35,7 +35,7 @@ export default async function DashboardPage() {
   return (
     <>
       <Navbar user={user} />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
         <DashboardClient
           user={user}
           token={token}
