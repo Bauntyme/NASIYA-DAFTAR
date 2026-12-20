@@ -14,51 +14,26 @@ import OtpCodeInput from './OtpCodeInput';
 const INPUT_CLASS =
   'mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white';
 
-function getPasswordStrength(password) {
-  if (!password) {
-    return { level: 0, label: '', textClass: 'text-zinc-400', barClass: 'bg-zinc-200 dark:bg-zinc-800' };
-  }
-  if (password.length < 6) {
-    return {
-      level: 1,
-      label: 'Kamida 6 ta belgi kerak',
-      textClass: 'text-red-600 dark:text-red-400',
-      barClass: 'bg-red-500',
-    };
-  }
-  let score = 1;
-  if (password.length >= 8) score += 1;
-  if (/[0-9]/.test(password) && /[a-zA-Z]/.test(password)) score += 1;
-  if (score === 1) {
-    return {
-      level: 1,
-      label: 'Oddiy',
-      textClass: 'text-amber-600 dark:text-amber-400',
-      barClass: 'bg-amber-500',
-    };
-  }
-  if (score === 2) {
-    return {
-      level: 2,
-      label: 'Yaxshi',
-      textClass: 'text-emerald-600 dark:text-emerald-400',
-      barClass: 'bg-emerald-500',
-    };
-  }
-  return {
-    level: 3,
-    label: 'Kuchli',
-    textClass: 'text-primaryDark dark:text-emerald-300',
-    barClass: 'bg-primary',
-  };
+function formatPhone(raw) {
+  const digits = onlyDigits(raw);
+  const local = digits.length === 9 ? digits : digits.length === 12 && digits.startsWith('998') ? digits.slice(3) : '';
+  if (!local || !/^[+()\d\s-]+$/.test(raw)) return raw;
+  return '+998 ' + local.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4');
 }
 
-function formatPhonePreview(rawPhone) {
-  const digits = onlyDigits(rawPhone);
-  if (!digits) return '';
-  if (digits.length === 9) return `+998${digits}`;
-  if (digits.startsWith('998')) return `+${digits}`;
-  return `+${digits}`;
+const fieldHints = {
+  name: 'Ismingizni kiriting.',
+  shopName: 'Do‘kon nomini kiriting.',
+  email: 'Email manzilini tekshiring.',
+  phone: 'Telefon raqamingizni kiriting.',
+  identifier: 'Email yoki telefon raqamingizni kiriting.',
+  password: 'Parolni kiriting.',
+};
+
+function explainInvalid(event) {
+  const field = event.target;
+  if (field.validity.tooShort) field.setCustomValidity('Kamida 6 ta belgi kiriting.');
+  else if (fieldHints[field.name]) field.setCustomValidity(fieldHints[field.name]);
 }
 
 function getEmailProvider(rawEmail) {
@@ -101,7 +76,7 @@ function EyeIcon({ visible }) {
 }
 
 function PasswordField({ id, autoComplete, value, onChange, placeholder, showPassword, onToggle, showStrength = false }) {
-  const strength = getPasswordStrength(value);
+
 
   return (
     <div>
@@ -109,14 +84,17 @@ function PasswordField({ id, autoComplete, value, onChange, placeholder, showPas
         <label htmlFor={id} className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
           Parol
         </label>
-        {showStrength && value && (
-          <span className={`text-xs font-semibold ${strength.textClass}`}>{strength.label}</span>
+        {showStrength && value.length > 0 && (
+          <span className="text-xs text-zinc-500 dark:text-zinc-300">
+            {value.length < 6 ? 'Yana ' + (6 - value.length) + ' ta belgi' : '✓ 6 ta yoki ko‘proq belgi'}
+          </span>
         )}
       </div>
       <div className="relative mt-1.5">
         <input
           id={id}
           name="password"
+          minLength={6}
           type={showPassword ? 'text' : 'password'}
           autoComplete={autoComplete}
           required
@@ -134,18 +112,6 @@ function PasswordField({ id, autoComplete, value, onChange, placeholder, showPas
           <EyeIcon visible={showPassword} />
         </button>
       </div>
-      {showStrength && value && (
-        <div className="mt-2 grid grid-cols-3 gap-1.5" aria-hidden="true">
-          {[1, 2, 3].map((bar) => (
-            <span
-              key={bar}
-              className={`h-1 rounded-full transition-colors ${
-                strength.level >= bar ? strength.barClass : 'bg-zinc-200 dark:bg-zinc-800'
-              }`}
-            />
-          ))}
-        </div>
-      )}
     </div>
   );
 }
@@ -258,7 +224,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
       showError('Telefon katagiga raqam kiriting (masalan: +998901234567)');
       return;
     }
-    if (phoneDigits.length < 9 || phoneDigits.length > 15) {
+    if (!/^[+()\d\s-]+$/.test(phone) || phoneDigits.length < 9 || phoneDigits.length > 15) {
       showError('Telefon raqamingizni to‘liq kiriting (masalan: +998901234567)');
       return;
     }
@@ -282,7 +248,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
       });
       setCode('');
       setDevCode(res.devCode || '');
-      setInfo(res.devCode ? 'Tasdiqlash kodi tayyor.' : res.message);
+      setInfo(step === 'verify' ? 'Yangi kod yuborildi.' : '');
       setResendLeft(60);
       setExpiresLeft(600);
       setStep('verify');
@@ -329,27 +295,26 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
 
   const title = !isRegister ? 'Tizimga kirish'
     : step === 'verify' ? 'Emailni tasdiqlang' : 'Ro‘yxatdan o‘tish';
-  const subtitle = !isRegister ? ''
-    : step === 'verify' ? 'Emailga yuborilgan 6 xonali kodni kiriting.'
-    : role === 'customer' ? 'Do‘konga bergan telefon raqamingizni kiriting.' : '';
-
-  const emailValid = isValidEmail(email);
-  const phoneDigitsCount = onlyDigits(phone).length;
-  const phonePreview = formatPhonePreview(phone);
   const emailProvider = getEmailProvider(email);
-  const trimmedIdentifier = identifier.trim();
+
 
   return (
     <section className="auth-spread">
       <div className="auth-art" aria-hidden="true">
         <img src={isRegister ? '/daftar.webp' : '/mahalla.webp'} alt="" fetchPriority="high" />
       </div>
-      <div className="auth-side">
+      <div className="auth-side" onInvalid={explainInvalid} onInput={(event) => {
+        event.target.setCustomValidity?.('');
+        if (error) setError('');
+      }}>
         <nav aria-label="Asosiy" className="auth-nav">
           <Link href="/" className="flex items-center gap-2 font-bold tracking-tight">
             <img src="/logo.svg" width="30" height="30" alt="" /> Nasiya Daftar
           </Link>
-          <ThemeToggle />
+          <div className="flex items-center gap-4">
+            <Link className="demo-link" href="/#muammo-yechim">Demoni ko‘rish <span aria-hidden="true">↗</span></Link>
+            <ThemeToggle />
+          </div>
         </nav>
       <motion.div
         animate={{
@@ -394,10 +359,20 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
               </motion.div>
             ) : (
               <motion.div key="auth-form-body" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                {isRegister && (
+                  <div className="auth-steps" aria-label="Ro‘yxatdan o‘tish bosqichlari">
+                    <span aria-current={step === 'details' ? 'step' : undefined}>
+                      {step === 'details' ? '01' : '✓'} Ma’lumotlar
+                    </span>
+                    <i aria-hidden="true" />
+                    <span aria-current={step === 'verify' ? 'step' : undefined}>02 Tasdiqlash</span>
+                  </div>
+                )}
                 <h1>{title}</h1>
-                {subtitle && <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">{subtitle}</p>}
+                {!isRegister && <p className="auth-note">Sotuvchi va mijozlar bir xil sahifadan kiradi.</p>}
 
                 {isRegister && step === 'details' && (
+                  <div>
                   <div className="auth-roles" role="group" aria-label="Hisob turi">
                     {[
                       { id: 'user', title: 'Sotuvchi' },
@@ -412,13 +387,24 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                             setRole(item.id);
                             setError('');
                           }}
+                          disabled={loading}
                           aria-pressed={active}
                         >
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+                            {item.id === 'user'
+                              ? <path d="M3 10l2-6h14l2 6a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0M5 13v7h14v-7M10 20v-5h4v5" />
+                              : <><circle cx="12" cy="7" r="4" /><path d="M4 21v-2a8 6 0 0116 0v2" /></>}
+                          </svg>
                           {item.title}
                           {active && <motion.span layoutId="authRoleLine" transition={{ duration: 0.2 }} />}
                         </button>
                       );
                     })}
+                  </div>
+                  <p className="role-note" aria-live="polite">
+                    {role === 'user' ? 'Mijozlarga berilgan nasiya va to‘lovlarni yozib borasiz.'
+                      : 'Qarzlaringizni ko‘rish uchun do‘konga bergan raqamingizni kiriting.'}
+                  </p>
                   </div>
                 )}
 
@@ -434,11 +420,6 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                         <label htmlFor="identifier" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                           Email yoki telefon
                         </label>
-                        {trimmedIdentifier && (
-                          <span className="rounded bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                            {trimmedIdentifier.includes('@') ? 'Email' : 'Telefon'}
-                          </span>
-                        )}
                       </div>
                       <input
                         id="identifier"
@@ -479,7 +460,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                       {loading && (
                         <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
                       )}
-                      <span>{loading ? 'Tekshirilmoqda...' : 'Kabinetga kirish'}</span>
+                      <span>{loading ? 'Tekshirilmoqda...' : 'Kabinetga kirish →'}</span>
                     </motion.button>
                   </form>
                 ) : (
@@ -547,9 +528,6 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                               <label htmlFor="email" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                 Email
                               </label>
-                              {emailValid && (
-                                <span className="text-xs font-semibold text-primary">To‘g‘ri ✓</span>
-                              )}
                             </div>
                             <input
                               id="email"
@@ -569,11 +547,6 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                               <label htmlFor="phone" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                 Telefon raqam
                               </label>
-                              {phonePreview && phoneDigitsCount >= 9 && (
-                                <span className="font-mono text-[11px] font-semibold text-primary">
-                                  {phonePreview}
-                                </span>
-                              )}
                             </div>
                             <input
                               id="phone"
@@ -584,7 +557,8 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                               required
                               value={phone}
                               onChange={(e) => setPhone(e.target.value)}
-                              placeholder="+998901234567"
+                              onBlur={(e) => setPhone(formatPhone(e.target.value))}
+                              placeholder="+998 90 123 45 67"
                               className={INPUT_CLASS}
                             />
                           </div>
@@ -611,7 +585,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                           {loading && (
                             <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
                           )}
-                          <span>{loading ? 'Kod yuborilmoqda...' : 'Tasdiqlash kodini yuborish'}</span>
+                          <span>{loading ? 'Kod yuborilmoqda...' : 'Emailga kod yuborish →'}</span>
                         </motion.button>
                       </motion.form>
                     ) : (
@@ -626,7 +600,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-canvasLight px-3.5 py-2.5 text-xs dark:border-zinc-800 dark:bg-canvasDark">
                           <div className="min-w-0">
-                            <span className="text-zinc-500 dark:text-zinc-400">Yuborilgan manzil: </span>
+                            <span className="text-zinc-500 dark:text-zinc-400">Kod yuborildi · </span>
                             <span className="font-semibold text-zinc-900 dark:text-white">
                               {email.trim()}
                             </span>
@@ -647,6 +621,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                               disabled={loading}
                               onClick={() => {
                                 setStep('details');
+                                setInfo('');
                                 setCode('');
                                 setError('');
                               }}
@@ -680,7 +655,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
 
                         <div className="space-y-3 py-1">
                           <p className="text-center text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                            6 ta katakka raqamlarni kiriting yoki nusxalab joylashtiring
+                            6 xonali kodni kiriting yoki shu yerga joylang.
                           </p>
                           <OtpCodeInput
                             value={code}
@@ -694,6 +669,11 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                           />
                         </div>
 
+                        {expiresLeft > 0 && (
+                          <p className="text-center text-sm tabular-nums">
+                            Kodning amal qilish muddati　{Math.floor(expiresLeft / 60)}:{String(expiresLeft % 60).padStart(2, '0')}
+                          </p>
+                        )}
                         {expiresLeft === 0 && (
                           <p className="text-center text-xs font-semibold text-red-600 dark:text-red-400">
                             Kodning 10 daqiqalik muddati tugadi. Yangi kod so‘rang.
@@ -719,6 +699,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                             disabled={loading}
                             onClick={() => {
                               setStep('details');
+                                setInfo('');
                               setCode('');
                               setError('');
                             }}
@@ -747,7 +728,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                   </AnimatePresence>
                 )}
 
-                <p className="mt-5 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                <p className="auth-switch mt-5 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
                   {isRegister ? (
                     <>
                       Hisobingiz bormi?{' '}

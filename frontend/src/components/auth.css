@@ -37,3 +37,51 @@
  .auth-nav { padding:18px 0 }
  .auth-content { padding:12px 0 28px }
 }
+.auth-steps,.demo-link,.auth-roles button { display:flex; align-items:center; gap:8px }
+.demo-link { font-size:13px; font-weight:600 }
+.demo-link span { color:var(--rust); font-size:18px }
+.demo-link:hover,.auth-switch a { text-decoration:underline; text-underline-offset:4px }
+.auth-steps { gap:14px; font-size:12px; font-weight:600; color:#646c68; margin-bottom:15px }
+.dark .auth-steps { color:#aebbb4 }
+.auth-steps i { height:1px; width:42px; background:var(--rule) }
+.auth-steps [aria-current] { color:var(--rust) }
+.auth-note,.role-note { font-size:14px; line-height:1.55; color:#505e56 }
+.dark :is(.auth-note,.role-note) { color:#bccabf }
+.auth-note { margin:-10px 0 30px }
+.role-note { margin-top:12px; font-size:13px }
+.auth-roles { gap:0 }
+.auth-roles button { flex:1; justify-content:center; min-height:46px }
+.auth-roles button:hover { color:var(--ink) }
+.auth-content input::placeholder { color:#727970 }
+.dark .auth-content input::placeholder { color:#99a89e }
+.auth-content input:focus-visible { outline:2px solid var(--ink); outline-offset:2px }
+.auth-content input:user-invalid { border-color:var(--rust) }
+.auth-content .auth-switch { padding-top:18px; border-top:1px solid var(--rule) }
+.auth-content [autocomplete=one-time-code],.auth-content input[inputmode=numeric] { width:clamp(30px,10vw,48px); font-size:20px }
+@media(min-width:851px) {
+ .auth-art { position:sticky; top:0; height:100svh }
+ .auth-content { padding:16px 0 44px }
+}
+@media(max-width:850px) {
+ .auth-spread:has(.auth-steps) .auth-art { height:clamp(74px,12svh,112px) }
+ .auth-spread:has(.auth-steps [aria-current]:last-child) .auth-art { display:none }
+ .auth-spread:has(.auth-steps [aria-current]:last-child) .auth-side { padding-top:64px }
+ .auth-content { padding:22px 0 30px }
+ .auth-steps { margin-bottom:10px }
+ .auth-nav { font-size:14px }
+ .demo-link { font-size:12px; gap:3px }
+}
+@media(max-width:380px) {
+ .auth-side { padding-inline:15px }
+ .auth-nav { left:15px; right:15px }
+ .auth-nav>div { gap:8px }
+ .auth-nav img { width:24px }
+ .auth-nav a { gap:4px }
+ .auth-steps { gap:8px }
+ .auth-steps i { width:24px }
+}
+@media(min-width:851px) and (max-height:800px) {
+ .auth-content { padding:6px 0 20px }
+ main.auth-page .auth-content h1 { font-size:40px; margin-bottom:14px }
+ .auth-content .auth-switch { margin-top:14px; padding-top:12px }
+}
