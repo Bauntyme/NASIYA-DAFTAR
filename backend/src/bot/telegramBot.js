@@ -1,7 +1,8 @@
+import { parseReport, shopReport } from './shopReport.js';
 import { pool } from '../config/db.js';
 import { env } from '../config/env.js';
 import { clearUserCache } from '../middlewares/authMiddleware.js';
-import { registerBotCommands, sendTelegramMessage } from '../services/telegramService.js';
+import { registerBotCommands, sendTelegramMessage, telegramCall } from '../services/telegramService.js';
 import { calcRemaining, formatMoney } from '../utils/format.js';
 
 let isRunning = false;
@@ -12,7 +13,7 @@ function buildHelpMessage() {
   return [
     'Nasiya Daftar bot buyruqlari:',
     '',
-    '/qarzdorlar — do‘kon egasi uchun faol qarzdorlar ro‘yxati',
+    '/qarzdorlar — qarzdorlar jadvali. Xaridlar uchun mijoz ismini bosing',
     '/qarzim — mijoz uchun do‘konlardagi joriy qarzlar',
     '/help — yordam va buyruqlar',
     '',
@@ -96,49 +97,30 @@ async function handleStart(chatId, code) {
   await sendTelegramMessage(chatId, 'Noto‘g‘ri ulanish kodi.');
 }
 
-async function handleShopDebts(chatId) {
-  const { rows } = await pool.query(
-    `SELECT u.shop_name, d.title, d.amount, d.paid_amount, d.due_date, c.full_name
-     FROM users u
-     LEFT JOIN debts d ON d.owner_id = u.id AND d.status <> 'paid'
-     LEFT JOIN customers c ON c.id = d.customer_id
-     WHERE u.telegram_chat_id = $1
-     ORDER BY d.due_date ASC
-     LIMIT 10`,
-    [String(chatId)]
-  );
-
-  if (rows.length === 0) {
-    await sendTelegramMessage(
-      chatId,
-      'Sizning do‘konchi akkauntingiz ulanmagan. Avval saytdagi kabinetdan Telegramni ulang.'
-    );
-    return;
+async function handleShopDebts(chatId, state, messageId) {
+  try {
+    const report = await shopReport(chatId, state);
+    const result = await telegramCall(messageId ? 'editMessageText' : 'sendMessage', {
+      chat_id: chatId, message_id: messageId, ...report,
+    });
+    if (!result.sent && !result.reason.includes('message is not modified')) {
+      throw new Error('Report delivery failed');
+    }
+  } catch {
+    await sendTelegramMessage(chatId, 'Jadvalni ochib bo‘lmadi. /qarzdorlar buyrug‘ini qayta yuboring.');
   }
+}
 
-  const shopName = rows[0].shop_name;
-  const debts = rows.filter((row) => row.title !== null);
-
-  if (debts.length === 0) {
-    await sendTelegramMessage(chatId, `"${shopName}" do‘konida hozircha faol qarz yo‘q.`);
-    return;
-  }
-
-  const now = new Date();
-  let total = 0;
-  const lines = debts.map((debt, index) => {
-    const left = calcRemaining(Number(debt.amount), Number(debt.paid_amount));
-    total += left;
-    const dueDate = new Date(debt.due_date);
-    const dueText = dueDate.toLocaleDateString('uz-UZ');
-    const overdueTag = dueDate < now ? ' ⚠️' : '';
-    return `${index + 1}. ${debt.full_name} (${debt.title}) — ${formatMoney(left)} so‘m (muddat: ${dueText}${overdueTag})`;
-  });
-
-  await sendTelegramMessage(
-    chatId,
-    [`"${shopName}" faol qarzlari:`, '', ...lines, '', `Jami (ko‘rsatilgan): ${formatMoney(total)} so‘m`].join('\n')
-  );
+export async function handleReportCallback(query) {
+  const chat = query.message?.chat;
+  const state = parseReport(query.data);
+  const valid = state && chat?.type === 'private' && query.from?.id === chat.id && query.message.message_id;
+  const ack = telegramCall('answerCallbackQuery', {
+    callback_query_id: query.id,
+    text: valid ? undefined : 'Botga shaxsiy xabar orqali /qarzdorlar deb yozing.',
+  }).catch(() => {});
+  if (valid) await handleShopDebts(chat.id, state, query.message.message_id);
+  await ack;
 }
 
 async function handleMyDebts(chatId) {
@@ -193,6 +175,13 @@ async function processMessage(message) {
   const text = message.text.trim();
   const command = extractCommand(text);
 
+  if (message.chat.type !== 'private') {
+    if (['/start', '/qarzdorlar', '/qarzim'].includes(command)) {
+      await sendTelegramMessage(chatId, 'Hisob va qarzlarni faqat bot bilan shaxsiy chatda oching.');
+    }
+    return;
+  }
+
   if (command === '/start') {
     const parts = text.split(/\s+/).filter(Boolean);
     const code = parts[1] || '';
@@ -224,7 +213,7 @@ async function pollUpdates() {
     try {
       activePollController = new AbortController();
       const timeoutTimer = setTimeout(() => activePollController?.abort(), 35000);
-      const url = `https://api.telegram.org/bot${env.telegramBotToken}/getUpdates?offset=${lastUpdateId + 1}&timeout=25`;
+      const url = `https://api.telegram.org/bot${env.telegramBotToken}/getUpdates?offset=${lastUpdateId + 1}&timeout=25&allowed_updates=%5B%22message%22%2C%22callback_query%22%5D`;
 
       let response;
       try {
@@ -244,7 +233,9 @@ async function pollUpdates() {
       if (data.ok && Array.isArray(data.result)) {
         for (const update of data.result) {
           lastUpdateId = update.update_id;
-          if (update.message) {
+          if (update.callback_query) {
+            handleReportCallback(update.callback_query).catch(() => console.error('Bot callback error'));
+          } else if (update.message) {
             processMessage(update.message).catch((err) => {
               console.error('Bot message error:', err.message);
             });

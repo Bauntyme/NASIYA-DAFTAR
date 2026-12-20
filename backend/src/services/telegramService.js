@@ -38,16 +38,15 @@ export async function sendTelegramMessage(chatId, text) {
     return { sent: false, reason: 'Telegram chat ID bog‘lanmagan' };
   }
 
-  const url = `https://api.telegram.org/bot${env.telegramBotToken}/sendMessage`;
+  return telegramCall('sendMessage', { chat_id: chatId, text });
+}
 
-  const response = await fetch(url, {
+export async function telegramCall(method, body) {
+  const response = await fetch(`https://api.telegram.org/bot${env.telegramBotToken}/${method}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     signal: AbortSignal.timeout(8000),
-    body: JSON.stringify({
-      chat_id: chatId,
-      text,
-    }),
+    body: JSON.stringify(body),
   });
 
   const data = await response.json();
