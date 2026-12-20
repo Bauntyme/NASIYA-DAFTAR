@@ -227,3 +227,56 @@ main:not(:has(.paper)) h1 {font-size:32px;line-height:1.2}
  .ledger {padding:22px 14px}
  .ledger:before {right:41%}
 }
+
+.guide-link {display:inline-flex;align-items:center;gap:12px;margin-top:32px;font-size:14px}
+.guide-link span {color:var(--rust);font-size:20px}
+.guide {height:205vh;scroll-margin-top:72px}
+.guide-view {position:sticky;top:72px;min-height:calc(100vh - 72px);display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:6%;padding:32px 0}
+.guide-progress {position:absolute;bottom:0;height:3px;width:100%;background:var(--rust);transform-origin:left}
+.guide-copy {min-height:215px;padding-top:22px}
+.guide h2 {font:normal clamp(36px,4vw,58px)/1.1 Georgia,serif;letter-spacing:-.045em}
+.guide-copy p {max-width:410px;line-height:1.75;margin-top:20px}
+.steps {display:flex;gap:8px;align-items:center}
+.steps button {border:1px solid var(--rule);border-radius:50%;width:44px;height:44px;font:14px monospace}
+.steps button:hover {background:var(--wash)}
+.steps [aria-current],.steps [aria-current]:hover {background:var(--ink);color:var(--sheet)}
+.steps a {margin-left:8px;font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.receipt {background:var(--sheet);border:1px solid var(--rule);border-top:6px solid var(--ink);padding:38px;box-shadow:0 16px 34px #132b210c;font-variant-numeric:tabular-nums}
+.receipt>div:first-child {height:36px}
+.receipt strong {font-size:22px}
+.transactions {margin:24px 0;border-block:1px dashed var(--rule);height:152px}
+.transactions div {display:flex;align-items:center;justify-content:space-between;height:50px;font-size:14px}
+.stamp {border:2px solid currentColor;color:var(--rust);font:bold 13px monospace;letter-spacing:.1em;text-transform:uppercase;transform:rotate(-7deg);padding:5px}
+.amount {display:inline-block}
+@media(max-width:820px){
+ .guide-view {grid-template-columns:1fr;align-content:center;gap:22px;padding:20px 0}
+ .guide-copy {min-height:168px;padding-top:12px}
+ .guide-copy p {font-size:14px;margin-top:12px}
+ .receipt {padding:18px;font-size:14px}
+ .receipt strong {font-size:18px}
+ .transactions {height:110px;margin:12px 0}
+ .transactions div {height:36px;font-size:13px}
+ .steps button {width:38px;height:38px}
+ .steps a {font-size:12px}
+ .ledger:before {height:16px;right:48%}
+}
+@media(max-height:680px){
+ .guide {height:auto}
+ .guide-view {position:relative;top:0;min-height:0;padding:36px 0}
+ .guide-progress {display:none}
+}
+@keyframes enter-paper {from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes ink-line {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes mark-paid {from{opacity:0;transform:scale(1.3) rotate(-12deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .spread>div:first-child {animation:enter-paper .45s ease-out}
+ .ledger {animation:enter-paper .55s .1s ease-out backwards}
+ .spread em:after {animation:ink-line .6s .4s ease-out backwards}
+ .guide-copy,.transactions div,.notes details[open] p,.amount {animation:enter-paper .28s ease-out}
+ .stamp {animation:mark-paid .25s ease-out}
+ .ink-button:hover:not(:disabled) {transform:translateY(-2px)}
+ .ink-button:active:not(:disabled) {transform:scale(.98)}
+ .entry[aria-pressed=true] span {transform:translateX(4px)}
+ .entry span {transition:transform .24s}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
