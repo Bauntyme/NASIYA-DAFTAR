@@ -1,0 +1,39 @@
+.auth-page { background:#faf8f2; color:#193f35 }
+.dark .auth-page { background:#131b18; color:#f6f2e8 }
+.auth-spread { display:grid; grid-template-columns:46% 1fr; min-height:100svh }
+.auth-art { position:relative; overflow:hidden; background:#234639 }
+.auth-art img { position:absolute; inset:0; height:100%; width:100%; object-fit:cover }
+.auth-side { display:flex; flex-direction:column; min-width:0; padding:0 clamp(30px,5vw,110px) }
+.auth-nav { display:flex; align-items:center; justify-content:space-between; padding:28px 0 }
+.auth-content { margin:auto; width:100%; max-width:470px; padding:24px 0 74px; overflow-wrap:anywhere }
+.auth-page main h1,main.auth-page .auth-content h1 { font:normal clamp(36px,3.5vw,54px)/1.1 Georgia,serif; letter-spacing:-.045em; margin-bottom:24px }
+.auth-roles { display:flex; border-bottom:1px solid var(--rule); gap:32px }
+.auth-roles button { position:relative; padding:8px 2px 12px; font-size:15px; font-weight:600; color:#69746e }
+.auth-roles button[aria-pressed=true] { color:var(--ink) }
+.auth-roles span { position:absolute; bottom:-1px; left:0; right:0; height:3px; background:var(--rust) }
+.dark .auth-roles button[aria-pressed=false] { color:#b4bfb7 }
+.auth-content input { border-radius:7px; border-color:#c8cec7; background:#fffefa; min-height:46px }
+.dark .auth-content input { background:#1c2722; border-color:#425049 }
+.auth-content input:focus { border-color:var(--ink) }
+.auth-content button[type=submit] { border-radius:7px; min-height:48px; margin-top:24px }
+.dark .auth-content button[type=submit] { background:#e1ebd8; color:#17352b }
+.auth-content button[type=submit]:hover { filter:brightness(.93) }
+@media(prefers-reduced-motion:no-preference) {
+ .auth-art img { animation:open-shop 1s ease-out }
+ .auth-content { animation:enter-paper .36s ease-out }
+}
+@keyframes open-shop { from { transform:scale(1.04) } }
+@media(max-width:850px) {
+ .auth-spread { display:flex; flex-direction:column }
+ .auth-art { height:clamp(100px,19svh,190px); margin-top:64px }
+ .auth-art img { object-position:50% 47% }
+ .auth-side { padding:0 22px }
+ .auth-nav { position:absolute; top:0; left:22px; right:22px; height:64px; padding:0 }
+ .auth-content { padding:28px 0 36px }
+ .auth-content input { font-size:16px }
+ main.auth-page .auth-content h1 { margin-bottom:16px }
+}
+@media(min-width:851px) and (max-height:800px) {
+ .auth-nav { padding:18px 0 }
+ .auth-content { padding:12px 0 28px }
+}

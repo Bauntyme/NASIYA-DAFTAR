@@ -7,7 +7,8 @@ import { apiRequest, warmBackend } from '../lib/api';
 import { isValidEmail, onlyDigits } from '../lib/format';
 import { getHomeRouteForRole } from '../lib/routes';
 import AlertBanner from './AlertBanner';
-import AuthPreviewPanel from './AuthPreviewPanel';
+import ThemeToggle from './ThemeToggle';
+import './auth.css';
 import OtpCodeInput from './OtpCodeInput';
 
 const INPUT_CLASS =
@@ -326,21 +327,11 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
     await verifySubmittedCode(code);
   }
 
-  let title = 'Tizimga kirish';
-  let subtitle = 'Email yoki telefon raqamingiz bilan kiring.';
-
-  if (isRegister) {
-    if (step === 'verify') {
-      title = 'Emailni tasdiqlash';
-      subtitle = `${email.trim()} manziliga yuborilgan 6 xonali kodni kiriting.`;
-    } else if (role === 'customer') {
-      title = 'Mijoz bo‘lib ro‘yxatdan o‘tish';
-      subtitle = 'Do‘konlardagi qarzlaringiz va to‘lovlaringizni kuzating.';
-    } else {
-      title = 'Sotuvchi bo‘lib ro‘yxatdan o‘tish';
-      subtitle = 'Do‘koningiz uchun tartibli qarz daftarini oching.';
-    }
-  }
+  const title = !isRegister ? 'Tizimga kirish'
+    : step === 'verify' ? 'Emailni tasdiqlang' : 'Ro‘yxatdan o‘tish';
+  const subtitle = !isRegister ? ''
+    : step === 'verify' ? 'Emailga yuborilgan 6 xonali kodni kiriting.'
+    : role === 'customer' ? 'Do‘konga bergan telefon raqamingizni kiriting.' : '';
 
   const emailValid = isValidEmail(email);
   const phoneDigitsCount = onlyDigits(phone).length;
@@ -349,27 +340,17 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
   const trimmedIdentifier = identifier.trim();
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28 }}
-      className="mx-auto grid w-full max-w-5xl gap-6 lg:grid-cols-12 lg:items-stretch"
-    >
-      <AuthPreviewPanel
-        isRegister={isRegister}
-        step={step}
-        role={role}
-        name={name}
-        shopName={shopName}
-        email={email}
-        phonePreview={phonePreview}
-        phoneDigitsCount={phoneDigitsCount}
-        identifier={identifier}
-        code={code}
-        expiresLeft={expiresLeft}
-        verifiedUser={verifiedUser}
-      />
-
+    <section className="auth-spread">
+      <div className="auth-art" aria-hidden="true">
+        <img src={isRegister ? '/daftar.webp' : '/mahalla.webp'} alt="" fetchPriority="high" />
+      </div>
+      <div className="auth-side">
+        <nav aria-label="Asosiy" className="auth-nav">
+          <Link href="/" className="flex items-center gap-2 font-bold tracking-tight">
+            <img src="/logo.svg" width="30" height="30" alt="" /> Nasiya Daftar
+          </Link>
+          <ThemeToggle />
+        </nav>
       <motion.div
         animate={{
           x:
@@ -380,19 +361,9 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
               : [0, -6, 6, -3, 3, 0],
         }}
         transition={{ duration: 0.32 }}
-        className="order-1 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-surfaceDark lg:order-2 lg:col-span-7"
+        className="auth-content"
       >
-        {isRegister && (
-          <div className="h-1 w-full bg-zinc-100 dark:bg-zinc-900">
-            <motion.div
-              animate={{ width: verifiedUser || step === 'verify' ? '100%' : '50%' }}
-              transition={{ type: 'spring', stiffness: 280, damping: 28 }}
-              className="h-full bg-primary"
-            />
-          </div>
-        )}
-
-        <div className="p-5 sm:p-8">
+        <div>
           <AnimatePresence mode="wait">
             {verifiedUser ? (
               <motion.div
@@ -423,50 +394,14 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
               </motion.div>
             ) : (
               <motion.div key="auth-form-body" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                {isRegister && (
-                  <div className="mb-4 flex items-center gap-2 text-xs font-semibold">
-                    <span
-                      className={
-                        step === 'details'
-                          ? 'text-primaryDark dark:text-emerald-400'
-                          : 'text-zinc-400 dark:text-zinc-500'
-                      }
-                    >
-                      1. Ma’lumotlar
-                    </span>
-                    <span className="text-zinc-300 dark:text-zinc-700">/</span>
-                    <span
-                      className={
-                        step === 'verify'
-                          ? 'text-primaryDark dark:text-emerald-400'
-                          : 'text-zinc-400 dark:text-zinc-500'
-                      }
-                    >
-                      2. Kodni tasdiqlash
-                    </span>
-                  </div>
-                )}
-
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={`${role}-${step}`}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.16 }}
-                  >
-                    <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-2xl">
-                      {title}
-                    </h1>
-                    <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{subtitle}</p>
-                  </motion.div>
-                </AnimatePresence>
+                <h1>{title}</h1>
+                {subtitle && <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">{subtitle}</p>}
 
                 {isRegister && step === 'details' && (
-                  <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 p-1.5 dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="auth-roles" role="group" aria-label="Hisob turi">
                     {[
-                      { id: 'user', title: 'Sotuvchi', sub: 'Do‘kon egasi' },
-                      { id: 'customer', title: 'Mijoz', sub: 'Xaridor' },
+                      { id: 'user', title: 'Sotuvchi' },
+                      { id: 'customer', title: 'Mijoz' },
                     ].map((item) => {
                       const active = role === item.id;
                       return (
@@ -477,23 +412,10 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                             setRole(item.id);
                             setError('');
                           }}
-                          className={`relative rounded-lg px-3 py-2 text-left transition-colors ${
-                            active
-                              ? 'text-zinc-900 dark:text-white'
-                              : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
-                          }`}
+                          aria-pressed={active}
                         >
-                          {active && (
-                            <motion.span
-                              layoutId="authRolePill"
-                              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                              className="absolute inset-0 rounded-lg bg-white shadow-sm dark:bg-zinc-800"
-                            />
-                          )}
-                          <div className="relative z-10">
-                            <p className="text-xs font-bold sm:text-sm">{item.title}</p>
-                            <p className="text-[11px] opacity-75">{item.sub}</p>
-                          </div>
+                          {item.title}
+                          {active && <motion.span layoutId="authRoleLine" transition={{ duration: 0.2 }} />}
                         </button>
                       );
                     })}
@@ -529,7 +451,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                           setIdentifier(e.target.value);
                           if (error) setError('');
                         }}
-                        placeholder="ali@gmail.com yoki +998901234567"
+                        placeholder="Email yoki +998…"
                         className={INPUT_CLASS}
                       />
                     </div>
@@ -572,6 +494,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                         onSubmit={handleRequestSubmit}
                         className="mt-5 space-y-3.5"
                       >
+                        <div className={role === 'user' ? 'grid gap-3.5 sm:grid-cols-2' : ''}>
                         <div>
                           <label htmlFor="name" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                             Ismingiz
@@ -584,7 +507,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                             required
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            placeholder="Ali Alimovich"
+                            placeholder="Ism va familiya"
                             className={INPUT_CLASS}
                           />
                         </div>
@@ -615,6 +538,8 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                             </motion.div>
                           )}
                         </AnimatePresence>
+
+                        </div>
 
                         <div className="grid gap-3.5 sm:grid-cols-2">
                           <div>
@@ -822,17 +747,17 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
                   </AnimatePresence>
                 )}
 
-                <p className="mt-6 border-t border-zinc-100 pt-5 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                <p className="mt-5 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
                   {isRegister ? (
                     <>
-                      Akkauntingiz bormi?{' '}
+                      Hisobingiz bormi?{' '}
                       <Link href="/login" className="font-semibold text-primary hover:underline">
                         Tizimga kirish
                       </Link>
                     </>
                   ) : (
                     <>
-                      Yangi foydalanuvchimisiz?{' '}
+                      Hisobingiz yo‘qmi?{' '}
                       <Link href="/register" className="font-semibold text-primary hover:underline">
                         Ro‘yxatdan o‘tish
                       </Link>
@@ -844,6 +769,7 @@ export default function AuthForm({ mode = 'login', initialRole = 'user' }) {
           </AnimatePresence>
         </div>
       </motion.div>
-    </motion.section>
+      </div>
+    </section>
   );
 }

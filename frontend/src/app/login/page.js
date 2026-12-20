@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation';
 import AuthForm from '../../components/AuthForm';
-import Navbar from '../../components/Navbar';
 import { getHomeRouteForRole } from '../../lib/routes';
 import { getSessionToken, tryGetCurrentUser } from '../../lib/serverApi';
 
@@ -16,11 +15,6 @@ export default async function LoginPage() {
   }
 
   return (
-    <>
-      <Navbar />
-      <main className="flex flex-1 items-center px-4 py-6 sm:px-6 sm:py-12">
-        <AuthForm mode="login" />
-      </main>
-    </>
+    <main className="auth-page"><AuthForm mode="login" /></main>
   );
 }
