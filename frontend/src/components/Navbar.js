@@ -47,7 +47,7 @@ export default function Navbar({ user = null }) {
           : 'border-zinc-200/70 bg-white/85 dark:border-zinc-800/70 dark:bg-surfaceDark/85'
       }`}
     >
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href={homeHref} className="group flex items-center gap-2.5">
           <motion.img
             whileHover={{ rotate: -8, scale: 1.08 }}
@@ -147,10 +147,10 @@ export default function Navbar({ user = null }) {
               {isHomePublic && (
                 <div className="hidden items-center gap-5 border-r border-zinc-200 pr-5 text-xs font-semibold text-zinc-500 dark:border-zinc-800 dark:text-zinc-400 md:flex">
                   <a href="#muammo-yechim" className="hover:text-zinc-900 dark:hover:text-white">
-                    Solishtirish
+                    Sinab ko‘rish
                   </a>
                   <a href="#scroll-story" className="hover:text-zinc-900 dark:hover:text-white">
-                    Bosqichlar
+                    Qo‘llanma
                   </a>
                   <a href="#telegram-bot" className="hover:text-zinc-900 dark:hover:text-white">
                     Telegram bot

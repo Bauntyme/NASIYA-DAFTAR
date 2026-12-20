@@ -68,67 +68,62 @@ function formatCustomerDto(row, stats) {
 }
 
 export async function listCustomers(ownerId, { search = '', status = 'all', page = 1, limit = 8 }) {
-  const safePage = Math.max(1, Number(page) || 1);
-  const safeLimit = Math.min(50, Math.max(1, Number(limit) || 8));
+  const safePage = Math.max(1, Math.trunc(Number(page)) || 1);
+  const safeLimit = Math.min(50, Math.max(1, Math.trunc(Number(limit)) || 8));
+  const query = String(search || '').trim();
+  const params = [ownerId, safeLimit, safePage];
+  if (query) params.push(`%${query}%`);
 
-  const trimmedSearch = String(search || '').trim();
-  const params = [ownerId];
-  let customerSql = 'SELECT * FROM customers WHERE owner_id = $1';
+  // Summary covers all search matches. Status narrows only the paginated list.
+  const filter = status === 'unpaid' ? 'remaining > 0'
+    : status === 'overdue' ? 'overdue > 0'
+    : status === 'paid' ? 'entries > 0 AND remaining = 0' : 'TRUE';
 
-  if (trimmedSearch) {
-    params.push(`%${trimmedSearch}%`);
-    customerSql += ' AND (full_name ILIKE $2 OR phone ILIKE $2)';
-  }
-  customerSql += ' ORDER BY created_at DESC';
+  const { rows } = await pool.query(`
+    WITH balances AS (
+      SELECT c.id, c.created_at, count(d.customer_id)::int AS entries,
+        coalesce(sum(d.amount), 0) AS amount_total,
+        coalesce(sum(d.paid_amount), 0) AS paid,
+        coalesce(sum(greatest(d.amount - d.paid_amount, 0)), 0) AS remaining,
+        count(*) FILTER (WHERE d.amount > d.paid_amount)::int AS unpaid,
+        count(*) FILTER (WHERE d.amount > d.paid_amount AND d.due_date < now())::int AS overdue,
+        min(d.due_date) FILTER (WHERE d.amount > d.paid_amount) AS nearest
+      FROM customers c LEFT JOIN debts d ON d.customer_id = c.id AND d.owner_id = c.owner_id
+      WHERE c.owner_id = $1 ${query ? 'AND (c.full_name ILIKE $4 OR c.phone ILIKE $4)' : ''}
+      GROUP BY c.id
+    ), totals AS (
+      SELECT count(*)::int AS customers_count, coalesce(sum(remaining), 0) AS balance,
+        count(*) FILTER (WHERE remaining > 0)::int AS active_count,
+        count(*) FILTER (WHERE overdue > 0)::int AS late_count,
+        count(*) FILTER (WHERE ${filter})::int AS matches
+      FROM balances
+    ), selection AS (
+      SELECT * FROM balances WHERE ${filter} ORDER BY created_at DESC, id DESC
+      LIMIT $2::int OFFSET (SELECT least($3::numeric - 1, greatest(matches - 1, 0) / $2::int) * $2::int FROM totals)::bigint
+    )
+    SELECT t.*, s.*, c.* FROM totals t LEFT JOIN selection s ON true
+    LEFT JOIN customers c ON c.id = s.id ORDER BY s.created_at DESC, s.id DESC
+  `, params);
 
-  const [customersRes, debtsRes] = await Promise.all([
-    pool.query(customerSql, params),
-    pool.query('SELECT customer_id, amount, paid_amount, due_date, status FROM debts WHERE owner_id = $1', [
-      ownerId,
-    ]),
-  ]);
-
-  // Har bir mijozning qarzlarini oddiy obyektda guruhlaymiz: { mijozId: [...] }
-  const debtsByCustomer = {};
-  for (const debt of debtsRes.rows) {
-    if (!debtsByCustomer[debt.customer_id]) {
-      debtsByCustomer[debt.customer_id] = [];
-    }
-    debtsByCustomer[debt.customer_id].push(debt);
-  }
-
-  const now = new Date();
-  const enriched = customersRes.rows.map((customer) => {
-    const customerDebts = debtsByCustomer[customer.id] || [];
-    const stats = summarizeDebts(customerDebts, now);
-    return formatCustomerDto(customer, stats);
-  });
-
-  const summary = {
-    totalCustomers: 0,
-    totalRemaining: 0,
-    activeDebtors: 0,
-    overdueCustomers: 0,
-  };
-  for (const item of enriched) {
-    summary.totalCustomers += 1;
-    summary.totalRemaining += item.stats.remainingAmount;
-    if (item.stats.remainingAmount > 0) summary.activeDebtors += 1;
-    if (item.stats.overdueCount > 0) summary.overdueCustomers += 1;
-  }
-
-  const filtered = enriched.filter((item) => {
-    if (status === 'unpaid') return item.stats.remainingAmount > 0;
-    if (status === 'overdue') return item.stats.overdueCount > 0;
-    if (status === 'paid') return item.stats.totalCount > 0 && item.stats.remainingAmount === 0;
-    return true;
-  });
-
-  const total = filtered.length;
+  const counts = rows[0];
+  const total = counts.matches;
   const totalPages = Math.max(1, Math.ceil(total / safeLimit));
   const currentPage = Math.min(safePage, totalPages);
-  const startIndex = (currentPage - 1) * safeLimit;
-  const items = filtered.slice(startIndex, startIndex + safeLimit);
+  const summary = {
+    totalCustomers: counts.customers_count,
+    totalRemaining: Number(counts.balance),
+    activeDebtors: counts.active_count,
+    overdueCustomers: counts.late_count,
+  };
+  const items = rows.filter(row => row.id != null).map(row => formatCustomerDto(row, {
+    totalCount: row.entries,
+    totalAmount: Number(row.amount_total),
+    paidAmount: Number(row.paid),
+    remainingAmount: Number(row.remaining),
+    unpaidCount: row.unpaid,
+    overdueCount: row.overdue,
+    nearestDueDate: row.nearest,
+  }));
 
   return {
     items,

@@ -5,10 +5,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: '#16A34A',
-        primaryDark: '#15803D',
-        forest: '#0B2219',
-        canvasLight: '#F8FAF9',
+        primary: '#286451',
+        primaryDark: '#174738',
+        forest: '#204C40',
+        canvasLight: '#F7F5EF',
         canvasDark: '#0A0D0C',
         surfaceLight: '#FFFFFF',
         surfaceDark: '#121614',

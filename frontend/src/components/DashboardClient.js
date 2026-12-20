@@ -367,7 +367,7 @@ export default function DashboardClient({ user, token, initialData, initialError
       <section className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
-            {user.shopName}
+            {user.shopName || 'Nasiya daftari'}
           </h1>
           <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
             Mijozlar va nasiya yozuvlari{user.email ? ` (${user.email})` : ''}
@@ -385,7 +385,7 @@ export default function DashboardClient({ user, token, initialData, initialError
       </section>
 
       {/* Yagona arxitektura statistika paneli */}
-      <section className="grid grid-cols-2 divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white shadow-sm dark:divide-zinc-800 dark:border-zinc-800 dark:bg-surfaceDark lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+      <section className="balances grid grid-cols-2 divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white shadow-sm dark:divide-zinc-800 dark:border-zinc-800 dark:bg-surfaceDark lg:grid-cols-4 lg:divide-x lg:divide-y-0">
         <div className="p-4 sm:p-5">
           <p className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
             <span className="h-1.5 w-1.5 rounded-full bg-zinc-400" />
